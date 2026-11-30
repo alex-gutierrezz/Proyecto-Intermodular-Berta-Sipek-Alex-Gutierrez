@@ -20,8 +20,10 @@ fase1/
 │   ├── 07-dhcp02/              Drivers VirtIO en DHCP02
 │   ├── 08-ad-estructura-dhcp/  OUs, unión al dominio y DHCP con failover
 │   └── 09-redimensionado/      RAM y CPU de las VMs tras el cambio
-└── 24-11/
-    └── 11-alta-usuarios/       Alta de usuarios, grupos, PSO y permisos desde el CSV del Anexo I
+├── 24-11/
+│   └── 11-alta-usuarios/       Alta de usuarios, grupos, PSO y permisos desde el CSV del Anexo I
+└── 27-11/
+    └── pc01/                   Puesto cliente PC01: drivers VirtIO, agente de QEMU, actualización y unión al dominio
 ```
 
 ## 12/11/2026 — Preparación de las VMs Windows
@@ -227,3 +229,18 @@ La numeración sigue la de [`17-11/04-firewalls/`](17-11/04-firewalls/).
 | `10-github-scripts-alta-usuarios.jpg` | Carpeta `scripts/` del repositorio con el script y la carpeta `datos/` (el CSV del Anexo, `config-alta.psd1` y `grupos-dl.csv`) |
 | `11-github-commits-2411.jpg` | Historial de commits del día: el alta de usuarios, la corrección de las rutas y la sincronización del repositorio de la VM Ansible con GitHub |
 | `12-ad-dc02-replica.png` | *Usuarios y equipos de Active Directory* conectado a **DC02**: los usuarios de Consultoría ya están ahí. El script solo se ejecutó en DC01; a DC02 han llegado por la replicación del dominio |
+
+## 27/11/2026 — Puesto cliente PC01
+
+**De qué trata:** PC01 es el Windows 11 de pruebas de la VLAN 50. Se instalaron los drivers VirtIO y el agente de QEMU desde la ISO `virtio-win`, se actualizó Windows y se unió al dominio `cibernova.local`. Se enlazan desde la sección 11.5 de la [`memoria`](../../memoria-fase1.md).
+
+| Archivo | Qué muestra |
+| --- | --- |
+| `pc01/01-pc01-este-equipo-cd-virtio.jpg` | Este equipo con la unidad de CD de VirtIO |
+| `pc01/02-pc01-iso-virtio-guest-tools.jpg` | Contenido de la ISO virtio-win con el instalador de las guest tools |
+| `pc01/03-pc01-instalador-guest-tools.jpg` | Instalador de las guest tools |
+| `pc01/04-pc01-drivers-virtio-componentes.jpg` | Componentes de drivers VirtIO a instalar |
+| `pc01/05-pc01-drivers-virtio-completado.jpg` | Instalación de los drivers completada |
+| `pc01/06-pc01-guest-tools-instalado.jpg` | Guest tools instaladas |
+| `pc01/07-pc01-actualizacion-windows.jpg` | Actualización de Windows |
+| `pc01/08-pc01-tras-union-dominio.jpg` | PC01 tras unirse al dominio |
