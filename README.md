@@ -12,11 +12,13 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | [`docs/memoria-fase1.md`](docs/memoria-fase1.md) | Memoria de la Fase 1: calendario, bitácora, desfases, decisiones técnicas, inventario, problemas y soluciones |
 | [`docs/fase1-ad-dns-dhcp.md`](docs/fase1-ad-dns-dhcp.md) | Guía de Active Directory, DNS y DHCP con Ansible: orden de ejecución, seguridad y problemas típicos |
 | [`docs/anexo-i-usuarios-grupos-permisos.md`](docs/anexo-i-usuarios-grupos-permisos.md) | Diseño del Anexo I: OUs, grupos AGDLP y matriz de permisos |
+| [`docs/manual-operacion-fase1.md`](docs/manual-operacion-fase1.md) | Manual de operación de la Fase 1 |
+| [`docs/referencias-fase1.md`](docs/referencias-fase1.md) | Referencias consultadas |
 | [`docs/img/fase1/`](docs/img/fase1/) | Capturas que se enlazan desde la memoria |
 | [`docs/historico/propuesta-inicial.pdf`](docs/historico/propuesta-inicial.pdf) | Propuesta inicial de la Fase 1, superada por el diseño actual (ver sección 4 de la memoria) |
 | [`ansible/`](ansible/) | Inventario, variables y playbooks de Ansible (secretos cifrados con Ansible Vault) |
 | [`docs/configuracion/proxmox/`](docs/configuracion/proxmox/) | Copia de la configuración de red de proxmoxAB (bridges y VLANs), con la versión anterior en `docs/historico/` |
-| `scripts/` | Scripts del Anexo I (alta de usuarios desde el CSV). *Pendiente* |
+| [`scripts/`](scripts/) | Scripts del Anexo I: alta de usuarios desde el CSV (`alta-usuarios.ps1`) y GPO (`gpo-cibernova.ps1`) |
 
 ## Diagrama de red
 
@@ -30,14 +32,19 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | Bloque | Estado |
 | --- | --- |
 | Hipervisor Proxmox con RAID | Hecho |
-| Red: VLAN 40, DMZ (VLAN 100) y NAT | Hecho (sin filtrado entre VLANs, ver memoria) |
+| Red: VLAN 40, 50, 99 y DMZ (VLAN 100) y NAT | Hecho |
+| Firewalls OPNsense FW01 y FW02 en alta disponibilidad (CARP) | Hecho (19/11), con failover probado |
 | Plantilla Ubuntu 24.04 con cloud-init | Hecho |
 | Ansible + Vault | Hecho |
 | Monitorización con Checkmk (alta automática) | Hecho |
-| VMs Windows Server 2025 | Creadas con Ansible; DC01 preparado, las otras 6 en preparación |
-| Active Directory + DNS | En curso: bosque `cibernova.local` creado en DC01 con Ansible (16/11); falta DC02 |
-| DHCP con failover | Playbook preparado, pendiente de ejecutar |
-| Ficheros/DFS, web, SFTP, BBDD, backups | Pendiente |
+| VMs Windows Server 2025 | Creadas e instaladas; BACKUP todavía sin política de copias |
+| Active Directory + DNS | Hecho: DC01 y DC02 replican, estructura de OU, usuarios del Anexo I, grupos AGDLP, PSO, GPO y perfiles |
+| DHCP con failover | Hecho (19/11), con relay para la VLAN 50 |
+| Ficheros con DFS | Hecho (27/11): DFS-N y DFS-R entre FILES01 y FILES02, permisos NTFS y cuotas FSRM |
+| Web (Nginx y SFTP) y base de datos (réplica MariaDB DB01 → DB02) | Desplegadas con Ansible |
+| Servidores Linux en el dominio (DB01, DB02 y CMK) | Hecho (26/11) con realmd y SSSD |
+| Puesto cliente PC01 (Windows 11) | En el dominio desde el 27/11; las pruebas del Anexo I desde él, pendientes |
+| Copias de seguridad | Pendiente |
 
 ## Cómo se trabaja en este repositorio
 
