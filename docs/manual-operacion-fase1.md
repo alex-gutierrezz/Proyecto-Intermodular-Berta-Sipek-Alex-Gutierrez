@@ -1,16 +1,16 @@
 # Manual de operación y plan de recuperación
 
-Cómo arrancar y parar la infraestructura en orden y qué hacer cuando algo falla. Es el procedimiento para manejar la infraestructura ya montada, de aquí en adelante; no es el relato de cómo la montamos, que está en la bitácora de la memoria. Estado a 23/11/2026. Lo que todavía no se ha podido probar está marcado como pendiente.
+Cómo arrancar y parar la infraestructura en orden y qué hacer cuando algo falla. Es el procedimiento para manejar la infraestructura ya montada, de aquí en adelante; no es el relato de cómo la montamos, que está en la bitácora de la memoria. Estado a 02/12/2026.&#32;
 
 ## 1. Antes de tocar nada
 
 - Todo se gobierna desde **proxmoxAB** (192.168.202.7). Desde el PC del aula se entra por SSH con Proxmox de salto y, para la web y el RDP («Remote Desktop Protocol»: el escritorio remoto de Windows, que deja ver y manejar el escritorio de un servidor desde otro equipo), con túneles SSH.
-- El inventario real lo da `qm list` en proxmoxAB: identifica cada VM por su nombre y su VMID («Virtual Machine ID»: el número con el que Proxmox identifica cada máquina virtual, como el 100 de DC01, y que piden todos los comandos qm) antes de arrancarla o pararla.
+- El inventario real lo da `qm list` en proxmoxAB: identifica cada VM por su nombre y su VMID («Virtual Machine ID»: el número con el que Proxmox identifica cada máquina virtual) antes de arrancarla o pararla.
 - Antes de un cambio que pueda romper algo, snapshot de la VM: `qm snapshot <vmid> antes-de-<cambio>`.
 
 ## 2. Arranque ordenado
 
-El orden importa porque cada capa depende de la anterior: sin red no hay dominio, sin dominio no hay autenticación ni DNS, y sin eso el resto de servidores arrancan pero no sirven.
+El orden importa porque cada capa depende de la anterior. Los cortafuegos van primero porque son la puerta de enlace de las cuatro VLAN: sin ellos, dos máquinas de redes distintas no se ven entre sí ni salen a Internet. Después van los controladores de dominio, que llevan el DNS y la autenticación de cibernova.local; lo que arranque antes de ellos no encuentra el dominio. Con la red y el dominio arriba, el resto (DHCP, ficheros, copias, Ansible, Checkmk y los servidores web y de base de datos) ya arranca encontrando lo que necesita. Arrancarlo todo de golpe no suele romper nada, pero deja errores en el visor de sucesos y servicios parados que luego hay que levantar a mano.
 
 Desde el 23/11 esto ya no hay que hacerlo a mano: en Proxmox todas las VMs tienen el arranque automático activado y un orden con su espera, de modo que al encender el nodo arrancan solas en la secuencia de abajo. Los comandos sirven para arrancar una VM suelta, para comprobar el orden o si el arranque automático falla.
 
@@ -34,9 +34,13 @@ En proxmoxAB, una a una: `qm start <vmid>`, y comprobar con `qm status <vmid>` a
 4. **DHCP.** En DHCP01, en PowerShell: `Get-DhcpServerv4Failover` tiene que mostrar la relación CN-DHCP01-DHCP02 en estado *Normal*, y `Get-DhcpServerv4Scope`, el ámbito activo. Si sale como comunicación interrumpida, es que el otro DHCP todavía no está arriba.
 5. **Todo junto.** Desde el PC del aula, abrir el túnel `-L 8080:192.168.40.20:80` y entrar en el sitio cibernova de Checkmk: ningún host ni servicio en rojo. Es la comprobación que lo resume todo, pero tarda un par de minutos en refrescar.
 
+**Si compruebas justo después de arrancar.** La lista sigue el mismo orden que el arranque, con una salvedad: la comprobación de red se lanza desde la VM Ansible, que arranca en el grupo 6. Si vas comprobando a medida que arranca, haz el primer ping desde proxmoxAB (`ping -c3 192.168.40.1`) y repite el resto desde la VM Ansible cuando ya esté arriba.
+
+**Lo que todavía no se comprueba.** FILES01, FILES02 y BACKUP no tienen aún roles de ficheros ni política de copias, y WEB01, WEB02, DB01 y DB02 no tienen Nginx ni MariaDB: de esas máquinas solo se comprueba que arrancan y que Checkmk las ve en verde. Cuando esos servicios estén configurados hay que añadir aquí su comprobación.
+
 ## 4. Parada ordenada
 
-Al apagar el nodo, Proxmox para las VMs en el orden inverso al del arranque, así que normalmente no hay que hacer nada. Esta lista es para pararlo a mano: primero lo que no da servicio a nadie y al final lo que necesita todo lo demás.
+Al apagar el nodo, Proxmox para las VMs en el orden inverso al del arranque, así que normalmente no hay que hacer nada. Esta lista es para pararlo a mano cuando toca: mantenimiento del servidor, moverlo de sitio o un corte de luz avisado. El orden es el del arranque al revés: primero lo que no da servicio a nadie y al final lo que necesita todo lo demás. Conviene respetarlo porque los controladores de dominio y los servidores DHCP guardan su base de datos en disco: si se les corta la corriente con escrituras a medias, al volver pueden dar errores de replicación o del ámbito, y arreglarlo cuesta más que apagar bien.
 
 1. Checkmk y Ansible.
 2. WEB01/WEB02 y DB01/DB02.
@@ -46,7 +50,7 @@ Al apagar el nodo, Proxmox para las VMs en el orden inverso al del arranque, as�
 6. FW02 y después FW01.
 7. proxmoxAB.
 
-Siempre con apagado ordenado, nunca con `qm stop`, que es tirar del cable: `qm shutdown <vmid> --timeout 300`. Si una VM no se para en ese tiempo, mirar por qué antes de forzarla. Al terminar, `qm list` debe mostrarlas todas en *stopped*.
+Los comandos de este apartado se lanzan en proxmoxAB. Siempre con apagado ordenado, nunca con `qm stop`, que es tirar del cable: `qm shutdown <vmid> --timeout 300`. Si una VM no se para en ese tiempo, mirar por qué antes de forzarla. Al terminar, `qm list` debe mostrarlas todas en *stopped*.
 
 ## 5. Qué hacer cuando falla algo
 
