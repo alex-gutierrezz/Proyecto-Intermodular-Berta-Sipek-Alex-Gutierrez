@@ -72,6 +72,7 @@
           [Time]
           NTP=dc01.{{ dominio }} dc02.{{ dominio }}
           FallbackNTP=
+          RootDistanceMaxSec=30
         mode: "0644"
       notify: Reiniciar timesyncd
 
@@ -174,6 +175,16 @@
       loop_control:
         label: "{{ item.option }}"
       notify: Reiniciar sssd
+
+    # sssd.conf arranca nss y pam dentro del propio sssd (services = nss, pam);
+    # si además están activos los sockets de systemd, fallan al arrancar
+    # (sssd-pam-priv.socket en rojo en Checkmk)
+    - name: Desactivar los sockets de SSSD que duplican services de sssd.conf
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: false
+        state: stopped
+      loop: [sssd-nss.socket, sssd-pam.socket, sssd-pam-priv.socket]
 
     - name: ¿Se crea el /home de las cuentas del dominio en el primer inicio?
       ansible.builtin.command: grep -q pam_mkhomedir /etc/pam.d/common-session
