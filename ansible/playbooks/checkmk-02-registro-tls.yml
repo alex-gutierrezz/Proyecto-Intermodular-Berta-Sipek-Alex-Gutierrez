@@ -1,0 +1,48 @@
+---
+# Registra el Agent Controller de cada equipo en el sitio de Checkmk para que
+# la salida del agente viaje cifrada (TLS). Sin registro, el servicio
+# "Check_MK Agent" queda en WARN: "TLS is not activated on monitored host".
+# Es idempotente: si el equipo ya tiene conexión con el sitio, no hace nada.
+#
+# Uso (pide el vault y la contraseña de sudo de la VM Ansible):
+#   ansible-playbook playbooks/checkmk-02-registro-tls.yml --ask-vault-pass -K
+
+- name: Registro TLS de los agentes Linux
+  hosts: linux:control
+  become: true
+  vars:
+    nombre_cmk: "{{ 'cn-ansible' if inventory_hostname == 'localhost' else inventory_hostname }}"
+  tasks:
+    - name: Estado del Agent Controller
+      ansible.builtin.command: cmk-agent-ctl status
+      register: estado
+      changed_when: false
+
+    - name: Registrar en el sitio {{ cmk_site }}
+      ansible.builtin.command:
+        argv: [cmk-agent-ctl, register, --hostname, "{{ nombre_cmk }}",
+               --server, "{{ cmk_server }}", --site, "{{ cmk_site }}",
+               --user, automation, --password, "{{ vault_cmk_api_secret }}",
+               --trust-cert]
+      when: cmk_site not in estado.stdout
+      no_log: true
+
+- name: Registro TLS de los agentes Windows
+  hosts: windows
+  vars:
+    ctl: 'C:\Program Files (x86)\checkmk\service\cmk-agent-ctl.exe'
+  tasks:
+    - name: Estado del Agent Controller
+      ansible.windows.win_command:
+        argv: ["{{ ctl }}", status]
+      register: estado
+      changed_when: false
+
+    - name: Registrar en el sitio {{ cmk_site }}
+      ansible.windows.win_command:
+        argv: ["{{ ctl }}", register, --hostname, "{{ inventory_hostname }}",
+               --server, "{{ cmk_server }}", --site, "{{ cmk_site }}",
+               --user, automation, --password, "{{ vault_cmk_api_secret }}",
+               --trust-cert]
+      when: cmk_site not in estado.stdout
+      no_log: true
