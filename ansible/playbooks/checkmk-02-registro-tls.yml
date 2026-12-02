@@ -7,8 +7,8 @@
 # Uso (pide el vault y la contraseña de sudo de la VM Ansible):
 #   ansible-playbook playbooks/checkmk-02-registro-tls.yml --ask-vault-pass -K
 
-- name: Registro TLS de los agentes Linux
-  hosts: linux:control
+- name: Registro TLS de los agentes Linux (incluido el nodo Proxmox)
+  hosts: linux:control:proxmox
   become: true
   vars:
     nombre_cmk: "{{ 'cn-ansible' if inventory_hostname == 'localhost' else inventory_hostname }}"
