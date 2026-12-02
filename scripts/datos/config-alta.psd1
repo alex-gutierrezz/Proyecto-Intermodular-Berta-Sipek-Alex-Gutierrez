@@ -58,8 +58,8 @@
             Oficina     = 'Barcelona'
             Habilitada  = $true
             NoCambiaContrasena = $true
-            # Nombre del equipo de recepción (OU=Recepcion). Mientras sea $null no se limita.
-            Equipos     = $null
+            # Equipo de recepción (LogonWorkstations). En el laboratorio, el puesto de pruebas CN-PC01.
+            Equipos     = 'CN-PC01'
             # Perfil obligatorio (Anexo I). Windows añade .V6: la carpeta es recepcion.V6
             ProfilePath = '\\files01.cibernova.local\Perfiles$\Obligatorio\recepcion'
         }
@@ -70,8 +70,8 @@
             Grupo       = 'G_Auditores_Ext'
             Descripcion = 'Auditoría externa: se habilita solo durante la auditoría'
             Habilitada  = $false
-            # Fin de la Fase 3 (fecha a confirmar con el profesorado). Mientras sea $null no caduca.
-            Caducidad   = $null
+            # Fin de la Fase 3: la cuenta caduca el 01/07/2027.
+            Caducidad   = '2027-07-01'
             Horario     = @{ Dias = @(1, 2, 3, 4, 5); HoraDesde = 8; HoraHasta = 20 }
         }
         @{
