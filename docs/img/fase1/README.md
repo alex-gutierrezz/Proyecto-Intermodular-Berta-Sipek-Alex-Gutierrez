@@ -22,8 +22,14 @@ fase1/
 │   └── 09-redimensionado/      RAM y CPU de las VMs tras el cambio
 ├── 24-11/
 │   └── 11-alta-usuarios/       Alta de usuarios, grupos, PSO y permisos desde el CSV del Anexo I
-└── 27-11/
-    └── pc01/                   Puesto cliente PC01: drivers VirtIO, agente de QEMU, actualización y unión al dominio
+├── 27-11/
+│   └── pc01/                   Puesto cliente PC01: drivers VirtIO, agente de QEMU, actualización y unión al dominio
+└── 02-12/
+    ├── 09-repositorio/         Subida de los commits del día a GitHub
+    ├── 10-checkmk/             Agentes con TLS, reglas de hora, .NET de DC01 y revisión desde la web
+    ├── 11-revision-servicios/  Web, réplica de MariaDB, hora y SSSD de las Linux y segunda pasada del alta
+    ├── 11-prueba-10/           Prueba 10 repetida con recepcion.bcn limitada a CN-PC01
+    └── 11-verificacion-final/  Verificación completa de solo lectura de todos los servidores
 ```
 
 ## 12/11/2026 — Preparación de las VMs Windows
@@ -244,3 +250,74 @@ La numeración sigue la de [`17-11/04-firewalls/`](17-11/04-firewalls/).
 | `pc01/06-pc01-guest-tools-instalado.jpg` | Guest tools instaladas |
 | `pc01/07-pc01-actualizacion-windows.jpg` | Actualización de Windows |
 | `pc01/08-pc01-tras-union-dominio.jpg` | PC01 tras unirse al dominio |
+
+## 02/12/2026 — Revisión final y verificación de la Fase 1
+
+**De qué trata:** última sesión práctica antes de la entrega del 04/12. Comprobamos que los servicios mínimos responden, corregimos la hora y SSSD de las Linux del dominio, registramos los agentes de Checkmk con TLS, cerramos los pendientes del alta de usuarios (recepcion.bcn limitada a CN-PC01 y caducidad de auditor.ext) y repetimos la prueba 10. Al final repasamos todos los servidores frente a los requisitos de la Fase 1, solo leyendo y sin cambiar nada. Se enlazan desde la sección 10 y el apartado 11.8 de la [`memoria`](../../memoria-fase1.md); el resultado de la verificación está también en [`verificacion-final-fase1.md`](../../verificacion-final-fase1.md).
+
+Carpeta [`02-12/`](02-12/). El número del nombre es el orden en que se hicieron las capturas durante la sesión.
+
+### `10-checkmk/` — Checkmk
+
+| Fichero | Figura | Qué se ve |
+| --- | --- | --- |
+| `10-checkmk/05-checkmk-registro-tls-proxmoxab.png` | 10.1 | Segunda ejecución de checkmk-02-registro-tls.yml: los equipos ya registrados se saltan y solo cambia proxmoxab, el que faltaba. |
+| `10-checkmk/06-playbook-checkmk-02-registro-tls.png` | 10.2 | El playbook checkmk-02-registro-tls.yml: primero mira el estado del Agent Controller y solo registra el equipo si todavía no está conectado al sitio. El secreto sale del vault y no se muestra en la salida (no_log). |
+| `10-checkmk/08-checkmk-estado-tls-registrado-16-equipos.png` | 10.3 | Estado tras el registro: los 16 equipos con TLS. En ese momento aún salían BACKUP y DC02 en CRIT por la hora y el .NET de DC01 en WARN. |
+| `10-checkmk/10-windows-resincronizacion-hora-w32tm.png` | 10.4 | w32tm /resync en los Windows miembros: todos vuelven a tomar la hora de DC01 o DC02. |
+| `10-checkmk/11-checkmk-estado-final-y-commits.png` | 10.5 | Estado a mitad de la sesión (465 servicios en OK y el CRIT de .NET) y los tres commits del día. |
+| `10-checkmk/15-dc01-procesos-dotnet.png` | 10.6 | Procesos .NET de DC01: solo los PowerShell de la sesión de WinRM y ADWS, que es el único permanente. |
+| `10-checkmk/16-checkmk-dotnet-dc01-reconocido.png` | 10.7 | El servicio DotNet Memory Management de DC01 reconocido en Checkmk, con el valor del 15,94 % que no cambiaba. |
+| `10-checkmk/24-checkmk-web-dashboard-general.png` | 10.8 | Web de Checkmk, Dashboard General: 16 equipos en UP, 466 servicios y la nota con las IP y el orden de arranque. |
+| `10-checkmk/25-checkmk-web-main-dashboard.jpg` | 10.9 | Main dashboard: el único aviso es la hora de DC01. En los eventos se ve que entra y sale del WARN y que el .NET de DC01 volvió a OK. |
+| `10-checkmk/26-checkmk-web-todos-los-equipos.jpg` | 10.10 | Todos los equipos: los 16 en UP, con el aviso de la hora en cn-dc01. |
+| `10-checkmk/27-checkmk-web-check-mk-agent-ok.jpg` | 10.11 | Check_MK Agent en OK en los equipos con agente, versión 2.5.0p18. |
+| `10-checkmk/28-checkmk-web-regla-hora-windows.jpg` | 10.12 | Regla de Windows Time service status en la carpeta Windows Server: estrato WARN 7 y CRIT 8. |
+| `10-checkmk/29-checkmk-web-regla-hora-linux.jpg` | 10.13 | Regla de Systemd timesyncd en la carpeta Linux: jitter WARN 500 ms y CRIT 1 s. |
+| `10-checkmk/30-checkmk-web-problemas-dc01-hora.jpg` | 10.14 | El aviso que queda abierto: desfase de -292 ms de DC01 frente a es.pool.ntp.org, con el aviso a 200 ms. |
+
+### `11-revision-servicios/` — Servicios, Linux del dominio y alta de usuarios
+
+| Fichero | Figura | Qué se ve |
+| --- | --- | --- |
+| `11-revision-servicios/01-web01-web02-nginx-sftp-rsync.png` | 11.8.1 | WEB01 y WEB02: Nginx activo y HTTP 200, el usuario deploy con /usr/sbin/nologin y el cron de rsync de WEB01 a WEB02. |
+| `11-revision-servicios/02-mariadb-replica-db01-db02.png` | 11.8.2 | Réplica de MariaDB: DB01 principal (read_only 0) y DB02 réplica (read_only 1), la misma posición GTID y 0 s de retraso. |
+| `11-revision-servicios/03-linux-hora-sincronizada-dc.png` | 11.8.3 | DB01, DB02 y CMK sincronizados con dc01.cibernova.local, con RootDistanceMaxSec=30. |
+| `11-revision-servicios/04-linux-sssd-sin-sockets-fallidos.png` | 11.8.4 | SSSD activo, los tres sockets desactivados y ninguna unidad fallida; el grupo g_adm_sistemas sigue resolviendo sus 6 cuentas. |
+| `11-revision-servicios/07-diff-linux-01-dominio-y-config-alta.png` | 11.8.5 | Cambios en linux-01-dominio.yml (tarea de los sockets de SSSD) y en config-alta.psd1 (CN-PC01 para recepción y caducidad de auditor.ext). |
+| `11-revision-servicios/09-dc01-alta-segunda-pasada-recepcion-auditor-credenciales.png` | 11.8.6 | Segunda pasada del alta: 0 cambios, 0 avisos y 0 errores; recepcion.bcn limitada a CN-PC01, auditor.ext deshabilitada y sin ficheros en C:\CiberNova\credenciales. Las fechas salen como mes/día/año. |
+
+### `11-prueba-10/` — Prueba 10 repetida
+
+**De qué trata:** recepcion.bcn ya solo puede iniciar sesión en CN-PC01 y tiene contraseña nueva, así que repetimos la prueba 10 del Anexo I: con el perfil obligatorio, los cambios no se guardan al cerrar sesión.
+
+| Fichero | Figura | Qué se ve |
+| --- | --- | --- |
+| `11-prueba-10/18-prueba10-recepcion-escritorio-inicial.jpg` | 11.8.7 | Prueba 10: recepcion.bcn entra en CN-PC01 con la contraseña nueva. |
+| `11-prueba-10/19-prueba10-sesion-recepcion-bcn.png` | 11.8.8 | Prueba 10: Configuración muestra la sesión de Recepción Barcelona. |
+| `11-prueba-10/20-prueba10-cambio-de-tema.png` | 11.8.9 | Prueba 10: cambiamos el tema de Windows. |
+| `11-prueba-10/21-prueba10-tema-aplicado-antes-de-cerrar-sesion.png` | 11.8.10 | Prueba 10: el tema oscuro aplicado, antes de cerrar sesión. |
+| `11-prueba-10/22-prueba10-segundo-inicio-preparando-perfil.jpg` | 11.8.11 | Prueba 10: al volver a entrar, Windows prepara otra vez el perfil, porque el obligatorio se carga de nuevo desde el servidor. |
+| `11-prueba-10/23-prueba10-tema-no-conservado.png` | 11.8.12 | Prueba 10: vuelve el tema claro por defecto; el cambio no se ha guardado. |
+
+### `11-verificacion-final/` — Verificación completa
+
+| Fichero | Figura | Qué se ve |
+| --- | --- | --- |
+| `11-verificacion-final/14-proxmox-vms-almacenamiento-snapshots.jpg` | 11.8.13 | Estado de proxmoxAB: 16 VMs en marcha, local-lvm al 18,5 %, local al 33,9 % y los 22 snapshots pre-* que quedan. |
+| `11-verificacion-final/31-verificacion-linux-red-proxmox.jpg` | 11.8.14 | Verificación de las Linux, la web, las bases de datos, Checkmk, la red y Proxmox (incluye pveversion y el orden de arranque). |
+| `11-verificacion-final/32-verificacion-rsync-bd-hora-proxmox-dns.png` | 11.8.15 | Verificación del rsync, el acceso de WEB01 al 3306 de las bases de datos, la hora de Proxmox y el DNS de las Linux. |
+| `11-verificacion-final/33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg` | 11.8.16 | Verificación de Active Directory desde DC01: dominio, OU, usuarios, grupos, directivas, becarios, cuentas especiales y GPO. |
+| `11-verificacion-final/34-verificacion-dc02-dhcp01-dhcp02.png` | 11.8.17 | Verificación de DC02 y de DHCP01 y DHCP02: ámbito, opciones, concesión de CN-PC01 y conmutación por error en estado Normal. |
+| `11-verificacion-final/35-verificacion-dcdiag-sysvol-replicacion.png` | 11.8.18 | dcdiag, SYSVOL y repadmin en los dos DC, con los dos avisos menores. |
+| `11-verificacion-final/36-verificacion-files-estructura-auditoria-herencia.png` | 11.8.19 | FILES01: estructura de Empresa, auditoría en Nominas, Expedientes y Sanitario, herencia cortada y eventos de la copia. |
+| `11-verificacion-final/37-verificacion-backup-y-estado-windows.png` | 11.8.20 | BACKUP (contenido y permisos de F:\copias) y estado común de los 7 Windows Server, con los días de licencia de evaluación. |
+| `11-verificacion-final/38-verificacion-files-recursos-dfs-fsrm-dc02.png` | 11.8.21 | FILES01 y FILES02: recursos con ABE, espacio libre, DFS-R, cuotas FSRM y último evento 4663; y el evento 19 del KDC en DC02. |
+
+### `09-repositorio/` — Repositorio
+
+| Fichero | Qué se ve |
+| --- | --- |
+| `09-repositorio/12-github-push-commits-0212.png` | Subida a GitHub de los tres commits del día (`263cd7c..ca1c9f0`) |
+| `09-repositorio/13-readme-ruta-vault-y-alertas-pendientes.png` | Commit `d88ce2e` con la ruta del vault en el README y los dos avisos que quedaban en ese momento (.NET de DC01 y temperatura de proxmoxAB) |
+| `09-repositorio/17-github-push-readme.png` | Subida del commit `d88ce2e` |

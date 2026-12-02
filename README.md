@@ -13,6 +13,7 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | [`docs/fase1-ad-dns-dhcp.md`](docs/fase1-ad-dns-dhcp.md) | Guía de Active Directory, DNS y DHCP con Ansible: orden de ejecución, seguridad y problemas típicos |
 | [`docs/anexo-i-usuarios-grupos-permisos.md`](docs/anexo-i-usuarios-grupos-permisos.md) | Diseño del Anexo I: OUs, grupos AGDLP y matriz de permisos |
 | [`docs/manual-operacion-fase1.md`](docs/manual-operacion-fase1.md) | Manual de operación de la Fase 1 |
+| [`docs/verificacion-final-fase1.md`](docs/verificacion-final-fase1.md) | Verificación final de todos los servidores frente a los requisitos de la Fase 1 (02/12) |
 | [`docs/referencias-fase1.md`](docs/referencias-fase1.md) | Referencias consultadas |
 | [`docs/img/fase1/`](docs/img/fase1/) | Capturas que se enlazan desde la memoria |
 | [`docs/historico/propuesta-inicial.pdf`](docs/historico/propuesta-inicial.pdf) | Propuesta inicial de la Fase 1, superada por el diseño actual (ver sección 4 de la memoria) |
@@ -36,15 +37,17 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | Firewalls OPNsense FW01 y FW02 en alta disponibilidad (CARP) | Hecho (19/11), con failover probado |
 | Plantilla Ubuntu 24.04 con cloud-init | Hecho |
 | Ansible + Vault | Hecho |
-| Monitorización con Checkmk (alta automática) | Hecho |
-| VMs Windows Server 2025 | Creadas e instaladas; BACKUP todavía sin política de copias |
+| Monitorización con Checkmk (alta automática) | Hecho: 16 equipos, agentes registrados con TLS (02/12) |
+| VMs Windows Server 2025 | Hecho; licencia de evaluación hasta mediados de mayo de 2027 |
 | Active Directory + DNS | Hecho: DC01 y DC02 replican, estructura de OU, usuarios del Anexo I, grupos AGDLP, PSO, GPO y perfiles |
 | DHCP con failover | Hecho (19/11), con relay para la VLAN 50 |
 | Ficheros con DFS | Hecho (27/11): DFS-N y DFS-R entre FILES01 y FILES02, permisos NTFS y cuotas FSRM |
 | Web (Nginx y SFTP) y base de datos (réplica MariaDB DB01 → DB02) | Desplegadas con Ansible |
 | Servidores Linux en el dominio (DB01, DB02 y CMK) | Hecho (26/11) con realmd y SSSD |
-| Puesto cliente PC01 (Windows 11) | En el dominio desde el 27/11; las pruebas del Anexo I desde él, pendientes |
-| Copias de seguridad | Pendiente |
+| Puesto cliente PC01 (Windows 11) | En el dominio desde el 27/11 |
+| Pruebas del Anexo I | Hechas (01/12): 15 de 15 superadas; la prueba 10 se repitió el 02/12 |
+| Copias de seguridad | Copia manual de FILES01 en BACKUP, restaurada con éxito (30/11); falta programarla y guardar otra fuera del host |
+| Verificación final | Hecha (02/12): todo correcto, ver [`docs/verificacion-final-fase1.md`](docs/verificacion-final-fase1.md) |
 
 ## Cómo se trabaja en este repositorio
 
