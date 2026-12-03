@@ -1,6 +1,6 @@
 # Fase 1 — Infraestructura CiberNova (Documentación)
 
-**Grupo 7:** Berta Sipek y Alex Gutiérrez · **Actualizado:** 30/11/2026
+**Grupo 7:** Berta Sipek y Alex Gutiérrez · **Actualizado:** 03/12/2026
 
 ## Índice
 
@@ -31,6 +31,11 @@
     - [11.1 Instalación de Windows Server 2025](#md502dqthhh.49259)
     - [11.2 Preparación de DC01 y creación del dominio (16/11)](#md502dqthhh.75142)
     - [11.3 DC02, estructura de AD y DHCP con failover (19/11)](#md502dqthhh.125776)
+    - [11.4 Alta de usuarios, grupos y permisos (24/11)](#md502dqthhh.243441)
+    - [11.5 Ficheros con DFS, cuotas y puesto cliente PC01 (27/11)](#md502dqthhh.344061)
+    - [11.6 Copias de seguridad de FILES01 en BACKUP (30/11)](#md502dqthhh.367176)
+    - [11.7 Pruebas del Anexo I (01/12)](#md502dqthhh.401092)
+    - [11.8 Revisión final de los servicios (02/12)](#md502dqthhh.430635)
 12. [Problemas encontrados y soluciones](#md502dqthhh.14835)
 13. [Redundancia y puntos únicos de fallo](#md502dqthhh.16319)
 14. [Plan para lo que queda de trimestre](#md502dqthhh.17250)
@@ -39,7 +44,7 @@
 15. [Anexos](#md502dqthhh.18661)
 16. [Aprendizajes, pendientes y riesgos](#md502dqthhh.27507)
     - [16.1 Aprendizajes](#md502dqthhh.27546)
-    - [16.2 Pendientes para la próxima sesión](#md502dqthhh.28189)
+    - [16.2 Pendientes al cierre de la Fase 1](#md502dqthhh.28189)
     - [16.3 Riesgos y mejoras para las Fases 2 y 3](#md502dqthhh.28745)
 
 ## 1. Introducción y alcance
@@ -50,7 +55,7 @@ En esta primera fase teníamos que partir de un servidor vacío y construir sobr
 
 **Qué hicimos**
 
-Instalamos Proxmox sobre un RAID 10 y montamos encima la red, con tres VLAN y dos firewalls en alta disponibilidad. Después levantamos el dominio cibernova.local en dos controladores, el DHCP con failover y las 101 cuentas del Anexo I con sus grupos. Desde muy pronto automatizamos con Ansible y vigilamos las máquinas con Checkmk. La web con SFTP y la réplica de la base de datos ya están montadas, y los ficheros con DFS ya replican entre los dos servidores. Nos quedan las copias de seguridad y las pruebas del Anexo I desde el puesto cliente, que están planificadas para las próximas semanas (sección 14).
+Instalamos Proxmox sobre un RAID 10 y montamos encima la red, con tres VLAN y dos firewalls en alta disponibilidad. Después levantamos el dominio cibernova.local en dos controladores, el DHCP con failover y las 101 cuentas del Anexo I con sus grupos. Desde muy pronto automatizamos con Ansible y vigilamos las máquinas con Checkmk. La web con SFTP y la réplica de la base de datos ya están montadas, y los ficheros con DFS ya replican entre los dos servidores. El 30/11 hicimos una primera copia de los ficheros y recuperamos con ella un fichero borrado, y el 01/12 pasamos las 15 pruebas del Anexo I con los usuarios del dominio. El 02/12 cerramos la parte práctica con una revisión final: los servicios mínimos responden, los agentes de Checkmk envían los datos cifrados con TLS y quedan resueltos los pendientes del alta de usuarios ([apartado 11.8](#md502dqthhh.430635)). Siguen abiertos programar las copias y guardarlas fuera del host ([secciones 13](#md502dqthhh.16319) y [16.3](#md502dqthhh.28745)).
 
 CiberNova Solutions es una consultora tecnológica ficticia de 89 empleados, con oficina central en Barcelona, delegaciones en Madrid y Valencia y clientes en sectores regulados (sanitario y financiero). Tras crecer un 300 % en tres años, Dirección pide sustituir sus servidores físicos aislados, los backups manuales y la falta de monitorización por una infraestructura virtualizada, redundante y documentada. Esta Fase 1 la monta sobre un único servidor con Proxmox: identidades y DNS (Active Directory), DHCP, web, SFTP, ficheros con DFS, base de datos, usuarios y grupos con sus permisos (Anexo I) y backups, más Ansible y Checkmk como base para las Fases 2 (IA) y 3 (seguridad y auditoría).
 
@@ -77,11 +82,11 @@ Este es el calendario que planteamos el 22/09, organizado por los 5 hitos del en
 | C2 | 2. Hipervisor | RAID, instalación Proxmox, red (bridges/VLANs) | 06/10/2026 | 15/10/2026 | Berta y Alex |
 | C3 | 3. Servicios core | AD/DNS, DHCP, web, SFTP, BBDD, ficheros/DFS, usuarios, backups | 20/10/2026 | 29/10/2026 | Berta y Alex |
 | C4 | 4. Redundancia y HA | DC02, DHCP failover, réplica BBDD, WEB02, DFS-R | 03/11/2026 | 12/11/2026 | Berta y Alex |
-| C5 | 5. Documentación y demo | Memoria, manuales, pruebas de verificación | 17/11/2026 | 26/11/2026 | Berta y Alex |
+| C5 | 5. Documentación y demo | Memoria, manuales, pruebas de verificación | 17/11/2026 | 04/12/2026 | Berta y Alex |
 
 **WBS (desglose del trabajo).** Cada hito del calendario se divide en las tareas que hacen falta para completarlo:
 
-![WBS de la Fase 1: 5 hitos y 29 tareas](diagramas/wbs-fase1.png)
+![WBS de la Fase 1 · 5 hitos y 29 tareas](diagramas/wbs-fase1.png)
 
 ## 3. Diario de trabajo (bitácora)
 
@@ -91,37 +96,40 @@ Teníamos que llevar un cuaderno de bitácora al día, sesión a sesión, en el 
 
 **Qué hicimos**
 
-Apuntamos una fila por cada sesión de clase, también las que no pudimos aprovechar por un festivo, la lluvia o una enfermedad, porque son las que después nos permiten justificar los desfases. De momento llevamos 21 sesiones registradas (B1 a B21). Debajo de la tabla hay un cronograma que compara el plan original con lo que hicimos de verdad.
+Apuntamos una fila por cada sesión de clase, también las que no pudimos aprovechar por un festivo, la lluvia o una enfermedad, porque son las que después nos permiten justificar los desfases. En total registramos 26 sesiones ([B1](#md502dqthhh.94698) a [B26](#md502dqthhh.436074)). Debajo de la tabla hay un cronograma que compara el plan original con lo que hicimos realmente.
 
-| # | Fecha | Trabajo realizado | Problemas / observaciones | Captura |
+| # | Fecha | Trabajo realizado | Problemas / observaciones | Captura o información de más |
 | --- | --- | --- | --- | --- |
-| B1 | 17/09/2026 | Brainstorming: qué queremos hacer y cómo enfocarlo | — | — (no se conserva) |
+| B1 | 17/09/2026 | Brainstorming: qué queremos hacer y cómo enfocarlo | — | — |
 | B2 | 22/09/2026 | Diseño y planificación inicial | — | Calendario original ([sección 2](#md502dqthhh.1275)) |
 | B3 | 24/09/2026 | Sin clase (festivo) | Sesión perdida | — |
 | B4 | 29/09/2026 | Clases canceladas por lluvia | Sesión perdida | — |
-| B5 | 06/10/2026 | Preparación del servidor  e intento de instalación de Proxmox | Errores en la instalación, máquina muy lenta | — (no se conserva; síntoma descrito en [P1](#md502dqthhh.15120)) |
+| B5 | 06/10/2026 | Preparación del servidor  e intento de instalación de Proxmox | Errores en la instalación, máquina muy lenta | —&#32; |
 | B6 | 08/10/2026 | Intento de solucionar la instalación | Reinicios muy lentos; se cedió la pantalla a otro grupo | — |
 | B7 | 13/10/2026 | Configuración del RAID 10 (espejo + bandas) | Elegimos RAID 10 (espejo) para tener más redundancia: si falla un disco, tenemos su copia en el espejo. Como el servidor tiene bastante espacio en disco, nos pareció viable perder la mitad de la capacidad. | Configuración RAID en la BIOS/controladora |
-| B8 | 15/10/2026 | Instalación completa de Proxmox y primeras pruebas | Con el RAID bien configurado el 13/10, la instalación terminó sin errores | Resumen del nodo proxmoxAB (pendiente) |
-| B9 | 20/10/2026 | Creación de VMs Linux: WEB01, WEB02, DB01, DB02 | — | — (esas VMs se recrearon el 05/11; el estado actual está en la fila del 12/11) |
+| B8 | 15/10/2026 | Instalación completa de Proxmox y primeras pruebas | Con el RAID bien configurado el 13/10, la instalación terminó sin errores | Sin capturas de esta fecha |
+| B9 | 20/10/2026 | Creación de VMs Linux: WEB01, WEB02, DB01, DB02 | — | (esas VMs se recrearon el 05/11; el estado actual está en la fila del 12/11) |
 | B10 | 22/10/2026 | Creación de VMs Windows: DC01, DC02, DHCP, DHCP02, FILES01, FILES02, BACKUP | Discos de 0 GB en DHCP y FILES02 | Hardware de DHCP mostrando el disco |
 | B11 | 27/10/2026 | Sin avance (miembros enfermos) | Sesión perdida | — |
-| B12 | 29/10/2026 | Instalación de Ansible | Ansible core 2.16.3 instalado. La VM no traía configuración de red: se creó /etc/netplan/01-netcfg.yaml a mano | `ansible --version` en la VM Ansible (pendiente) |
+| B12 | 29/10/2026 | Instalación de Ansible | Ansible core 2.16.3 instalado. La VM no traía configuración de red: se creó /etc/netplan/01-netcfg.yaml a mano | `ansible --version` en la VM Ansible&#32; |
 | B13 | 03/11/2026 | Configuración de Ansible (inventario, playbooks, plantilla) | config file = None hasta crear ansible.cfg e inventario.ini; Git no guarda carpetas vacías (se añadió .gitkeep); rama renombrada a main | Salida actual (con --ask-vault-pass) de `ansible all -m ping` |
 | B14 | 05/11/2026 | Instalación y configuración de Checkmk | VLAN 40/100 con NAT en Proxmox; DNS del centro sin respuesta ([P5](#md502dqthhh.15775)); plantilla 9000 y recreación de las 5 VMs Linux; playbook cortado al pegar ([P6](#md502dqthhh.24521)); usuario automation inexistente, error 401 ([P7](#md502dqthhh.24764)) | Panel de Checkmk con los hosts |
-| B15 | 10/11/2026 | 1. Organizamos la documentación: explicamos el plan semanal (14.1), repartimos las tareas (14.2) y preparamos las guías de defensa individuales.<br>2. Decidimos usar Windows Server 2025 en las VMs Windows.<br>3. Revisamos las VMs Windows con `qm config`, sin cambiar nada, y encontramos tres fallos:<br>  • DHCP y FILES02 tienen disco, pero no está en el orden de arranque.<br>  • Ninguna Windows tiene la etiqueta de la VLAN 40 (`tag=40`).<br>  • La ISO montada es la de idiomas y características (LOF), no la del instalador.<br>4. Dejamos las correcciones para el jueves 12/11. | Nos comunican que la documentación se entregará y actualizará cada semana a partir de la próxima | qm config de las 7 Windows antes del cambio (hecha el 12/11) ![qm config de las VMs Windows antes del cambio](img/fase1/12-11/12-p2-qm-config-antes.png) |
-| B16 | 12/11/2026 | 1. Dimos a Ansible acceso por clave como root a Proxmox y añadimos el grupo `[proxmox]` al inventario.<br>2. Descargamos las ISO `WS2025_eval.iso` (es-ES) y `virtio-win.iso` 0.1.302.<br>3. Creamos el playbook `[proxmox-vms-windows.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/proxmox-vms-windows.yml)` (detalle en la [sección 9.5](#md502dqthhh.49133)), que:<br>  • comprueba que están las ISO de WS2025 y virtio-win;<br>  • guarda la configuración antigua en `/root/qm-antes`;<br>  • borra las 7 VMs Windows vacías y las vuelve a crear con VirtIO, VLAN 40, el disco en el arranque y los dos CD.<br>4. Lo ejecutamos dos veces: la segunda no cambió nada, así que es idempotente.<br>5. Hicimos el commit `feat(proxmox)` 06aff21 en local. Conectamos el repositorio a GitHub, pero el push no se completó.<br>6. Empezamos a instalar Windows Server 2025 cargando el driver vioscsi (qué es y por qué hace falta: [sección 11.1](#md502dqthhh.49259)).<br>7. Decidimos el dominio `cibernova.local`, las IP de los DC y la edición con Experiencia de escritorio.<br>8. Descargamos las ISO, instalamos Windows, diseñamos el Anexo I, documentamos y escribimos las instrucciones del playbook. | 1. Resolvimos [P2](#md502dqthhh.15300): DHCP y FILES02 ya arrancan con su disco.<br>2. Apareció [P10](#md502dqthhh.37679): Ansible no podía entrar como root en Proxmox porque su clave no estaba autorizada.<br>3. Apareció [P11](#md502dqthhh.38045): el playbook no arrancaba por un error de sintaxis YAML (faltaban comillas en un `when:`).<br>4. Al revisar las VMs Windows vimos que tenían montada la ISO de idiomas (LOF), no llevaban la etiqueta de la VLAN y usaban tarjetas de red e1000. | Ese día hicimos capturas de: el qm list antes y después del cambio, el qm config antes del cambio, el hardware de DC01, la lista de ISOs, la segunda ejecución del playbook y el instalador cargando vioscsi. Aquí van tres de ellas: ![qm list después: 102 con 40 GB y 109 con 60 GB](img/fase1/12-11/12-p2-qm-list-despues.png) ![Hardware de DC01 con tag=40 y los dos CD](img/fase1/12-11/06-dc01-hardware-vlan40.png) ![Segunda ejecución del playbook: todo en skipping](img/fase1/12-11/09-proxmox-playbook-idempotencia.png) |
+| B15 | 10/11/2026 | 1. Organizamos la documentación: explicamos el plan semanal (14.1), repartimos las tareas (14.2) y preparamos las guías de defensa individuales.<br>2. Decidimos usar Windows Server 2025 en las VMs Windows.<br>3. Revisamos las VMs Windows con `qm config`, sin cambiar nada, y encontramos tres fallos:<br>  • DHCP y FILES02 tienen disco, pero no está en el orden de arranque.<br>  • Ninguna Windows tiene la etiqueta de la VLAN 40 (`tag=40`).<br>  • La ISO montada es la de idiomas y características (LOF), no la del instalador.<br>4. Dejamos las correcciones para el jueves 12/11. | Nos comunican que la documentación se entregará y actualizará cada semana a partir de la próxima | qm config de las 7 Windows antes del cambio (hecha el 12/11) &#91;image: qm config de las VMs Windows antes del cambio\] |
+| B16 | 12/11/2026 | 1. Dimos a Ansible acceso por clave como root a Proxmox y añadimos el grupo `[proxmox]` al inventario.<br>2. Descargamos las ISO `WS2025_eval.iso` (es-ES) y `virtio-win.iso` 0.1.302.<br>3. Creamos el playbook `[proxmox-vms-windows.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/proxmox-vms-windows.yml)` (detalle en la [sección 9.5](#md502dqthhh.49133)), que:<br>  • comprueba que están las ISO de WS2025 y virtio-win;<br>  • guarda la configuración antigua en `/root/qm-antes`;<br>  • borra las 7 VMs Windows vacías y las vuelve a crear con VirtIO, VLAN 40, el disco en el arranque y los dos CD.<br>4. Lo ejecutamos dos veces: la segunda no cambió nada, así que es idempotente.<br>5. Hicimos el commit `feat(proxmox)` 06aff21 en local. Conectamos el repositorio a GitHub, pero el push no se completó.<br>6. Empezamos a instalar Windows Server 2025 cargando el driver vioscsi (qué es y por qué hace falta: [sección 11.1](#md502dqthhh.49259)).<br>7. Decidimos el dominio `cibernova.local`, las IP de los DC y la edición con Experiencia de escritorio.<br>8. Descargamos las ISO, instalamos Windows, diseñamos el Anexo I, documentamos y escribimos las instrucciones del playbook. | 1. Resolvimos [P2](#md502dqthhh.15300): DHCP y FILES02 ya arrancan con su disco.<br>2. Apareció [P10](#md502dqthhh.37679): Ansible no podía entrar como root en Proxmox porque su clave no estaba autorizada.<br>3. Apareció [P11](#md502dqthhh.38045): el playbook no arrancaba por un error de sintaxis YAML (faltaban comillas en un `when:`).<br>4. Al revisar las VMs Windows vimos que tenían montada la ISO de idiomas (LOF), no llevaban la etiqueta de la VLAN y usaban tarjetas de red e1000. | Ese día hicimos capturas de: el qm list antes y después del cambio, el qm config antes del cambio, el hardware de DC01, la lista de ISOs, la segunda ejecución del playbook y el instalador cargando vioscsi. Aquí van tres de ellas: &#91;image: qm list después: 102 con 40 GB y 109 con 60 GB\] &#91;image: Hardware de DC01 con tag=40 y los dos CD\] &#91;image: Segunda ejecución del playbook: todo en skipping\] |
 | B17 | 16/11/2026 (lunes, sin clase) | 1. Preparamos 10 playbooks de Ansible para AD, DNS y DHCP. Todos pasan `--syntax-check` y `ansible-lint` (perfil production) y llevan comprobación previa, snapshots pre-ad y `any_errors_fatal`.<br>2. Preparamos DC01: instalamos los drivers VirtIO (`virtio-win-guest-tools.exe`), pusimos la IP fija 192.168.40.10/24 con SConfig y comprobamos WinRM con `Test-WSMan`.<br>3. Con Ansible lanzó `win-00`, `win-01` y `[ad-01-dc01-bosque.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-01-dc01-bosque.yml)` solo en DC01 (`--limit cn-dc01`). Así se creó el bosque `cibernova.local` (NetBIOS CIBERNOVA): nivel Windows2025Domain, DC01 con los roles FSMO, DNS con reenviadores, zonas inversas 40, 50 y 100 y registros A/PTR de las Linux.<br>4. Comprobó el dominio con `[ad-99-verificar.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-99-verificar.yml)`: `failed=0`.<br>5. Apagó las 13 VMs de forma ordenada con `qm shutdown`.<br>6. Documentamos, añadimos el diagrama de red al README y decidimos el lenguaje de los scripts y cómo dar de alta a los usuarios. | 1. [P12](#md502dqthhh.65412): DC01 no tenía tarjeta de red hasta que instalamos los drivers VirtIO.<br>2. [P13](#md502dqthhh.65765): en la consola noVNC el teclado cambiaba algunos símbolos.<br>3. [P14](#md502dqthhh.66142) y [P15](#md502dqthhh.66421): `dcdiag` dio dos avisos (SYSVOL y SID duplicado). Quedan pendientes de revisar el 17/11.<br>4. [P16](#md502dqthhh.66762): la VM Ansible no respondió al agente QEMU al apagarla.<br>5. Los playbooks nuevos todavía no están en GitHub. | Hicimos 23 capturas: la preparación de DC01, la creación del dominio y el apagado final. Las subimos el 17/11 a `docs/img/fase1/16-11` y las más importantes están en el [apartado 11.2](#md502dqthhh.75142). |
-| B18 | 17/11/2026 | 1. Escaneamos los anuncios CARP de la red del aula y elegimos el VHID 7, porque ya se usaban el 8 y el 34. 2. Guardó la red de Proxmox en /root/interfaces.pre-firewall, descargó OPNsense 26.7 y comprobó su SHA256. 3. Creó FW01 (113) y FW02 (114): 2 vCPU, 4 GB, 20 GB, arranque automático y 5 tarjetas (WAN en vmbr0 y las VLAN 40, 50, 100 y 99). 4. Instaló OPNsense (UFS) en los dos y configuró por consola la LAN y la WAN: FW01 con 192.168.40.2 y 192.168.202.84, FW02 con 192.168.40.3 y 192.168.202.85. 5. Por la web, con un túnel SSH, pasó el asistente en los dos, activó CLIENTES, DMZ y SYNC con IP fija y creó la regla SYNC. En FW01 añadió una regla flotante TEMPORAL que permite todo desde CLIENTES y DMZ. 6. La red de Proxmox no se tocó: Proxmox sigue siendo el gateway y los firewalls todavía no dan servicio. 7. El 18/11 actualizamos la documentación (bitácora, desfases, decisiones, red, inventario, playbooks, problemas, puntos únicos de fallo, aprendizajes, pendientes y riesgos) y organizamos las 27 capturas en el repositorio. | 1. [P17](#md502dqthhh.105440) a [P21](#md502dqthhh.106597): modo live con la LAN en la red del aula, ISO expulsada antes de tiempo, IP de LAN de FW02 sin guardar, dhclient antiguos y URL de reglas con 404. Todos resueltos. 2. No estaba en el plan: el 17/11 tocaba DC02 y las 6 Windows (D9). 3. [P14](#md502dqthhh.66142) y [P15](#md502dqthhh.66421) siguen sin revisar. 4. La sesión web de FW01 caducó al final: hay que volver a entrar. | Hicimos 27 capturas de la instalación y la configuración de los firewalls. Están en docs/img/fase1/17-11/04-firewalls y las más importantes en el [apartado 6.4](#md502dqthhh.101986). |
+| B18 | 17/11/2026 | 1. Escaneamos los anuncios CARP de la red del aula y elegimos el VHID 7, porque ya se usaban el 8 y el 34. 2. Guardó la red de Proxmox en /root/interfaces.pre-firewall, descargó OPNsense 26.7 y comprobó su SHA256. 3. Creó FW01 (113) y FW02 (114): 2 vCPU, 4 GB, 20 GB, arranque automático y 5 tarjetas (WAN en vmbr0 y las VLAN 40, 50, 100 y 99). 4. Instaló OPNsense (UFS) en los dos y configuró por consola la LAN y la WAN: FW01 con 192.168.40.2 y 192.168.202.84, FW02 con 192.168.40.3 y 192.168.202.85. 5. Por la web, con un túnel SSH, pasó el asistente en los dos, activó CLIENTES, DMZ y SYNC con IP fija y creó la regla SYNC. En FW01 añadió una regla flotante TEMPORAL que permite todo desde CLIENTES y DMZ. 6. La red de Proxmox no se tocó: Proxmox sigue siendo el gateway y los firewalls todavía no dan servicio. 7. El 18/11 actualizamos la documentación (bitácora, desfases, decisiones, red, inventario, playbooks, problemas, puntos únicos de fallo, aprendizajes, pendientes y riesgos) y organizamos las 27 capturas en el repositorio. | 1. [P17](#md502dqthhh.105440) a [P21](#md502dqthhh.106597): modo live con la LAN en la red del aula, ISO expulsada antes de tiempo, IP de LAN de FW02 sin guardar, dhclient antiguos y URL de reglas con 404. Todos resueltos. 2. No estaba en el plan: el 17/11 tocaba DC02 y las 6 Windows ([D9](#md502dqthhh.100047)). 3. [P14](#md502dqthhh.66142) y [P15](#md502dqthhh.66421) siguen sin revisar. 4. La sesión web de FW01 caducó al final: hay que volver a entrar. | Hicimos 27 capturas de la instalación y la configuración de los firewalls. Están en docs/img/fase1/17-11/04-firewalls y las más importantes en el [apartado 6.4](#md502dqthhh.101986). |
 | B19 | 19/11/2026 | 1. Firewalls: HA en FW01 (estados por SYNC y configuración hacia 192.168.99.2), VIP CARP (WAN con VHID 7; LAN, CLIENTES y DMZ con VHID 40, 50 y 100) y NAT de salida híbrido hacia la VIP 192.168.202.86. 2. Corte de red en Proxmox con un script para aplicar y otro para volver atrás: vmbr1.40 pasa a la .4, se quitan vmbr1.100 y las reglas MASQUERADE y se añaden rutas a las VLAN 50 y 100 por la .40.1. Inventario de Ansible actualizado y relay de Proxmox comentado en [cibernova-dominio.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/cibernova-dominio.yml). 3. Pruebas: ping desde Proxmox a todas las redes, Internet desde la VM Ansible y failover apagando FW01 sin perder ningún paquete; al encenderlo, FW01 recupera el MASTER. 4. DC02: drivers, IP .11, WinRM y nombre por qm guest exec desde Proxmox; SID distinto del de DC01; promovido con Ansible y replicando con 0 errores de 5. 5. DHCP01 (.12) y DHCP02 (.13) preparados igual; estructura de AD con ad-03, unión al dominio con ad-04 y DHCP con failover LoadBalance 50/50 en estado Normal (ámbito de la VLAN 50, de la .20 a la .250). 6. Redimensionado de RAM y CPU de 9 VMs, de una en una, y [proxmox-vms-windows.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/proxmox-vms-windows.yml) actualizado con los valores reales. 7. El 20/11 actualizamos la documentación y organizamos las 24 capturas nuevas en el repositorio. | 1. [P22](#md502dqthhh.129415) a [P27](#md502dqthhh.130871): cookie compartida en localhost, sincronización lanzada antes de cargar la página, avisos post-down, teclado de noVNC, playbook cortado al reconectar la consola y vault pedido en comprobaciones rápidas. 2. Falta el relay DHCP: todavía ningún cliente ha recibido IP. 3. [P15](#md502dqthhh.66421) resuelto (los SID son distintos); [P14](#md502dqthhh.66142) sigue sin revisar. | 24 capturas nuevas en docs/img/fase1/19-11. Las más importantes están en los apartados [6.4](#md502dqthhh.101986), [8.1](#md502dqthhh.123163) y [11.3](#md502dqthhh.125776). |
-| B20 | 23/11/2026  | 1. Comprobaciones antes de tocar nada: que proxmoxAB llegaba a todas las redes, qué VMs tenían el arranque automático puesto y qué snapshots había. Así vimos que DHCP01 y DHCP02 estaban apagadas; al encenderlas, el failover del DHCP volvió a estado Normal. 2. Dominio verificado con qm guest exec: dcdiag /q y repadmin /replsummary sin errores en DC01 y DC02. 3. Relay DHCP de la VLAN 50 en OPNsense, en FW01 y sincronizado a FW02, dependiente de la VIP 192.168.50.1: el cliente de prueba (VM 120) recibió 192.168.50.20. 4. FILES01 (.30), FILES02 (.31) y BACKUP (.50) preparadas y unidas al dominio con unión offline (djoin), en OU=Servidores. 5. Checkmk: 16 hosts con agente, grupos por carpeta, umbrales, periodos 24X7 y Weekend\_backup, servicios de Windows vigilados y dos dashboards. DC01 pasa a sincronizar la hora con es.pool.ntp.org. 6. Arranque automático ordenado en Proxmox y copia de la configuración de FW01 y FW02, guardada fuera del repositorio. 7. Bloque Linux: agente QEMU en las seis, DNS de las Linux hacia los DC y segundos discos de WEB y DB con LVM. 8. Playbooks [web-01-nginx-sftp.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/web-01-nginx-sftp.yml) y [db-01-mariadb-replica.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/db-01-mariadb-replica.yml) escritos, pendientes de lanzar. | Siete incidencias, anotadas como P28 a P34 (F12 a F18 en el diario de la sesión). Se cierran P3, P4, P14 y P16.  | 6 capturas de la sesión (red del nodo, arranque de DC01, relay y su log, y los dos dashboards), pendientes de subir al repositorio. |
-| B21 | 24/11/2026 | 1. Escribimos el script de alta scripts/alta-usuarios.ps1 con sus datos (el CSV del profesorado sin tocar, config-alta.psd1 con lo que el CSV no trae y grupos-dl.csv con los 62 DL\_) y el playbook ad-05-usuarios.yml, que lo copia a DC01 y lo ejecuta.<br>2. Antes de tocar el dominio real lo probamos en uno aislado: la VM 900 TEST-AD, clon de DC01 desde el snapshot pre-ad, en la VLAN 999 sin salida ni vecinos. Salió bien: 101 cuentas, 28 grupos G\_, 62 DL\_ y 0 errores; también probó los movimientos por CSV y las carpetas personales. La VM se eliminó al terminar.<br>3. Snapshots pre-usuarios en DC01 y DC02 antes de ejecutar en cibernova.local.<br>4. Alta en el dominio real: simulación (193 cambios), ejecución real (363 cambios, 101 cuentas creadas, 2 avisos, 0 errores) y segunda pasada sin ningún cambio, que es la prueba de que el script es idempotente.<br>5. Verificación con pertenencia efectiva (contando los grupos anidados): las pruebas 1 a 6, 11, 13 y 14 del Anexo I, la PSO de 15 caracteres solo en Dirección, Sistemas y las cuentas adm., auditor.ext y svc\_ia deshabilitadas, y la replicación a DC02 con 89 usuarios y 62 DL\_.<br>6. Repositorio de la VM Ansible unificado con GitHub: a partir de ahora se trabaja en \~/cibernova/repo, con cuatro commits del día y group\_vars junto al inventario.<br>7. `web-01-nginx-sftp.yml` lanzado en WEB01 y WEB02, dos veces, usuario SFTP `deploy` enjaulado en el grupo `sftpusers` y rsync de WEB01 a WEB02 cada 5 minutos. Comprobado en las máquinas: registro de las tareas en el mismo orden que el playbook, `60-sftp-cibernova.conf` con fecha del 24/11 a las 16:30, nginx respondiendo en las dos y el cron del rsync programado. | 1. P35 a P40: el objeto en memoria tras mover una cuenta de OU, group\_vars fuera del inventario, el repositorio de la VM sin remoto, los ficheros subidos en la carpeta equivocada, el token de GitHub de solo lectura y el agente QEMU durante el snapshot. 2. Quedan 2 avisos en cada ejecución: faltan por decidir el equipo de recepción y la fecha de fin de la Fase 3 en config-alta.psd1. 3. Las pruebas 7 a 10, 12 y 15 del Anexo I dependen de las carpetas, ABE, perfiles y cuotas, así que esperan a FILES01 (S4). | 13 capturas nuevas en docs/img/fase1/24-11/11-alta-usuarios. Están en el apartado 11.4. |
-| B22 | 26/11/2026 | 1. Creamos el puesto cliente PC01 (VM 115) para probar el dominio desde la VLAN 50 con Windows 11 Enterprise. La cuenta de equipo CN-PC01 se creó antes en OU=Puestos,OU=Equipos,OU=CiberNova. 2. Directivas de grupo (GPO) con ad-06-gpo.yml y scripts/gpo-cibernova.ps1: CN-U-Unidades, CN-U-Redireccion (Documentos y Escritorio van a \\\\cibernova.local\\empresa\\Personales\\%USERNAME%) y CN-C-Puestos (configuración de los equipos). La segunda ejecución da 0 cambios y GPMC (consola de directivas de grupo) no muestra errores. 3. Perfiles en FILES01: recurso Perfiles$ en F:\\Perfiles con ABE, fuera de la carpeta replicada por DFS-R. Creamos el perfil obligatorio de recepcion.bcn a partir del perfil Default y pusimos el ProfilePath de Dirección, Comercial y recepcion.bcn en AD. 4. Con linux-01-dominio.yml unimos DB01, DB02 y CMK a cibernova.local con realmd y SSSD (los servicios de Linux que permiten iniciar sesión con cuentas del dominio), en OU=Servidores. Las cuentas de equipo se crean en DC01 sin guardar credenciales de administrador en el Linux. Solo G\_Adm\_Sistemas (cuentas adm.) puede iniciar sesión y usar sudo; alex sigue entrando solo con clave. WEB01 y WEB02 quedan fuera del dominio a propósito, porque están en la DMZ. 5. Con files-01-dfs.yml creamos el espacio de nombres \\\\cibernova.local\\empresa con sus carpetas DFS y el grupo de replicación DFS-R CN-Empresa; FILES02 terminó la replicación inicial. | 1. Cinco incidencias, anotadas como P41 a P45: una variable de PowerShell que pisaba a otra, DFSR sin su proveedor WMI, las rutas UNC en -e, /run/sshd y el ProfilePath de las cuentas especiales. 2. Antes de cambiar el dominio hicimos el snapshot pre\_dominio en CMK, DB01 y DB02. La réplica de MariaDB sigue sin retraso. 3. Almacenamiento local-lvm: 243 GiB usados de 1.523 GiB (16 %); hay unos 1.121 GiB asignados a discos de VMs y quedan unos 400 GiB sin repartir. Los 19 snapshots suman 1.000 GiB nominales, pero solo ocupan los bloques que cambian. 4. La unidad H: no sale de una GPO, sino del atributo HomeDirectory que pone alta-usuarios.ps1. |  |
-| B23 | 27/11/2026 | 1. Relanzamos files-01-dfs.yml completo, ya con la variable corregida. Quedaron aplicados los permisos NTFS por grupos DL\_, el espacio de nombres \\\\cibernova.local\\empresa, la replicación DFS-R CN-Empresa y una cuota automática de 2 GB en Personales. La comprobación final fue igual en FILES01 y FILES02: 132 carpetas (43 de estructura y 89 personales), ABE activo, DFSR en ejecución, espacio DFS accesible y 99 GB libres en F:. 2. Lanzamos ad-05-usuarios.yml con ruta\_personales y ruta\_perfiles en JSON: terminó con 0 Errores. Se crearon las 89 carpetas personales en \\\\cibernova.local\\empresa\\Personales, replicadas en los dos servidores (el usuario con Modificar; G\_Adm\_Sistemas y SYSTEM con Control total), y en AD quedaron correctos HomeDirectory y HomeDrive H:, el ProfilePath de los perfiles móviles de Dirección y Comercial y el del perfil obligatorio de recepcion.bcn. 3. Cuotas FSRM (límites de espacio por carpeta), con aviso al 90 %: 500 MB en 4 carpetas (Becarios), 5 GB en 20 (Desarrollo y Sistemas) y 2 GB en 65 (el resto), igual en FILES01 y FILES02. 4. PC01: instalamos los drivers VirtIO y el agente de QEMU (virtio-win-guest-tools) y comprobamos el DHCP por relay (IP 192.168.50.135, puerta de enlace 192.168.50.1, DNS 192.168.40.10 y .11, concesión activa en DHCP01). Lo unimos al dominio como CN-PC01 con unión offline (djoin): en DC01 generamos el fichero reutilizando la cuenta de equipo de OU=Puestos, en PC01 lo aplicamos con djoin /requestODJ y reiniciamos, y después borramos el fichero de los dos equipos. Desde DC01 comprobamos que CN-PC01 inició sesión y que está en el DNS como CN-PC01.cibernova.local (192.168.50.135). En el reinicio Windows instaló actualizaciones durante unos 25 minutos, y dejamos el arranque de la VM con el disco primero (scsi0) y después los CD. | 1. P46 y P47: las cuotas especiales que no se aplicaban y el agente de QEMU de PC01 que no arranca tras la actualización. 2. Las pruebas con usuarios del dominio no se llegaron a hacer: PC01 quedó en la pantalla de inicio de sesión. 3. Las contraseñas iniciales de las cuentas de prueba siguen en C:\\CiberNova\\credenciales de DC01, hasta acabar las pruebas. | 8 capturas del día: 01 a 06, drivers VirtIO y agente de QEMU en PC01; 07, la actualización de Windows; 08, PC01 tras unirse al dominio. Están en `docs/img/fase1/27-11/pc01/`. |
+| B20 | 23/11/2026  | 1. Comprobaciones antes de tocar nada: que proxmoxAB llegaba a todas las redes, qué VMs tenían el arranque automático puesto y qué snapshots había. Así vimos que DHCP01 y DHCP02 estaban apagadas; al encenderlas, el failover del DHCP volvió a estado Normal. 2. Dominio verificado con qm guest exec: dcdiag /q y repadmin /replsummary sin errores en DC01 y DC02. 3. Relay DHCP de la VLAN 50 en OPNsense, en FW01 y sincronizado a FW02, dependiente de la VIP 192.168.50.1: el cliente de prueba (VM 120) recibió 192.168.50.20. 4. FILES01 (.30), FILES02 (.31) y BACKUP (.50) preparadas y unidas al dominio con unión offline (djoin), en OU=Servidores. 5. Checkmk: 16 hosts con agente, grupos por carpeta, umbrales, periodos 24X7 y Weekend\_backup, servicios de Windows vigilados y dos dashboards. DC01 pasa a sincronizar la hora con es.pool.ntp.org. 6. Arranque automático ordenado en Proxmox y copia de la configuración de FW01 y FW02, guardada fuera del repositorio. 7. Bloque Linux: agente QEMU en las seis, DNS de las Linux hacia los DC y segundos discos de WEB y DB con LVM. 8. Playbooks [web-01-nginx-sftp.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/web-01-nginx-sftp.yml) y [db-01-mariadb-replica.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/db-01-mariadb-replica.yml) escritos, pendientes de lanzar. | Siete incidencias, anotadas como [P28](#md502dqthhh.227979) a [P34](#md502dqthhh.229678) (F12 a F18 en el diario de la sesión). Se cierran [P3](#md502dqthhh.15433), [P4](#md502dqthhh.15634), [P14](#md502dqthhh.66142) y [P16](#md502dqthhh.66762).  | 6 capturas de la sesión (red del nodo, arranque de DC01, relay y su log, y los dos dashboards), pendientes de subir al repositorio. |
+| B21 | 24/11/2026 | 1. Escribimos el script de alta scripts/alta-usuarios.ps1 con sus datos (el CSV del profesorado sin tocar, config-alta.psd1 con lo que el CSV no trae y grupos-dl.csv con los 62 DL\_) y el playbook ad-05-usuarios.yml, que lo copia a DC01 y lo ejecuta.<br>2. Antes de tocar el dominio real lo probamos en uno aislado: la VM 900 TEST-AD, clon de DC01 desde el snapshot pre-ad, en la VLAN 999 sin salida ni vecinos. Salió bien: 101 cuentas, 28 grupos G\_, 62 DL\_ y 0 errores; también probó los movimientos por CSV y las carpetas personales. La VM se eliminó al terminar.<br>3. Snapshots pre-usuarios en DC01 y DC02 antes de ejecutar en cibernova.local.<br>4. Alta en el dominio real: simulación (193 cambios), ejecución real (363 cambios, 101 cuentas creadas, 2 avisos, 0 errores) y segunda pasada sin ningún cambio, que es la prueba de que el script es idempotente.<br>5. Verificación con pertenencia efectiva (contando los grupos anidados): las pruebas 1 a 6, 11, 13 y 14 del Anexo I, la PSO de 15 caracteres solo en Dirección, Sistemas y las cuentas adm., auditor.ext y svc\_ia deshabilitadas, y la replicación a DC02 con 89 usuarios y 62 DL\_.<br>6. Repositorio de la VM Ansible unificado con GitHub: a partir de ahora se trabaja en \~/cibernova/repo, con cuatro commits del día y group\_vars junto al inventario.<br>7. `web-01-nginx-sftp.yml` lanzado en WEB01 y WEB02, dos veces, usuario SFTP `deploy` enjaulado en el grupo `sftpusers` y rsync de WEB01 a WEB02 cada 5 minutos. Comprobado en las máquinas: registro de las tareas en el mismo orden que el playbook, `60-sftp-cibernova.conf` con fecha del 24/11 a las 16:30, nginx respondiendo en las dos y el cron del rsync programado. | 1. [P35](#md502dqthhh.239117) a [P40](#md502dqthhh.241225): el objeto en memoria tras mover una cuenta de OU, group\_vars fuera del inventario, el repositorio de la VM sin remoto, los ficheros subidos en la carpeta equivocada, el token de GitHub de solo lectura y el agente QEMU durante el snapshot. 2. Quedan 2 avisos en cada ejecución: faltan por decidir el equipo de recepción y la fecha de fin de la Fase 3 en config-alta.psd1. 3. Las pruebas 7 a 10, 12 y 15 del Anexo I dependen de las carpetas, ABE, perfiles y cuotas, así que esperan a FILES01 ([S4](#md502dqthhh.94951)). | 13 capturas nuevas en docs/img/fase1/24-11/11-alta-usuarios. Están en el [apartado 11.4](#md502dqthhh.243441). |
+| B22 | 26/11/2026 | 1. Creamos el puesto cliente PC01 (VM 115) para probar el dominio desde la VLAN 50 con Windows 11 Enterprise. La cuenta de equipo CN-PC01 se creó antes en OU=Puestos,OU=Equipos,OU=CiberNova. 2. Directivas de grupo (GPO) con ad-06-gpo.yml y scripts/gpo-cibernova.ps1: CN-U-Unidades, CN-U-Redireccion (Documentos y Escritorio van a \\\\cibernova.local\\empresa\\Personales\\%USERNAME%) y CN-C-Puestos (configuración de los equipos). La segunda ejecución da 0 cambios y GPMC (consola de directivas de grupo) no muestra errores. 3. Perfiles en FILES01: recurso Perfiles$ en F:\\Perfiles con ABE, fuera de la carpeta replicada por DFS-R. Creamos el perfil obligatorio de recepcion.bcn a partir del perfil Default y pusimos el ProfilePath de Dirección, Comercial y recepcion.bcn en AD. 4. Con linux-01-dominio.yml unimos DB01, DB02 y CMK a cibernova.local con realmd y SSSD (los servicios de Linux que permiten iniciar sesión con cuentas del dominio), en OU=Servidores. Las cuentas de equipo se crean en DC01 sin guardar credenciales de administrador en el Linux. Solo G\_Adm\_Sistemas (cuentas adm.) puede iniciar sesión y usar sudo; alex sigue entrando solo con clave. WEB01 y WEB02 quedan fuera del dominio a propósito, porque están en la DMZ. 5. Con files-01-dfs.yml creamos el espacio de nombres \\\\cibernova.local\\empresa con sus carpetas DFS y el grupo de replicación DFS-R CN-Empresa; FILES02 terminó la replicación inicial. | 1. Cinco incidencias, anotadas como [P41](#md502dqthhh.319564) a [P45](#md502dqthhh.325170): una variable de PowerShell que pisaba a otra, DFSR sin su proveedor WMI, las rutas UNC en -e, /run/sshd y el ProfilePath de las cuentas especiales. 2. Antes de cambiar el dominio hicimos el snapshot pre\_dominio en CMK, DB01 y DB02. La réplica de MariaDB sigue sin retraso. 3. Almacenamiento local-lvm: 243 GiB usados de 1.523 GiB (16 %); hay unos 1.121 GiB asignados a discos de VMs y quedan unos 400 GiB sin repartir. Los 19 snapshots suman 1.000 GiB nominales, pero solo ocupan los bloques que cambian. 4. La unidad H: no sale de una GPO, sino del atributo HomeDirectory que pone alta-usuarios.ps1. | No hay capturas de ese dia |
+| B23 | 27/11/2026 | 1. Relanzamos files-01-dfs.yml completo, ya con la variable corregida. Quedaron aplicados los permisos NTFS por grupos DL\_, el espacio de nombres \\\\cibernova.local\\empresa, la replicación DFS-R CN-Empresa y una cuota automática de 2 GB en Personales. La comprobación final fue igual en FILES01 y FILES02: 132 carpetas (43 de estructura y 89 personales), ABE activo, DFSR en ejecución, espacio DFS accesible y 99 GB libres en F:. 2. Lanzamos ad-05-usuarios.yml con ruta\_personales y ruta\_perfiles en JSON: terminó con 0 Errores. Se crearon las 89 carpetas personales en \\\\cibernova.local\\empresa\\Personales, replicadas en los dos servidores (el usuario con Modificar; G\_Adm\_Sistemas y SYSTEM con Control total), y en AD quedaron correctos HomeDirectory y HomeDrive H:, el ProfilePath de los perfiles móviles de Dirección y Comercial y el del perfil obligatorio de recepcion.bcn. 3. Cuotas FSRM (límites de espacio por carpeta), con aviso al 90 %: 500 MB en 4 carpetas (Becarios), 5 GB en 20 (Desarrollo y Sistemas) y 2 GB en 65 (el resto), igual en FILES01 y FILES02. 4. PC01: instalamos los drivers VirtIO y el agente de QEMU (virtio-win-guest-tools) y comprobamos el DHCP por relay (IP 192.168.50.135, puerta de enlace 192.168.50.1, DNS 192.168.40.10 y .11, concesión activa en DHCP01). Lo unimos al dominio como CN-PC01 con unión offline (djoin): en DC01 generamos el fichero reutilizando la cuenta de equipo de OU=Puestos, en PC01 lo aplicamos con djoin /requestODJ y reiniciamos, y después borramos el fichero de los dos equipos. Desde DC01 comprobamos que CN-PC01 inició sesión y que está en el DNS como CN-PC01.cibernova.local (192.168.50.135). En el reinicio Windows instaló actualizaciones durante unos 25 minutos, y dejamos el arranque de la VM con el disco primero (scsi0) y después los CD. | 1. [P46](#md502dqthhh.326192) y [P47](#md502dqthhh.327102): las cuotas especiales que no se aplicaban y el agente de QEMU de PC01 que no arranca tras la actualización. 2. Las pruebas con usuarios del dominio no se llegaron a hacer: PC01 quedó en la pantalla de inicio de sesión. 3. Las contraseñas iniciales de las cuentas de prueba siguen en C:\\CiberNova\\credenciales de DC01, hasta acabar las pruebas. | 8 capturas del día: 01 a 06, drivers VirtIO y agente de QEMU en PC01; 07, la actualización de Windows; 08, PC01 tras unirse al dominio.&#32; |
+| B24 | 30/11/2026 (lunes, sin clase) | 1. Arrancamos las máquinas en orden y comprobamos el dominio, las cuotas y los 16 hosts de Checkmk. 2. Hicimos la primera copia de seguridad de los datos de FILES01 en un disco nuevo de BACKUP y recuperamos con ella un fichero borrado ([apartado 11.6](#md502dqthhh.367176)). | 1. P48: acceso denegado al examinar la copia, resuelto. 2. El token de GitHub de la VM Ansible había caducado y el cambio del vault quedó sin subir. 3. Las pruebas del Anexo I desde PC01 siguen pendientes. | Figuras [11.6.1](#md502dqthhh.362598) a [11.6.44](#md502dqthhh.365707) |
+| B25 | 01/12/2026 | 1. Pasamos las 15 pruebas del Anexo I y todas dieron el resultado esperado ([apartado 11.7](#md502dqthhh.401092)). Las de horario y perfiles, iniciando sesión en CN-PC01; las de permisos, cuota y auditoría, en FILES01 con la identidad de cada usuario, y las confirmamos con Acceso efectivo, el Administrador de recursos del servidor de archivos y el Visor de eventos. 2. Pusimos a auditor.ext la cuenta del auditor externo, caduca sola el 1/7/2027 (fin de la Fase 3); sigue deshabilitada (se explica en el [apartado 11.4](#md502dqthhh.243441) y en la [sección 16.3](#md502dqthhh.28745)). En CN-PC01 deshabilitamos la cuenta local que quedaba de la instalación. 3. Subimos a GitHub el cambio del vault con la contraseña de svc\_backup, después de dar al token de la VM Ansible el permiso Contents (lectura y escritura). | 1. P49 a P51: el horario de los becarios también bloquea el cambio de contraseña, algunos símbolos de las contraseñas iniciales no pasan por la consola de Proxmox y New-Item -Force falla en la prueba 8. 2. Restablecimos las contraseñas de izan.moreno, nerea.ruiz, javier.lozano y recepcion.bcn; a izan y nerea les volvimos a activar el cambio obligatorio. 3. Quedan ficheros de prueba en FILES01 para enseñarlos en la demostración. | 24 capturas en docs/img/fase1/01-12/pruebas-anexo-i: figuras [11.7.1](#md502dqthhh.410899) a [11.7.24](#md502dqthhh.413542) |
+| B26 | 02/12/2026 | 1. Revisión de los servicios mínimos antes de la entrega: web y SFTP en WEB01 y WEB02 y réplica de MariaDB, todo correcto ([apartado 11.8](#md502dqthhh.430635)). 2. Linux del dominio (DB01, DB02 y CMK): hora sincronizada con los DC (RootDistanceMaxSec=30) y sockets de SSSD desactivados, los dos cambios añadidos a linux-01-dominio.yml. 3. Checkmk: playbook nuevo checkmk-02-registro-tls.yml para registrar los agentes con TLS, reglas de estrato y de jitter, servicios nuevos descubiertos y mensajes antiguos acusados. Al final del día, revisado también desde la web: 16 equipos en UP, 463 servicios en OK, 3 avisos conocidos y ningún CRIT ([sección 10](#md502dqthhh.12687)). 4. DC01: recepcion.bcn limitada a CN-PC01 y caducidad de auditor.ext en config-alta.psd1; segunda pasada del alta con 0 cambios, 0 avisos y 0 errores; contraseña nueva para recepcion.bcn y borrado el CSV de contraseñas iniciales. 5. Prueba 10 repetida con recepcion.bcn en CN-PC01: superada. 6. Verificación completa, solo de lectura, de todos los servidores frente a los requisitos de la Fase 1: todo correcto, con dos avisos menores de dcdiag que no afectan ([apartado 11.8](#md502dqthhh.430635)). | 1. P52 a P57: teclado de noVNC en la VM Ansible, hora de timesyncd, sockets de SSSD, nombre del conjunto de reglas del jitter, livestatus durante la recarga de Checkmk y el fichero config de SSH del PC del aula. 2. CRIT de DotNet Memory Management en DC01: no es un problema del servidor; reconocido en Checkmk ([sección 10](#md502dqthhh.12687)). Por la tarde volvió solo a OK. 3. Temperatura del servidor en 70-71 °C, con el crítico a 80 °C. 4. Aviso de hora en DC01 frente a es.pool.ntp.org (desfase de 0,2-0,3 s), pendiente de decidir cómo resolverlo (16.2).  | 38 capturas en docs/img/fase1/02-12: [figuras 10.1](#md502dqthhh.475926) a [10.14](#md502dqthhh.478156) y [11.8.1](#md502dqthhh.478324) a [11.8.21](#md502dqthhh.481868). |
 
-**Cronograma: plan original frente a lo realizado.** Arriba, los 5 hitos del calendario original; abajo, lo que hicimos de verdad según la bitácora; en azul el plan original, en verde lo realizado y en rojo las sesiones perdidas.
+**Cronograma: plan original frente a lo realizado.** Arriba, los 5 hitos del calendario original; abajo, lo que hicimos realmente según la bitácora; en azul el plan original, en verde lo realizado y en rojo las sesiones perdidas.
 
-*Cómo leer los ID que van detrás de cada barra:* **C** = hito del calendario original ([sección 2](#md502dqthhh.1275)) y **B** = sesión de la bitácora ([sección 3](#md502dqthhh.2490)). Por ejemplo, B5-B8 son las sesiones del 06/10 al 15/10.
+*Cómo leer los ID que van detrás de cada barra:* **C** = hito del calendario original ([sección 2](#md502dqthhh.1275)) y **B** = sesión de la bitácora ([sección 3](#md502dqthhh.2490)). Por ejemplo, [B5](#md502dqthhh.94710)-[B8](#md502dqthhh.94719) son las sesiones del 06/10 al 15/10.
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'taskBkgColor': '#4c78a8', 'taskBorderColor': '#2f5d8a', 'taskTextLightColor': '#ffffff', 'taskTextColor': '#ffffff', 'taskTextOutsideColor': '#333333', 'doneTaskBkgColor': '#54a24b', 'doneTaskBorderColor': '#3b7a34', 'taskTextDarkColor': '#ffffff', 'critBkgColor': '#e45756', 'critBorderColor': '#b23b3a', 'sectionBkgColor': '#dbe9f7', 'altSectionBkgColor': '#dcf0d8', 'sectionBkgColor2': '#f9dcdc', 'titleColor': '#1f2937'}}}%%
@@ -134,7 +142,7 @@ gantt
     2. Hipervisor (C2)⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀              :p2, 2026-10-06, 2026-10-15
     3. Servicios core (C3)⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀          :p3, 2026-10-20, 2026-10-29
     4. Redundancia y HA (C4)        :p4, 2026-11-03, 2026-11-12
-    5. Documentación y demo (C5)    :p5, 2026-11-17, 2026-11-26
+    5. Documentación y demo (C5)    :p5, 2026-11-17, 2026-12-04
     section Realizado
     Diseño y planificación (B2)     :done, r1, 2026-09-22, 2026-10-01
     RAID 10 e instalación de Proxmox (B5-B8) :done, r2, 2026-10-06, 2026-10-15
@@ -149,10 +157,16 @@ gantt
     Alta de usuarios del CSV (B21)     :done, r11, 2026-11-24, 1d
     GPO, perfiles, dominio Linux y DFS (B22)     :done, r12, 2026-11-26, 1d
     Ficheros, cuotas y puesto cliente PC01 (B23)     :done, r13, 2026-11-27, 1d
+    Copias de FILES01 y restauración (B24)     :done, r14, 2026-11-30, 1d
+    Pruebas del Anexo I (B25)     :done, r15, 2026-12-01, 1d
+    Revisión final y cierre de pendientes (B26)     :done, r16, 2026-12-02, 1d
     section Sesiones perdidas
     Festivo (B3)                    :crit, milestone, 2026-09-24, 0d
     Lluvia (B4)                     :crit, milestone, 2026-09-29, 0d
     Enfermedad (B11)                 :crit, milestone, 2026-10-27, 0d
+    section Fechas clave
+    Entrega completa (04/12)     :crit, milestone, 2026-12-04, 0d
+    Presentación final (14/12)     :milestone, 2026-12-14, 0d
 ```
 
 ## 4. Desfases respecto al calendario
@@ -163,30 +177,36 @@ El enunciado da mucha importancia a la gestión del calendario: cuenta un 10 % d
 
 **Qué hicimos**
 
-No todo salió según el calendario. En esta sección recogemos cada vez que nos desviamos del plan: qué teníamos previsto, qué pasó en realidad y por qué, cómo lo resolvimos y qué consecuencias tuvo. Hasta ahora hemos perdido tres sesiones por motivos ajenos a nosotros (24/09, 29/09 y 27/10) y unas dos más por los problemas que dio la instalación de Proxmox. En total llevamos diez desfases, del D1 al D10. Los que más pesan son los que retrasaron el dominio (D7 y D8), porque todo lo que viene después depende de él, pero también hay cambios a mejor, como adelantar Checkmk (D5) o montar antes los firewalls en alta disponibilidad (D9). Para absorber los retrasos rehicimos el plan el 10/11 y lo ajustamos el 12/11 (sección 14).
+No todo salió según el calendario. En esta sección recogemos cada vez que nos desviamos del plan: qué teníamos previsto, qué pasó en realidad y por qué, cómo lo resolvimos y qué consecuencias tuvo. En total perdimos tres sesiones por motivos ajenos a nosotros (24/09, 29/09 y 27/10) y unas dos más por los problemas que dio la instalación de Proxmox. Hubo diez desfases, del [D1](#md502dqthhh.39906) al [D10](#md502dqthhh.347810). Los que más pesan son los que retrasaron el dominio ([D7](#md502dqthhh.42345) y [D8](#md502dqthhh.64895)), porque todo lo que viene después depende de él, pero también hay cambios a mejor, como adelantar Checkmk ([D5](#md502dqthhh.41664)) o montar antes los firewalls en alta disponibilidad ([D9](#md502dqthhh.100047)). Para absorber los retrasos rehicimos el plan el 10/11 y lo ajustamos el 12/11 ([sección 14](#md502dqthhh.17250)).
 
 **Propuesta inicial**
 
-La primera propuesta de la Fase 1 se conserva en `[historico/propuesta-inicial.pdf](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/historico/propuesta-inicial.pdf)` como punto de partida y ha quedado superada. Planteaba 4 servidores Windows y 2 Linux sin duplicar, 10 VLAN (de la 10 a la 100) y Proxmox en 192.168.10.10 con el dominio empresa.local. El diseño actual duplica los servicios para cumplir el requisito de redundancia, solo monta las VLAN 40 y 100, más la 99 de sincronización de los firewalls desde el 17/11 y la 50 de clientes (relay DHCP probado el 23/11), usa la IP asignada al grupo (192.168.202.7) y el dominio cibernova.local, y añade Ansible y Checkmk (D5 y D6).
+La primera propuesta de la Fase 1 se conserva en `[historico/propuesta-inicial.pdf](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/historico/propuesta-inicial.pdf)` como punto de partida y ha quedado superada. Planteaba 4 servidores Windows y 2 Linux sin duplicar, 10 VLAN (de la 10 a la 100) y Proxmox en 192.168.10.10 con el dominio empresa.local. El diseño actual duplica los servicios para cumplir el requisito de redundancia, solo monta las VLAN 40 y 100, más la 99 de sincronización de los firewalls desde el 17/11 y la 50 de clientes (relay DHCP probado el 23/11), usa la IP asignada al grupo (192.168.202.7) y el dominio cibernova.local, y añade Ansible y Checkmk ([D5](#md502dqthhh.41664) y [D6](#md502dqthhh.42002)).
 
 | # | Planificado | Qué ocurrió | Causa | Medida / replanificación | Impacto |
 | --- | --- | --- | --- | --- | --- |
 | D1 | Hito 1, análisis y diseño (22/09 a 01/10) | No hubo clase el 24/09 ni el 29/09 | Festivo y cancelación de las clases por lluvia | El calendario tenía margen, así que se terminó el diseño en las sesiones que quedaban sin cambiar el plan | Menos tiempo de diseño; el hipervisor empezó el 06/10, como estaba previsto |
-| D2 | Hito 2, hipervisor: RAID, instalación de Proxmox y red (06/10 a 15/10) | La instalación falló el 06/10 y el 08/10; el 13/10 se configuró el RAID y el 15/10 se terminó la instalación | 1) No sabíamos entrar en la BIOS: no encontrábamos la tecla correcta y cada reinicio tardaba de 10 a 15 minutos.&#32; 2) La pantalla a la que entrábamos no era la BIOS; buscamos cómo hacerlo y cedimos la pantalla a otro grupo para ver si ellos lo sabían.&#32; 3) La instalación se reiniciaba sola por una mala configuración del RAID | Configurar el RAID en la controladora antes de reinstalar (13/10) y reinstalar (15/10). Para recuperar tiempo, buscamos agilizar la configuración de las máquinas: plantilla cloud-init y Ansible (D6) | Proxmox listo el 15/10, en la fecha prevista, pero sin la red del hito: las VLAN se configuraron el 05/11 |
-| D3 | Hito 3: instalación de Ansible el 27/10 | Sin avance el 27/10 | Enfermedad de los dos miembros | Ansible se instaló el 29/10 y se priorizó la automatización (Ansible y Checkmk) para ganar tiempo en el resto de servicios | Una sesión perdida; los servicios core no se empezaron en el hito 3 (D4) |
+| D2 | Hito 2, hipervisor: RAID, instalación de Proxmox y red (06/10 a 15/10) | La instalación falló el 06/10 y el 08/10; el 13/10 se configuró el RAID y el 15/10 se terminó la instalación | 1) No sabíamos entrar en la BIOS: no encontrábamos la tecla correcta y cada reinicio tardaba de 10 a 15 minutos.&#32; 2) La pantalla a la que entrábamos no era la BIOS; buscamos cómo hacerlo y cedimos la pantalla a otro grupo para ver si ellos lo sabían.&#32; 3) La instalación se reiniciaba sola por una mala configuración del RAID | Configurar el RAID en la controladora antes de reinstalar (13/10) y reinstalar (15/10). Para recuperar tiempo, buscamos agilizar la configuración de las máquinas: plantilla cloud-init y Ansible ([D6](#md502dqthhh.42002)) | Proxmox listo el 15/10, en la fecha prevista, pero sin la red del hito: las VLAN se configuraron el 05/11 |
+| D3 | Hito 3: instalación de Ansible el 27/10 | Sin avance el 27/10 | Enfermedad de los dos miembros | Ansible se instaló el 29/10 y se priorizó la automatización (Ansible y Checkmk) para ganar tiempo en el resto de servicios | Una sesión perdida; los servicios core no se empezaron en el hito 3 ([D4](#md502dqthhh.41337)) |
 | D4 | Hito 3: servicios Windows (AD, DHCP, ficheros) instalados entre el 20/10 y el 29/10 | VMs Windows creadas pero sin instalar a 05/11 | Se priorizaron Ansible y Checkmk | Nuevo plan semanal ([sección 14](#md502dqthhh.17250)): Windows y Anexo I de la semana 1 a la 4, con el reparto de [14.1](#md502dqthhh.19675) y [14.2](#md502dqthhh.22951) | Retrasa AD, DHCP, ficheros y permisos del Anexo I |
 | D5 | Monitorización no prevista en la Fase 1 | Se añadió Checkmk (VM 112) con agente y alta automática por Ansible el 05/11 | Cambio de alcance: la Fase 2 exige monitorización con alertas sobre datos reales | Se adelanta como base para la Fase 2 | Una sesión más dedicada a Linux; a cambio, las Windows quedarán monitorizadas al instalarlas |
 | D6 | VMs Linux instaladas con ISO (creadas el 20/10) | Se borraron vacías y se recrearon desde la plantilla 9000 con el mismo ID el 05/11 | Instalar cada una con ISO costaba de 20 a 30 minutos por VM y daba IPs repetidas al clonar | Plantilla cloud-init y clones completos con su VLAN e IP | Positivo: las 5 VMs listas para Ansible en una sesión |
 | D7 | Semana 1 del nuevo plan (10/11 y 12/11): DC01 y DC02 instalados y dominio promovido, con dcdiag sin errores | El 10/11 solo hubo diagnóstico; el 12/11 se recrearon las VMs Windows con Ansible y empezó la instalación | Las correcciones de las VMs Windows ([P2](#md502dqthhh.15300), VLAN, ISO) se detectaron el 10/11 | Recreación automatizada con Ansible el 12/11; la promoción del dominio y dcdiag pasan al 17/11; el formateo de discos de WEB y DB ([P4](#md502dqthhh.15634)) pasa a la semana 5 | Retraso de 1 sesión respecto al plan de la [sección 14](#md502dqthhh.17250) |
-| D8 | Promoción del dominio en DC01 y DC02 y dcdiag el 17/11 (medida de D7) | El 16/11 (lunes, sin clase) creamos el bosque en DC01 con Ansible; DC02 y los servidores miembro siguen pendientes | Trabajo fuera del horario de clase para recuperar el retraso de D7 | El 17/11 se preparan las 6 Windows restantes y se lanza [cibernova-dominio.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/cibernova-dominio.yml) (DC02, OUs, unión al dominio y DHCP con failover) | Positivo: recupera parte del retraso de D7. Riesgo: si la preparación de las 6 Windows se alarga, DC02 y DHCP pasan al 19/11 |
-| D9 | 17/11 (medida de D8): preparar las 6 Windows restantes, promover DC02 y lanzar [cibernova-dominio.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/cibernova-dominio.yml) | Instalamos y dejamos con la configuración base los firewalls FW01 y FW02 (OPNsense). Las 6 Windows, DC02 y el DHCP siguen sin empezar | Trabajo no planificado: firewalls en HA con el rango 192.168.202.84 a 192.168.202.87 asignado por el profesor. Por qué se hizo ese día y no después: pendiente de anotar | El 19/11 se hizo todo en una sesión: HA y corte de red de los firewalls, DC02, DHCP01, DHCP02 y DHCP con failover. FILES01, FILES02 y BACKUP pasan a la próxima sesión (hechas el 23/11, B20) | Recuperado el 19/11: DC02 y el DHCP con failover quedan hechos en la semana 2, como pedía el plan, y además se adelanta la alta disponibilidad de la red. El relay DHCP y el cliente de prueba, que faltaban de la semana 2, se completaron el 23/11 (B20) |
-| D10 | Semana 4 del plan: DFS (sistema de archivos distribuido), permisos, cuotas, perfiles, GPO y réplica de MariaDB, con las pruebas desde un puesto cliente al final | Trabajo fuera del horario de clase&#32; | Trabajo fuera del horario de clase&#32; | Trabajo adelantado, no retrasado: lo que quedaba de la semana 4 se hizo antes de lo previsto y las pruebas 1 a 8 desde PC01 se harán el lunes 30/11 | Positivo: la semana 4 queda casi cerrada antes de tiempo. Las pruebas desde PC01 pasan al lunes 30/11 y el cierre de la Fase 1, documentación incluida, sigue fijado para el 4/12 |
+| D8 | Promoción del dominio en DC01 y DC02 y dcdiag el 17/11 (medida de [D7](#md502dqthhh.42345)) | El 16/11 (lunes, sin clase) creamos el bosque en DC01 con Ansible; DC02 y los servidores miembro siguen pendientes | Trabajo fuera del horario de clase para recuperar el retraso de [D7](#md502dqthhh.42345) | El 17/11 se preparan las 6 Windows restantes y se lanza [cibernova-dominio.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/cibernova-dominio.yml) (DC02, OUs, unión al dominio y DHCP con failover) | Positivo: recupera parte del retraso de [D7](#md502dqthhh.42345). Riesgo: si la preparación de las 6 Windows se alarga, DC02 y DHCP pasan al 19/11 |
+| D9 | 17/11 (medida de [D8](#md502dqthhh.64895)): preparar las 6 Windows restantes, promover DC02 y lanzar [cibernova-dominio.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/cibernova-dominio.yml) | Instalamos y dejamos con la configuración base los firewalls FW01 y FW02 (OPNsense). Las 6 Windows, DC02 y el DHCP siguen sin empezar | Trabajo no planificado: firewalls en HA con el rango 192.168.202.84 a 192.168.202.87 asignado por el profesor. Por qué se hizo ese día y no después: pendiente de anotar | El 19/11 se hizo todo en una sesión: HA y corte de red de los firewalls, DC02, DHCP01, DHCP02 y DHCP con failover. FILES01, FILES02 y BACKUP pasan a la próxima sesión (hechas el 23/11, [B20](#md502dqthhh.226565)) | Recuperado el 19/11: DC02 y el DHCP con failover quedan hechos en la semana 2, como pedía el plan, y además se adelanta la alta disponibilidad de la red. El relay DHCP y el cliente de prueba, que faltaban de la semana 2, se completaron el 23/11 ([B20](#md502dqthhh.226565)) |
+| D10 | Semana 4 del plan: DFS (sistema de archivos distribuido), permisos, cuotas, perfiles, GPO y réplica de MariaDB, con las pruebas desde un puesto cliente al final | El 26/11 y el 27/11 hicimos DFS, permisos, cuotas, perfiles, GPO y la réplica de MariaDB, y unimos PC01 al dominio&#32; | Trabajo fuera del horario de clase&#32; | Trabajo adelantado, no retrasado: lo que quedaba de la semana 4 se hizo antes de lo previsto y las 15 pruebas del Anexo I se pasaron el 01/12 | Positivo: la semana 4 queda casi cerrada antes de tiempo. Las 15 pruebas del Anexo I ya están pasadas y el cierre de la Fase 1, documentación incluida, sigue fijado para el 4/12 |
 
-**Ruta crítica hasta el 4/12.** Son las tareas que dependen unas de otras: sin dominio no hay usuarios, sin usuarios no hay permisos y sin permisos no se pueden hacer las pruebas. Si cualquiera de ellas se retrasa, se retrasa también el final. Las tareas "con holgura", en cambio, pueden moverse sin afectar a la fecha de entrega. Por eso los desfases D7 y D8, que retrasaron el dominio, son los que más nos preocupan.
+**Ruta crítica hasta el 4/12.** Son las tareas que dependen unas de otras: sin dominio no hay usuarios, sin usuarios no hay permisos y sin permisos no se pueden hacer las pruebas. Si cualquiera de ellas se retrasa, se retrasa también el final. Las tareas "con holgura", en cambio, pueden moverse sin afectar a la fecha de entrega. Por eso los desfases [D7](#md502dqthhh.42345) y [D8](#md502dqthhh.64895), que retrasaron el dominio, son los que más nos preocupan.
+
+**Dependencias entre tareas.** El diagrama muestra lo mismo que el cronograma de abajo, pero ordenado por dependencias en lugar de por fechas: cada flecha indica qué tarea tiene que estar hecha antes de empezar la siguiente. En verde, lo que ya está hecho; en blanco, lo pendiente; en rojo, la ruta crítica hasta la presentación final.
+
+![dependencias entre tareas de la Fase 1 · 15 tareas](diagramas/dependencias-fase1.png)
+
+*Figura 4.1.* Dependencias entre las tareas de la Fase 1 y ruta crítica hasta la presentación del 14/12.
 
 *Cómo leer los ID que van detrás de cada barra:*&#32;
 
-- **S** = semana del plan semanal del apartado [sección 14](#md502dqthhh.17250) (S1 es la semana del 10/11, S5 el cierre del 4/12 y S6 el margen hasta el 18/12) .
+- **S** = semana del plan semanal del apartado [sección 14](#md502dqthhh.17250) ([S1](#md502dqthhh.94942) es la semana del 10/11, [S5](#md502dqthhh.94954) el cierre del 4/12 y [S6](#md502dqthhh.94957) el margen hasta el 14/12) .
 - &#32;**B** = sesión de la bitácora ya realizada ([sección 3](#md502dqthhh.2490)).&#32;
 - Los desfases de la tabla de arriba usan **D**.
 
@@ -200,15 +220,15 @@ gantt
     DC01 y bosque (hecho) (B17)            :done, crit, a1, 2026-11-16, 1d
     DC02 y dcdiag (S1)                    :done, crit, a2, 2026-11-19, 1d
     DHCP con failover y red de clientes (S2) :done, crit, a3, 2026-11-19, 1d
-    Alta de usuarios del CSV (S3)⠀⠀⠀⠀⠀⠀           :done, crit, a4, 2026-11-24, 1d
+    Alta de usuarios del CSV (S3)           :done, crit, a4, 2026-11-24, 1d
     Perfiles, web y MariaDB (S3)         :done, crit, a4b, 2026-11-26, 1d
-    Pruebas 1 a 8 (DFS y permisos hechos el 26/11) (S4)⠀⠀⠀⠀⠀⠀    :crit, a5, 2026-12-01, 2026-12-04
-    Pruebas 9 a 15 y memoria cerrada (S6) :crit, a6, 2026-12-04, 1d
+    Pruebas 1 a 8 (hechas el 01/12) (S4)    :done, crit, a5, 2026-12-01, 1d
+    Pruebas 9 a 15 (hechas el 01/12) y memoria cerrada (S5) :crit, a6, 2026-12-04, 1d
     Margen y ensayo de la defensa (S6)    :milestone, a7, 2026-12-08, 0d
     Presentación de la Fase 1 (14/12)    :milestone, a8, 2026-12-14, 0d
     section Con holgura
     DNS de las Linux y discos de WEB y DB (S2) :done, b1, 2026-11-23, 1d
-    Web, MariaDB y backups (S4)⠀⠀⠀⠀⠀⠀           :b2, 2026-12-01, 2026-12-03
+    Web, MariaDB y backups (S4)           :b2, 2026-12-01, 2026-12-03
 ```
 
 ### Detalle de D2: preparación del servidor e instalación de Proxmox
@@ -219,7 +239,7 @@ Teníamos margen en el calendario, así que Proxmox quedó instalado el 15/10, j
 2. Cuando por fin llegábamos a una pantalla de configuración, resultó que no era la BIOS. Buscamos cómo hacerlo y le prestamos la pantalla a otro grupo por si ellos sabían entrar.
 3. Además, la instalación se reiniciaba sola porque el RAID estaba mal configurado. El 13/10 configuramos el RAID en la controladora y el 15/10 ya pudimos instalar Proxmox.
 
-Para recuperar el tiempo perdido buscamos formas de configurar las máquinas más rápido, y así entraron en el proyecto Ansible (instalado el 29/10, D3) y la plantilla cloud-init (D6).
+Para recuperar el tiempo perdido buscamos formas de configurar las máquinas más rápido, y así entraron en el proyecto Ansible (instalado el 29/10, [D3](#md502dqthhh.41040)) y la plantilla cloud-init ([D6](#md502dqthhh.42002)).
 
 ### Detalle de D7: Ansible sobre las VMs Windows
 
@@ -229,7 +249,7 @@ Una vez instalado el sistema, Ansible nos sirve durante toda la vida del servido
 
 ### **Por qué adelantamos Checkmk (D5).**
 
-Checkmk no estaba en el plan de la Fase 1: lo añadimos el 05/11, cuando ya íbamos con retraso. Nos costó una sesión y retrasó el inicio de Windows (D4), pero decidimos incorporarlo igualmente por cuatro motivos:
+Checkmk no estaba en el plan de la Fase 1: lo añadimos el 05/11, cuando ya íbamos con retraso. Nos costó una sesión y retrasó el inicio de Windows ([D4](#md502dqthhh.41337)), pero decidimos incorporarlo igualmente por cuatro motivos:
 
 - **Responde a un problema del enunciado:** Dirección cita la falta de monitorización como uno de los problemas de la infraestructura actual.
 - **Hace visible la redundancia:** si cae DC01 o WEB01, Checkmk lo avisa. En la demo de «apagar el principal y el servicio sigue» servirá de evidencia.
@@ -246,7 +266,7 @@ El enunciado nos pedía escoger y justificar la plataforma de virtualización y 
 
 **Qué hicimos**
 
-Hemos recogido en una tabla las 37 decisiones que tomamos, cada una con lo que elegimos, las alternativas que valoramos y por qué nos quedamos con esa opción. Las que marcan el resto del proyecto son Proxmox como hipervisor, un entorno mixto con Windows Server 2025 y Ubuntu 24.04, el RAID 10, Ansible para automatizar y Checkmk para monitorizar. Debajo de la tabla hay un mapa que las ordena por capas, desde el hardware hasta la documentación.
+Hemos recogido en una tabla las 41 decisiones que tomamos, cada una con lo que elegimos, las alternativas que valoramos y por qué nos quedamos con esa opción. Las que marcan el resto del proyecto son Proxmox como hipervisor, un entorno mixto con Windows Server 2025 y Ubuntu 24.04, el RAID 10, Ansible para automatizar y Checkmk para monitorizar. Debajo de la tabla hay un mapa que las ordena por capas, desde el hardware hasta la documentación.
 
 | # | Capa | Decisión | Elegido | Descartado | Por qué | Riesgo y mejora |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -285,14 +305,18 @@ Hemos recogido en una tabla las 37 decisiones que tomamos, cada una con lo que e
 | DT33 | Secretos y cuentas | Cuenta para la API de Checkmk | Cuenta de servicio automation | Usar cmkadmin | Separa los cambios automáticos de los humanos | Pendiente: rol con menos permisos que Administrator |
 | DT34 | Monitorización | Monitorización | Checkmk 2.5 Community | Zabbix; Prometheus + Grafana | Gratis, descubrimiento automático y alta de hosts por API con Ansible | — |
 | DT35 | Pruebas | Dónde probar el alta antes de lanzarla | Dominio de prueba aislado: la VM 900, clon de DC01 desde el snapshot pre-ad, en la VLAN 999 sin nadie más | Probar directamente en cibernova.local confiando en los snapshots | 101 cuentas, 62 grupos DL\_ y una PSO no se estrenan en el dominio bueno. En la VLAN 999 se comprobó que no se llega ni a DC02 ni a la puerta de enlace, así que un error no podía tocar nada real | Cuesta una VM y un rato de clase, y hay que acordarse de borrarla: la VM 900 se eliminó el mismo día |
-| DT36 | Documentación | Versión oficial | Documento en línea exportado cada jueves a Markdown en Git | memoria-fase1.md como versión oficial | Se actualiza directamente al cerrar cada sesión | Lo que se edite a mano en el .md se pierde en la siguiente exportación |
 | DT37 | Documentación | Repositorio de la VM Ansible | Un único clon de GitHub en \~/cibernova/repo, con git pull al empezar y git push al acabar | Seguir con la carpeta local \~/cibernova/ansible y subir los ficheros a mano por la web | Había dos copias que ya no coincidían y el trabajo desde el 12/11 estaba sin subir. Con una sola copia hay historial, respaldo fuera del servidor y los dos vemos lo mismo | Hay que acordarse del git pull antes de tocar nada, y el token de la VM caduca a los 30 días; cuando deje de hacer falta hay que revocarlo |
+| DT38 | Pruebas | Cómo comprobar las pruebas del Anexo I | Para el horario de conexión, los perfiles y el cambio de contraseña, iniciamos sesión real en el PC de pruebas (CN-PC01) con cada usuario. Para los permisos, la cuota de disco y la auditoría, usamos el script pruebas-permisos.ps1 en FILES01, que simula la identidad de cada usuario con una sesión S4U (ver [apartado 9](#md502dqthhh.11588)) y cuyo resultado comprobamos con Acceso efectivo (ver [apartado 11.7](#md502dqthhh.401092)). | Iniciar sesión en PC01 con cada usuario para las 15 pruebas, como preveía el guion | Con este método, Windows evalúa cada prueba como si el usuario hubiera iniciado sesión real: comprueba sus grupos (modelo AGDLP, [apartado 5](#md502dqthhh.5494)), los permisos NTFS de las carpetas y las cuotas de disco (FSRM), sin que tengamos que conocer ni cambiar las diez contraseñas y sin depender del horario de cada usuario. Las pruebas que solo tenían sentido iniciando sesión de verdad (horario, perfiles, contraseña) se hicieron con el otro método. | El script comprueba los permisos por la ruta local del disco (F:), no por el recurso compartido ni por DFS: no tiene en cuenta los permisos del recurso compartido, ni se puede ver si funciona ABE, el filtro que oculta en el Explorador las carpetas sin permiso (Acceso efectivo sí los tiene en cuenta). Mejora para la demostración: repetir dos o tres pruebas desde PC01 usando la unidad de red G: en vez de F:. |
+| DT39 | Dominio y servicios | Hora de las Linux del dominio (DB01, DB02 y CMK) | systemd-timesyncd sincronizando contra DC01 y DC02, con el límite RootDistanceMaxSec subido a 30 segundos (detalle en el [apartado 11.8](#md502dqthhh.430635)), aplicado con el playbook linux-01-dominio.yml. | Dejar el límite por defecto de 5 s; sincronizar las Linux con un NTP externo | Con el límite de fábrica (5 s), timesyncd rechazaba a los controladores de dominio y las Linux se quedaban sin sincronizar (incidencia P53, [apartado 12](#md502dqthhh.14835)). Es un problema porque, en un dominio, la hora de cada equipo tiene que coincidir con la de los controladores para que funcione Kerberos. Al subir el límite a 30 segundos, las tres máquinas sincronizan con dc01, en el nivel 3 de la jerarquía de hora (estrato 3). | Aceptamos una fuente de hora con más margen de error del habitual: la variación (jitter) ronda los 220-240 ms, por debajo del umbral de aviso que fijamos en Checkmk, 500 ms (ver [DT41](#md502dqthhh.444901)). |
+| DT40 | Monitorización | Cifrado de la salida del agente de Checkmk | Registrar el Agent Controller de Checkmk (detalle en el [apartado 10](#md502dqthhh.12687)) con el playbook checkmk-02-registro-tls.yml, usando la cuenta automation y su secreto guardado en el vault. | Dejar el agente sin TLS; registrar cada equipo a mano | Sin registrar, la comunicación del agente viajaba sin cifrar y los 16 equipos aparecían en aviso (WARN) en Checkmk. Con un solo playbook cubrimos todas las Linux, la VM Ansible, Proxmox y los 7 Windows, y es idempotente: se puede volver a ejecutar sin problema, porque si un equipo ya está registrado no hace nada. | Depende de la cuenta automation, que todavía tiene el rol de Administrador completo (ver [DT33](#md502dqthhh.263848)), más permisos de los que necesita solo para esto. Mejora pendiente para la Fase 3: darle un rol con solo los permisos justos. |
+| DT41 | Monitorización | Umbrales de hora en Checkmk | Reglas propias de Checkmk: en las Windows (regla w32time\_status) avisamos si el nivel de la jerarquía de hora (estrato, ver [DT39](#md502dqthhh.442402)) llega a 7 y es crítico a partir de 8; en las Linux (regla timesyncd\_time) avisamos si la variación (jitter) supera 500 ms y es crítico a partir de 1 segundo. | Los valores por defecto (CRIT con estrato 5 y aviso a partir de 200 ms de jitter) | En nuestro dominio, DC01 está en el estrato 3, DC02 en el 4 y el resto de equipos en el 4-5: con el umbral por defecto (crítico a partir de estrato 5), Checkmk marcaba como crítico un equipo que en realidad estaba bien (FILES02). Además, la variación real de hora contra los controladores de dominio es de 220-240 ms, por encima del umbral de aviso por defecto (200 ms). | Umbrales más permisivos: si la hora se degradara poco a poco, el aviso llegaría más tarde |
+| DT42 | Secretos y cuentas | Límites de las cuentas especiales recepcion.bcn y auditor.ext | recepcion.bcn solo puede iniciar sesión en el equipo CN-PC01 (restricción LogonWorkstations de Active Directory), y auditor.ext caduca el 01/07/2027, cuando acaba la Fase 3; los dos valores están en config-alta.psd1 (ver [apartado 11.4](#md502dqthhh.243441)). | Dejarlas sin límite de equipo ni fecha de caducidad, como estaban hasta el 02/12 | recepcion.bcn es una cuenta que usan varias personas (compartida): limitarla al ordenador de recepción reduce desde dónde se puede usar, aunque alguien llegara a saber la contraseña. auditor.ext es una cuenta externa, de alguien ajeno a la empresa: si nadie se acuerda de desactivarla al acabar la auditoría, con esta fecha de caducidad deja de funcionar sola. Como los dos valores están en config-alta.psd1, el script de alta los vuelve a aplicar cada vez que se ejecuta. | recepcion.bcn sigue siendo una cuenta compartida entre varias personas, y además no puede cambiar su propia contraseña. CN-PC01 es el PC del laboratorio de clase: en una implantación real sería el ordenador físico de recepción. |
 
-**Mapa de decisiones por capa.** Las 37 decisiones de la tabla, ordenadas desde el hardware hasta la documentación. En verde, lo elegido; en naranja, las decisiones con un riesgo aceptado que mejoraremos en la Fase 3; debajo de cada una, las alternativas descartadas. El mapa está dibujado en este documento y se edita aquí; la versión anterior en draw.io ([`decisiones-tecnicas-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/decisiones-tecnicas-fase1.drawio)) tiene 32 decisiones y está pendiente de actualizar.
+**Mapa de decisiones por capa.** Las 41 decisiones de la tabla, ordenadas desde el hardware hasta la documentación. En verde, lo elegido; en naranja, las decisiones con un riesgo aceptado que mejoraremos en la Fase 3; debajo de cada una, las alternativas descartadas. El mapa está dibujado en este documento y se edita aquí; la versión anterior en draw.io ([`decisiones-tecnicas-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/decisiones-tecnicas-fase1.drawio)) tiene 32 decisiones y está pendiente de actualizar.
 
-![Mapa de las decisiones técnicas de la Fase 1 por capa, con lo elegido y lo descartado](diagramas/decisiones-tecnicas-fase1.png)
+![decisiones técnicas por capa · 41 decisiones, 9 capas](diagramas/decisiones-tecnicas-fase1.png)
 
-*Figura 5.1.* Mapa de las 37 decisiones técnicas de la Fase 1 por capa, del hardware a la documentación: en verde lo elegido y en naranja las decisiones con un riesgo aceptado. Dibujado en este documento; la versión en diagrams.net ([`docs/diagramas/decisiones-tecnicas-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/decisiones-tecnicas-fase1.drawio)) está pendiente de actualizar.
+*Figura 5.1.* Mapa de las 41 decisiones técnicas de la Fase 1 por capa, del hardware a la documentación: en verde lo elegido y en naranja las decisiones con un riesgo aceptado. Dibujado en este documento; la versión en diagrams.net ([`docs/diagramas/decisiones-tecnicas-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/decisiones-tecnicas-fase1.drawio)) está pendiente de actualizar.
 
 ## 6. Diseño de red: VLANs, IPs y diagrama
 
@@ -311,12 +335,12 @@ Dividimos la red en zonas para que cada tipo de equipo tenga su sitio: los servi
 | Término | Qué es | En CiberNova |
 | --- | --- | --- |
 | OPNsense | Sistema operativo de firewall de código abierto basado en FreeBSD, que se gestiona por web. Hace de router, firewall con reglas por interfaz, NAT, relay DHCP y VPN | FW01 y FW02 son dos VMs con OPNsense 26.7 que sustituyen a Proxmox como router y NAT |
-| WAN y LAN | Nombres de las interfaces de un firewall. La WAN es la que da al exterior, por donde se sale a Internet. La LAN es la que da a la red interna que protege | La WAN de FW01 y FW02 está en la red del aula (vmbr0). Su VIP, 192.168.202.86 con VHID 7, es la IP con la que salen a Internet todas las VLAN internas gracias al NAT de salida (figura 6.4.14), y sigue siendo la misma aunque caiga FW01. La LAN es la VLAN 40; además, los firewalls tienen las interfaces CLIENTES (50), DMZ (100) y SYNC (99) |
-| NAT de salida (PAT) | PAT (Port Address Translation), también llamado NAT con sobrecarga o MASQUERADE: muchas IP privadas salen a Internet con una sola IP, y el router distingue cada conexión por el puerto | Las VLAN 40, 50 y 100 salen con la VIP de la WAN 192.168.202.86. Lo hacen los firewalls desde el 19/11; antes lo hacía Proxmox con MASQUERADE (sección 6.3). En OPNsense, el NAT de salida está en **modo híbrido**: mantiene las reglas automáticas, que traducen a la IP real de cada firewall, y añade nuestra regla manual, que traduce a la VIP para que la IP de salida no cambie si cae FW01 |
-| HA (alta disponibilidad, *High Availability*) | Montar un servicio en dos (o más) máquinas para que, si una cae, la otra siga dando el servicio sin que los usuarios tengan que cambiar nada. Se consigue con una IP compartida (CARP), copiando las conexiones (pfsync) y copiando la configuración (XMLRPC) | FW01 y FW02 forman una pareja HA: si se apaga FW01, FW02 sigue haciendo de router, firewall y NAT, como se probó en el failover (figuras 6.4.17 a 6.4.19) |
+| WAN y LAN | Nombres de las interfaces de un firewall. La WAN es la que da al exterior, por donde se sale a Internet. La LAN es la que da a la red interna que protege | La WAN de FW01 y FW02 está en la red del aula (vmbr0). Su VIP, 192.168.202.86 con VHID 7, es la IP con la que salen a Internet todas las VLAN internas gracias al NAT de salida ([figura 6.4.14](#md502dqthhh.134529)), y sigue siendo la misma aunque caiga FW01. La LAN es la VLAN 40; además, los firewalls tienen las interfaces CLIENTES (50), DMZ (100) y SYNC (99) |
+| NAT de salida (PAT) | PAT (Port Address Translation), también llamado NAT con sobrecarga o MASQUERADE: muchas IP privadas salen a Internet con una sola IP, y el router distingue cada conexión por el puerto | Las VLAN 40, 50 y 100 salen con la VIP de la WAN 192.168.202.86. Lo hacen los firewalls desde el 19/11; antes lo hacía Proxmox con MASQUERADE ([sección 6.3](#md502dqthhh.7851)). En OPNsense, el NAT de salida está en **modo híbrido**: mantiene las reglas automáticas, que traducen a la IP real de cada firewall, y añade nuestra regla manual, que traduce a la VIP para que la IP de salida no cambie si cae FW01 |
+| HA (alta disponibilidad, *High Availability*) | Montar un servicio en dos (o más) máquinas para que, si una cae, la otra siga dando el servicio sin que los usuarios tengan que cambiar nada. Se consigue con una IP compartida (CARP), copiando las conexiones (pfsync) y copiando la configuración (XMLRPC) | FW01 y FW02 forman una pareja HA: si se apaga FW01, FW02 sigue haciendo de router, firewall y NAT, como se probó en el failover (figuras [6.4.17](#md502dqthhh.134914) a [6.4.19](#md502dqthhh.135250)) |
 | CARP (*Common Address Redundancy Protocol*) | Protocolo de redundancia de la puerta de enlace, equivalente libre a VRRP o a HSRP de Cisco. Varios equipos comparten una misma IP; el que la tiene (MASTER) envía anuncios periódicos y, si deja de enviarlos, otro (BACKUP) se queda con la IP | FW01 es MASTER y FW02 BACKUP; si FW01 cae, FW02 asume las IP en segundos |
 | VIP (IP virtual) | La IP compartida por CARP. No pertenece a ninguna máquina concreta, sino al grupo | 192.168.40.1 es la puerta de enlace de los servidores aunque las IP reales de los firewalls sean la .2 y la .3 |
-| VHID (*Virtual Host ID*) | Es el número que identifica a cada pareja CARP, del 1 al 255. Los dos firewalls que comparten una VIP usan el mismo número en sus anuncios, y así saben que hablan de la misma IP. El número también forma la MAC de la VIP: termina en el VHID en hexadecimal (con VHID 7, 00:00:5e:00:01:07). Si otro equipo del aula usara el mismo VHID en la misma red, sus firewalls y los nuestros se tomarían por la misma pareja y las VIP chocarían: por eso cada grupo usa un número distinto. | Tenemos cuatro VIP, cada una con su VHID. En la WAN (red del aula) usamos el 7: antes de elegirlo vimos con tcpdump que otros equipos del aula ya usaban el 8 y el 34 (figura 6.4.1), y el 7 estaba libre. En las VLAN internas (40, 50 y 100) no hay nadie más, porque no salen del servidor, así que usamos como VHID el mismo número de la VLAN para recordarlo fácilmente. |
+| VHID (*Virtual Host ID*) | Es el número que identifica a cada pareja CARP, del 1 al 255. Los dos firewalls que comparten una VIP usan el mismo número en sus anuncios, y así saben que hablan de la misma IP. El número también forma la MAC de la VIP: termina en el VHID en hexadecimal (con VHID 7, 00:00:5e:00:01:07). Si otro equipo del aula usara el mismo VHID en la misma red, sus firewalls y los nuestros se tomarían por la misma pareja y las VIP chocarían: por eso cada grupo usa un número distinto. | Tenemos cuatro VIP, cada una con su VHID. En la WAN (red del aula) usamos el 7: antes de elegirlo vimos con tcpdump que otros equipos del aula ya usaban el 8 y el 34 ([figura 6.4.1](#md502dqthhh.173403)), y el 7 estaba libre. En las VLAN internas (40, 50 y 100) no hay nadie más, porque no salen del servidor, así que usamos como VHID el mismo número de la VLAN para recordarlo fácilmente. |
 | pfsync | Protocolo que copia de un firewall al otro la tabla de estados: las conexiones abiertas en cada momento | Al apagar FW01, el ping no se cortó porque FW02 ya conocía esa conexión |
 | XMLRPC | Forma de ejecutar órdenes en otro equipo por HTTPS con mensajes en XML. OPNsense la usa para copiar la configuración | Las reglas, el NAT, los alias y las VIP se crean solo en FW01 y se copian a FW02 |
 
@@ -328,7 +352,7 @@ Dicho de forma sencilla: CARP decide cuál de los dos firewalls tiene la IP en c
 2. **Qué hace CARP en la WAN.** Para que la salida a Internet no dependa de un solo firewall, FW01 y FW02 comparten la VIP 192.168.202.86. El MASTER (FW01) envía cada segundo, más o menos, un anuncio a la dirección multicast 224.0.0.18 que viene a decir «la IP del VHID 7 la tengo yo». Al ser multicast, el anuncio llega a todos los equipos de la red del aula, no solo a FW02.
 3. **Qué es el VHID y de dónde sale.** No se genera solo: lo elige el administrador al crear la VIP en OPNsense (Interfaces > Virtual IPs > Settings), entre 1 y 255. Sirve para distinguir una pareja CARP de otra en la misma red. FW01 y FW02 usan el mismo, el 7, porque son la misma pareja.
 4. **Por qué no vale cualquier número.** Si otro equipo del aula usara también el 7, nuestros firewalls tomarían sus anuncios por los de nuestra pareja y las VIP chocarían: podría haber dos MASTER a la vez o una VIP que salta de un servidor a otro.
-5. **De dónde salen el 8 y el 34.** Son los VHID que ya usaban otros equipos del aula. Los vimos el 17/11 escuchando la red con `tcpdump` en proxmoxAB (figura 6.4.1, en el [apartado 6.4](#md502dqthhh.101986)): llegaban anuncios con VHID 8 desde 192.168.202.38 y con VHID 34 desde 192.168.202.35. De esos equipos solo sabemos la IP y el VHID que anunciaban: no hemos identificado qué son. Como el 7 no aparecía, lo elegimos porque la IP de proxmoxAB (192.168.202.7) termina en 7.
+5. **De dónde salen el 8 y el 34.** Son los VHID que ya usaban otros equipos del aula. Los vimos el 17/11 escuchando la red con `tcpdump` en proxmoxAB ([figura 6.4.1](#md502dqthhh.173403), en el [apartado 6.4](#md502dqthhh.101986)): llegaban anuncios con VHID 8 desde 192.168.202.38 y con VHID 34 desde 192.168.202.35. De esos equipos solo sabemos la IP y el VHID que anunciaban: no hemos identificado qué son. Como el 7 no aparecía, lo elegimos porque la IP de proxmoxAB (192.168.202.7) termina en 7.
 6. **Y en las VLAN internas.** Las VLAN 40, 50 y 100 solo existen dentro de nuestro servidor, así que ahí no puede chocar nadie. Usamos como VHID el número de la VLAN para recordarlo fácilmente.
 
 **F****uncionamiento lógico de la HA** (CARP, pfsync, XMLRPC)
@@ -440,6 +464,8 @@ Proxmox tiene dos bridges y, desde que montamos los firewalls, ya no hace de rou
 - **`vmbr1`, la red interna.** No tiene tarjeta física y es VLAN-aware: por él van todas las VLAN (40, 50, 100 y 99).
 - **Qué hace Proxmox en `vmbr1`.** Solo tiene una IP, la 192.168.40.4, en `vmbr1.40`, para gestionarlo desde la VM Ansible. Para llegar a las VLAN 50 y 100 usa dos rutas estáticas que pasan por los firewalls (192.168.40.1). El enrutamiento entre VLAN y la salida a Internet los hacen FW01 y FW02.
 - **VLAN 99 (SYNC).** Solo la usan FW01 (.1) y FW02 (.2) para sincronizarse (pfsync y XMLRPC, [apartado 6.4](#md502dqthhh.101986)). Proxmox no tiene IP en ella.
+
+![bridges de Proxmox, firewalls y VLAN · 2 bridges, 2 firewalls, 4 VLAN](diagramas/bridges-vlan-fase1.png)
 
 *Figura 6.3.1.* Bridges de Proxmox, firewalls y VLAN: la red del aula entra por `vmbr0`, pasa por FW01 y FW02 y llega a `vmbr1`, que reparte el tráfico a las VLAN 40, 50, 99 y 100. El original editable en diagrams.net estará en `docs/diagramas/bridges-proxmox-fase1.drawio` (creado; pendiente de subir al repositorio).
 
@@ -593,7 +619,7 @@ FW01 y FW02 dan servicio: HA, VIP CARP y NAT de salida configurados, corte de la
 - **VIP CARP:** son las puertas de enlace que usan los equipos de cada red (.40.1, .50.1 y .100.1). No son de ningún firewall en concreto: las tiene el que es MASTER y, si cae, pasan al otro sin que los equipos tengan que cambiar nada.
 - **NAT de salida (PAT):** cuando un equipo interno sale a Internet, el firewall cambia su IP privada por la VIP de la WAN (192.168.202.86). Como esa VIP también pasa al firewall que queda activo, después de un failover se sigue saliendo con la misma IP.
 
-*Si algún término no te suena, está explicado al principio de la sección 6, en la tabla de conceptos y en la figura 6.0.1.*
+*Si algún término no te suena, está explicado al principio de la [sección 6](#md502dqthhh.6691), en la tabla de conceptos y en la [figura 6.0.1](#md502dqthhh.170512).*
 
 **Por qué dos firewalls con CARP.** CARP comparte una IP virtual (VIP) entre los dos: FW01 es el MASTER y responde en la VIP; si cae, FW02 (BACKUP) la asume en segundos. Los equipos usan siempre la VIP como puerta de enlace, nunca la IP real de un firewall. pfsync copia el estado de las conexiones y XMLRPC copia la configuración de FW01 a FW02. Elegimos el VHID 7 para la WAN porque en el aula ya se usaban el 8 y el 34; en las VLAN internas el VHID es el número de la VLAN.
 
@@ -716,8 +742,6 @@ Estos son los ajustes de alta disponibilidad que se pusieron en FW01. Con ellos,
 
 *Figura 6.4.12.* System: High Availability: Settings en FW01: estados por SYNC, pfsync y XMLRPC hacia 192.168.99.2, usuario root y todos los servicios seleccionados. Archivo: [`28-fw01-ha-ajustes.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/04-firewalls/28-fw01-ha-ajustes.jpg)
 
----
-
 Para comprobar que la sincronización funciona, en *System: High Availability: Status* FW01 tiene que poder leer los datos de FW02. Si los muestra, la conexión por XMLRPC está bien. Desde esa misma página se lanza *Synchronize and reconfigure all*, que copia la configuración de FW01 a FW02 (la primera vez no se lanzó bien, [P23](#md502dqthhh.129759)).
 
 ![High Availability Status de FW01 con las versiones de FW02 y la lista de servicios sincronizados](img/fase1/19-11/04-firewalls/29-fw01-ha-conectado-con-fw02.jpg)
@@ -783,7 +807,7 @@ Uno de los entregables de la fase es una guía de instalación del hipervisor qu
 
 **Qué hicimos**
 
-Para que alguien pueda volver a montar proxmoxAB, explicamos abajo cómo lo instalamos, desde el RAID de los discos hasta el primer acceso por web, con el DNS, la red y el almacenamiento. Aún nos falta confirmar la versión exacta de la ISO, el sistema de archivos (ext4) y la salida de pveversion, y añadir las capturas. La instalación no está en el Manual de operación, que solo trata el arranque, la parada y la restauración.
+Para que alguien pueda volver a montar proxmoxAB, explicamos abajo cómo lo instalamos, desde el RAID de los discos hasta el primer acceso por web, con el DNS, la red y el almacenamiento. La instalación no está en el Manual de operación, que solo trata el arranque, la parada y la restauración.
 
 1. **Preparar el servidor y el RAID (13/10).** Partimos de un servidor físico Dell con dos procesadores Intel Xeon E5-2620 v2 (modelos pensados para servidores, que entre los dos ofrecen 24 hilos de ejecución) y 128 GB de memoria RAM, de sobra para alojar todas las máquinas virtuales del proyecto. Los discos no los ve el sistema directamente: cuelgan de una controladora (la tarjeta que los agrupa y los gestiona, una PERC H710 Mini) y son 4 discos de 900 GB. Por eso lo primero es decidir cómo se combinan esos 4 discos, y eso se configura en la propia controladora antes de instalar nada.&#32;
    - Al arrancar pulsamos Ctrl+R para entrar en la utilidad de la controladora.
@@ -791,8 +815,8 @@ Para que alguien pueda volver a montar proxmoxAB, explicamos abajo cómo lo inst
    - Elegimos RAID 10 por el equilibrio entre rendimiento y tolerancia a fallos; como lo gestiona la controladora, Proxmox ve un único disco.
    - Los intentos del 06/10 y del 08/10 fallaron porque el RAID no estaba bien configurado en la BIOS; con el RAID 10 hecho el 13/10, el 15/10 se instaló sin problemas.
    - Al principio no dábamos con la tecla para entrar y, como el servidor es muy lento, cada reinicio costaba entre 10 y 15 minutos; además, la primera pantalla de configuración a la que llegamos no era la BIOS.
-2. **Preparar el USB de instalación.** Descargamos la ISO de Proxmox VE 9.x desde proxmox.com/downloads, comprobamos su SHA256 (una huella que confirma que el fichero no está corrupto) y la grabamos en un USB con balenaEtcher.
-3. **Arrancar el instalador.** Con el USB puesto pulsamos F11 (Boot Manager, el menú de arranque) y lo elegimos. El servidor arrancó en modo BIOS, no en UEFI. En el menú elegimos *Install Proxmox VE (Graphical)*.
+2. **Preparar el USB de instalación.** Descargamos la ISO de Proxmox VE 9.2 (proxmox-ve\_9.2-1.iso) desde proxmox.com/downloads, comprobamos su SHA256 (una huella que confirma que el fichero no está corrupto) y la grabamos en un USB con balenaEtcher.
+3. **Arrancar el instalador.** Con el USB puesto pulsamos F11 (Boot Manager, el menú de arranque) y lo elegimos. El servidor arrancó en modo BIOS. En el menú elegimos *Install Proxmox VE (Graphical)*.
 
 4) **Rellenar el asistente del instalador.**
    - Aceptamos la licencia (EULA).
@@ -801,6 +825,12 @@ Para que alguien pueda volver a montar proxmoxAB, explicamos abajo cómo lo inst
    - Contraseña de root y correo del administrador (la contraseña no se incluye en esta memoria).
    - Red de gestión: interfaz `nic1` (la conectada a la red del aula; en Proxmox 9 el instalador nombra las tarjetas como nicX), FQDN `proxmoxAB.cev`, IP 192.168.202.7/22 y gateway 192.168.200.254. El instalador solo admite un servidor DNS y no consta cuál pusimos; los DNS actuales se configuraron después (paso 6).
    - Revisamos el resumen, pulsamos *Install*, quitamos el USB y reiniciamos.
+
+5. **Primer acceso y repositorios (15/10).** Entramos en `https://192.168.202.7:8006` como root . En Nodo → Updates → Repositories desactivamos pve-enterprise y Ceph enterprise, que exigen suscripción, y activamos no-subscription; en la versión 9 son ficheros `.sources` dentro de `/etc/apt/sources.list.d/`. Después ejecutamos `apt update && apt full-upgrade` y reiniciamos si se actualizó el kernel.
+6. **DNS.** En Nodo → System → DNS pusimos 8.8.8.8, 1.1.1.1 y 192.168.200.254 (queda reflejado en `/etc/resolv.conf`), porque el DNS del centro no respondía ([P5](#md502dqthhh.15775)).
+7. **Red.** `vmbr0` cuelga de `nic1` hacia la red del aula y no se ha modificado. `vmbr1` es interno, VLAN-aware (2–4094) y sin tarjeta física; desde el 19/11 solo se usa para gestión en `vmbr1.40` = 192.168.40.4, y el enrutamiento lo hacen FW01 y FW02 (detalle en la [sección 6.3](#md502dqthhh.7851)).
+8. **Almacenamiento y comprobación final.** `local` (`/var/lib/vz`) guarda las ISO, en `/var/lib/vz/template/iso/`; `local-lvm` (LVM-thin `pve/data`) guarda los discos de las VM. Para comprobar la instalación abrimos el acceso web `https://192.168.202.7:8006` y ejecutamos `pveversion` en la consola del nodo; es el comando que muestra la versión de Proxmox instalada, y sirve para confirmar que el nodo tiene la versión que documentamos. Devuelve pve-manager/9.2.2/b9984c6d90a4bd80, con el núcleo 7.0.2-6-pve ([figura 11.8.14](#md502dqthhh.480550)).
+   - *Captura:* salida de `pveversion` en la verificación del 02/12 ([figura 11.8.14](#md502dqthhh.480550)).
 
 ISOs disponibles en Proxmox el 12/11:
 
@@ -819,15 +849,15 @@ El enunciado pide un inventario de servicios, usuarios y grupos, para saber en t
 A día de hoy, esto es lo que tenemos montado:
 
 - **Linux:** 6 VMs desplegadas (Ansible, CMK, WEB01, WEB02, DB01 y DB02). WEB y DB tienen el segundo disco montado con LVM.
-- **Windows:** 7 VMs con Windows Server 2025, creadas con [proxmox-vms-windows.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/proxmox-vms-windows.yml) (detalle en la sección 9.5) y todas en el dominio cibernova.local.
+- **Windows:** 7 VMs con Windows Server 2025, creadas con [proxmox-vms-windows.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/proxmox-vms-windows.yml) (detalle en la [sección 9.5](#md502dqthhh.49133)) y todas en el dominio cibernova.local.
 - **Active Directory:** DC01 y DC02 replicando entre sí, con 101 cuentas (89 empleados, 6 de administración y 6 especiales), 28 grupos globales, 62 grupos locales de dominio y la PSO de 15 caracteres.
 - **DHCP:** DHCP01 y DHCP02 en failover. Reparten el ámbito de la VLAN 50 a través del relay de los firewalls.
-- **Ficheros y copias:** FILES01, FILES02 y BACKUP en el dominio, todavía sin roles.
+- **Ficheros y copias:** FILES01, FILES02 y BACKUP en el dominio; los dos FILES con DFS-N, DFS-R, permisos y cuotas, y BACKUP como destino de la primera copia de FILES01 .
 - **Firewalls:** FW01 y FW02 (OPNsense) en alta disponibilidad.
 - **Monitorización:** 16 hosts vigilados desde Checkmk.
 - **Plantilla:** ubuntu-2404-tpl (9000), base de las VMs Linux.
 
-Todas las IP de la tabla son fijas: en las Linux se ponen con cloud-init o netplan y en las Windows con SConfig. El único reparto por DHCP es el ámbito de la VLAN 50 (de la .20 a la .250), que es para los clientes y no afecta a estos servidores.
+Todas las IP de los servidores son fijas: en las Linux se ponen con cloud-init o netplan y en las Windows con SConfig. El único reparto por DHCP es el ámbito de la VLAN 50 (de la .20 a la .250), que es para los clientes: de ahí recibe la suya PC01, el puesto de pruebas.
 
 | ID | Nombre | SO | vCPU | RAM | Discos | VLAN | IP | Función | Estado |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -841,12 +871,12 @@ Todas las IP de la tabla son fijas: en las Linux se ponen con cloud-init o netpl
 | 101 | DC02 | Windows Server 2025 (evaluación, Experiencia de escritorio) | 2 | 8 GB | 60 GB | 40 | 192.168.40.11 | AD + DNS redundante | Operativa (19/11): segundo DC con DNS, replicando con DC01 sin errores; snapshots pre-promocion y pre-usuarios (24/11) |
 | 102 | DHCP01 | Windows Server 2025 (evaluación, Experiencia de escritorio) | 2 | 4 GB | 40 GB | 40 | 192.168.40.12 | DHCP | Operativa (19/11): en el dominio (OU=Servidores), DHCP autorizado con failover en estado Normal; snapshot pre-dominio |
 | 104 | DHCP02 | Windows Server 2025 (evaluación, Experiencia de escritorio) | 2 | 4 GB | 40 GB | 40 | 192.168.40.13 | DHCP failover | Operativa (19/11): en el dominio (OU=Servidores), socio del failover con el ámbito replicado; snapshot pre-dominio |
-| 108 | FILES01 | Windows Server 2025 (evaluación, Experiencia de escritorio) | 4 | 8 GB | 60 GB | 40 | 192.168.40.30 fija | Ficheros + DFS | En el dominio desde el 23/11, en OU=Servidores; con el recurso Perfiles$, el espacio de nombres DFS \\\\cibernova.local\\empresa, los permisos NTFS por grupos DL\_ y las cuotas FSRM aplicados el 27/11 (132 carpetas y 99 GB libres en F:) |
+| 108 | FILES01 | Windows Server 2025 (evaluación, Experiencia de escritorio) | 4 | 8 GB | 60 GB | 40 | 192.168.40.30 fija | Ficheros + DFS | En el dominio desde el 23/11, en OU=Servidores; con el recurso Perfiles$, el espacio de nombres DFS \\\\cibernova.local\\empresa, los permisos NTFS por grupos DL\_ y las cuotas FSRM aplicados el 27/11 (132 carpetas y 99 GB libres en F:); desde el 30/11, con la característica Copias de seguridad de Windows Server |
 | 109 | FILES02 | Windows Server 2025 (evaluación, Experiencia de escritorio) | 4 | 8 GB | 60 GB | 40 | 192.168.40.31 fija | Ficheros redundante | En el dominio desde el 23/11, en OU=Servidores; con DFS-R CN-Empresa replicando con FILES01 y las mismas 132 carpetas, permisos y cuotas desde el 27/11 |
-| 110 | BACKUP | Windows Server 2025 (evaluación, Experiencia de escritorio) | 2 | 8 GB | 60 GB | 40 | 192.168.40.50 fija | Copias de seguridad | En el dominio desde el 23/11, en OU=Servidores; sin política de copias todavía |
+| 110 | BACKUP | Windows Server 2025 (evaluación, Experiencia de escritorio) | 2 | 8 GB | 60 GB + 100 GB | 40 | 192.168.40.50 fija | Copias de seguridad | En el dominio desde el 23/11, en OU=Servidores; con un disco F: de 100 GB compartido como \\\\BACKUP\\copias y una primera copia de FILES01 el 30/11, todavía sin programar |
 | 113 | FW01 | OPNsense 26.7 (FreeBSD) | 2 | 4 GB | 20 GB | WAN + 40, 50, 100 y 99 | • 192.168.202.84 (WAN, red del aula)<br>• 192.168.40.2 (servidores)<br>• 192.168.50.2 (clientes)<br>• 192.168.100.2 (DMZ)<br>• 192.168.99.1 (SYNC)<br>• VIP compartidas con FW02: .202.86, .40.1, .50.1 y .100.1 | Firewall principal (CARP MASTER) | En servicio (19/11): HA con FW02, MASTER en las cuatro VIP y NAT de salida |
 | 114 | FW02 | OPNsense 26.7 (FreeBSD) | 2 | 4 GB | 20 GB | WAN + 40, 50, 100 y 99 | • 192.168.202.85 (WAN)<br>• 192.168.40.3 (servidores)<br>• 192.168.50.3 (clientes)<br>• 192.168.100.3 (DMZ)<br>• 192.168.99.2 (SYNC)<br>• VIP compartidas con FW01: .202.86, .40.1, .50.1 y .100.1 | Firewall secundario (CARP BACKUP) | En servicio (19/11): BACKUP en las cuatro VIP; failover probado |
-| 115 | PC01 | Windows 11 Enterprise 25H2 (evaluación, es-es, UEFI con Secure Boot y TPM 2.0) |  |  | 64 GB (VirtIO SCSI, thin) | 50 | 192.168.50.135 por DHCP (concesión en DHCP01) | Cliente de pruebas del Anexo I | En el dominio como CN-PC01 desde el 27/11 (OU=Puestos); el agente de QEMU no arranca tras la actualización (P47) |
+| 115 | PC01 | Windows 11 Enterprise 25H2 (evaluación, es-es, UEFI con Secure Boot y TPM 2.0) | \[CONFIRMAR\] | \[CONFIRMAR\] | 64 GB (VirtIO SCSI, thin) | 50 | 192.168.50.135 por DHCP (concesión en DHCP01) | Cliente de pruebas del Anexo I | En el dominio como CN-PC01 desde el 27/11 (OU=Puestos); el agente de QEMU no arranca tras la actualización ([P47](#md502dqthhh.327102)). La cuenta local que quedaba de la instalación está deshabilitada |
 | 9000 | ubuntu-2404-tpl | Ubuntu 24.04 cloud image | — | — | — | — | — | Plantilla cloud-init | Plantilla |
 
 **Notas de la tabla:**
@@ -871,18 +901,6 @@ El 19/11 ajustamos los recursos de cada VM a lo que de verdad necesita su servic
 ![Núcleos y memoria de cada VM y memoria del host tras el cambio](img/fase1/19-11/09-redimensionado/01-proxmox-recursos-vms-tras-cambio.png)
 
 *Figura 8.1.1.* Núcleos, memoria y tipo de CPU de cada VM tras el cambio y memoria del host: 125 GB en total y 43 GB usados. Archivo: [`01-proxmox-recursos-vms-tras-cambio.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/09-redimensionado/01-proxmox-recursos-vms-tras-cambio.png)
-
-En la tabla de inventario figuraban 4 GB para DC01 y DC02; el 19/11 se corrigió y se comprobó en Proxmox que tienen 8 GB.
-
-**Procedimiento.** Los cambios de RAM y CPU solo se aplican apagando y encendiendo la VM desde Proxmox, así que se hizo de una en una:
-
-1. **DHCP02 y después DHCP01:** mientras uno se reiniciaba, el otro seguía dando servicio por el failover. Tras cada arranque, el servicio DHCPServer en marcha y el ámbito activo.
-2. **DB01 y DB02:** sin servicio que cortar, porque MariaDB aún no está instalado.
-3. **CMK:** tras el arranque, 4 vCPU, unos 6 GB y la web responde (HTTP 200).
-4. **Ansible:** la última, porque cierra la sesión SSH.
-5. **FILES01, FILES02 y BACKUP:** estaban apagadas; el cambio se aplica al encenderlas.
-
-`[proxmox-vms-windows.yml](https://github.com/bertasipekmenendez-asix/proyecto-intermodular-berta-sipek-alex-gutierrez/blob/main/ansible/playbooks/proxmox-vms-windows.yml)` ([sección 9.5](#md502dqthhh.49133)) se actualizó con estos valores (y el nombre DHCP01) y pasa `--syntax-check`. La versión anterior al cambio se conserva como referencia en [`docs/historico/proxmox-vms-windows-antes-19-11.yml`](https://github.com/bertasipekmenendez-asix/proyecto-intermodular-berta-sipek-alex-gutierrez/blob/main/docs/historico/proxmox-vms-windows-antes-19-11.yml).
 
 ## 9. Automatización con Ansible
 
@@ -947,7 +965,7 @@ Commit del playbook que crea las VMs Windows (12/11):
 
 ### 9.3 Inventario
 
-El inventario de Ansible es la lista de las máquinas que gestiona, agrupadas para poder lanzar un playbook (apartado 9.4) contra un grupo entero sin nombrar cada máquina. Estos son nuestros grupos:
+El inventario de Ansible es la lista de las máquinas que gestiona, agrupadas para poder lanzar un playbook ([apartado 9.4](#md502dqthhh.56164)) contra un grupo entero sin nombrar cada máquina. Estos son nuestros grupos:
 
 | Grupo | Hosts | Para qué |
 | --- | --- | --- |
@@ -957,14 +975,14 @@ El inventario de Ansible es la lista de las máquinas que gestiona, agrupadas pa
 | `mon` | cn-cmk (192.168.40.20) | Servidor Checkmk |
 | `linux` | web + db + mon | Todo lo Linux, con `ansible_user=alex` |
 | `proxmox` | proxmoxab (192.168.40.4 desde el 19/11, antes la .40.1; usuario root) | Configuración de las VMs en el hipervisor |
-| dc | cn-dc01 (192.168.40.10), cn-dc02 (192.168.40.11) | Controladores de dominio con DNS |
-| dhcp | cn-dhcp01 (192.168.40.12), cn-dhcp02 (192.168.40.13) | DHCP con failover |
-| files | cn-files01 (192.168.40.30), cn-files02 (192.168.40.31) | Servidores de ficheros (DFS) |
-| backup | cn-backup (192.168.40.50) | Copias de seguridad |
-| miembros | dhcp + files + backup | Servidores que se unen al dominio sin ser DC |
-| windows | dc + miembros | Las 7 Windows, por WinRM con la cuenta Administrador ([group\_vars/windows.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/group_vars/windows.yml)) |
+| `dc` | cn-dc01 (192.168.40.10), cn-dc02 (192.168.40.11) | Controladores de dominio con DNS |
+| `dhcp` | cn-dhcp01 (192.168.40.12), cn-dhcp02 (192.168.40.13) | DHCP con failover |
+| `files` | cn-files01 (192.168.40.30), cn-files02 (192.168.40.31) | Servidores de ficheros (DFS) |
+| `backup` | cn-backup (192.168.40.50) | Copias de seguridad |
+| `miembros` | dhcp + files + backup | Servidores que se unen al dominio sin ser DC |
+| `windows` | dc + miembros | Las 7 Windows, por WinRM con la cuenta Administrador ([group\_vars/windows.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/group_vars/windows.yml)) |
 
-**Por qué cambió el inventario el 19/11.** Ese día hicimos el corte de red ([sección 6.3.1](#md502dqthhh.182678)): la 192.168.40.1, que hasta entonces era Proxmox, pasó a ser la VIP de los firewalls, y Proxmox se quedó con la 192.168.40.4. Ansible entra en Proxmox por SSH con la IP que pone el inventario, así que tuvimos que cambiarla; si no, habría intentado entrar en un firewall. De paso desactivamos el paso 7 de `cibernova-dominio.yml` (`proxmox-vlan50-relay.yml`), que volvía a crear la .50.1 en Proxmox y chocaba con los firewalls. La figura 9.3.1 es la captura de esos dos cambios en la VM Ansible.
+**Por qué cambió el inventario el 19/11.** Ese día hicimos el corte de red ([sección 6.3.1](#md502dqthhh.182678)): la 192.168.40.1, que hasta entonces era Proxmox, pasó a ser la VIP de los firewalls, y Proxmox se quedó con la 192.168.40.4. Ansible entra en Proxmox por SSH con la IP que pone el inventario, así que tuvimos que cambiarla; si no, habría intentado entrar en un firewall. De paso desactivamos el paso 7 de `cibernova-dominio.yml` (`proxmox-vlan50-relay.yml`), que volvía a crear la .50.1 en Proxmox y chocaba con los firewalls. La [figura 9.3.1](#md502dqthhh.139939) es la captura de esos dos cambios en la VM Ansible.
 
 ![VM Ansible: cibernova-dominio.yml con el relay de Proxmox comentado y conexión a proxmoxAB por la 192.168.40.4](img/fase1/19-11/04-firewalls/39-ansible-inventario-proxmox-40-4.png)
 
@@ -974,23 +992,30 @@ El inventario de Ansible es la lista de las máquinas que gestiona, agrupadas pa
 
 ### 9.4 Playbooks
 
-Un playbook es un fichero de texto (en formato YAML, que usa sangrías para ordenar los datos) donde describimos cómo debe quedar una máquina: instalar un paquete, crear un usuario, unir un servidor al dominio. Cada paso es una tarea, y el playbook indica contra qué grupos del inventario (el apartado 9.3) se lanza. La tabla recoge los que tenemos:
+Un playbook es un fichero de texto (en formato YAML, que usa sangrías para ordenar los datos) donde describimos cómo debe quedar una máquina: instalar un paquete, crear un usuario, unir un servidor al dominio. Cada paso es una tarea, y el playbook indica contra qué grupos del inventario (el [apartado 9.3](#md502dqthhh.55721)) se lanza. La tabla recoge los que tenemos:
 
 | Playbook | Qué hace | Hosts |
 | --- | --- | --- |
 | [checkmk-servidor.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/checkmk-servidor.yml) | Descarga e instala Checkmk 2.5.0p18 Community, crea el sitio `cibernova` si no existe y lo arranca | `mon` |
 | [checkmk-agente.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/checkmk-agente.yml) | Instala el agente desde el servidor Checkmk, da de alta cada host por la API REST (`checkmk.general`), descubre sus servicios y activa los cambios | `linux` |
+| [checkmk-02-registro-tls.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/checkmk-02-registro-tls.yml) | Registra el Agent Controller de cada equipo en el sitio de Checkmk para que la salida del agente viaje cifrada con TLS. Si el equipo ya está conectado al sitio, no hace nada (ver 10) | `linux, control, proxmox, windows` |
 | [proxmox-vms-windows.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/proxmox-vms-windows.yml) | Recrea las 7 VMs Windows (detalle en [9.5](#md502dqthhh.49133)) | `proxmox` |
-| [win-00-comprobaciones.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/win-00-comprobaciones.yml) | Comprueba los Windows sin cambiar nada (WinRM, IP, dominio, 10 GB libres) y hace un snapshot pre-ad de las 7 VMs Windows y una copia de la red de Proxmox | windows, proxmox |
-| [win-01-base.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/win-01-base.yml) | IP definitiva (si se indica ip\_actual), nombre del equipo, zona horaria y ping permitido | windows |
-| [ad-01-dc01-bosque.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-01-dc01-bosque.yml) | Crea el bosque cibernova.local en DC01 con DNS, reenviadores, zonas inversas (40, 50, 100), registros A/PTR de las Linux y DC01 como fuente de hora. Ejecutado el 16/11 | cn-dc01 |
-| [ad-02-dc02-replica.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-02-dc02-replica.yml) | Promueve DC02 como segundo DC con DNS, cruza el DNS entre los dos DC y espera a que replique sin errores | cn-dc02, dc |
-| [ad-03-estructura.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-03-estructura.yml) | Prepara Active Directory para el Anexo I, en tres pasos.&#32; 1) Crea las carpetas (OU) del dominio, con una por departamento dentro de Usuarios; la lista completa está en [vars/ad\_estructura.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/vars/ad_estructura.yml).&#32; 2) Aplica la directiva de contraseñas del Anexo I: 12 caracteres, caducidad a los 90 días y bloqueo tras 5 intentos (los 15 caracteres de Dirección y Sistemas irán en una PSO).&#32; 3) Con redircmp los equipos nuevos caen en Equipos\\Puestos y reciben sus GPO. Los usuarios los creará el script del CSV. | cn-dc01 |
-| [ad-04-unir-servidores.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-04-unir-servidores.yml) | Ejecutado solo en DHCP01 y DHCP02. Mete en el dominio los Windows que no son DC, en tres pasos.&#32; 1) DNS a DC01 y DC02, para que encuentren el dominio.&#32; 2) Los une al dominio en la OU Servidores, para aplicarles sus GPO (cada uno se reinicia).&#32; 3) Comprueba el canal seguro con el dominio. FILES01, FILES02 y BACKUP no se unieron con este playbook: ese día estaban apagadas, y el 23/11 se unieron con unión offline (djoin). | miembros |
-| [dhcp-01-failover.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/dhcp-01-failover.yml) | Hace dos cosas.&#32;<br>1. En DHCP01 y DHCP02 instala el rol y lo autoriza en AD (sin eso no reparten IPs).<br>2. Desde DHCP01 crea el ámbito de la VLAN 50 (.50.20 a .50.250) y el failover 50/50 con DHCP02: si uno cae, el otro sigue. | dhcp, cn-dhcp01 |
-| [proxmox-vlan50-relay.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/proxmox-vlan50-relay.yml) | Creaba la VLAN 50 en Proxmox y reenviaba las peticiones DHCP de los clientes a DHCP01 y DHCP02. Ya no se usa: el 19/11 se desactivó en [cibernova-dominio.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/cibernova-dominio.yml), porque la .50.1 ahora es de los firewalls. El reenvío lo hará OPNsense. | proxmox |
-| [ad-99-verificar.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-99-verificar.yml) | Solo comprueba, no cambia nada: que el dominio, los DC, el DNS y el DHCP funcionan (dcdiag, repadmin, roles FSMO y ámbitos). | dc, dhcp |
-| [cibernova-dominio.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/cibernova-dominio.yml) | Lanza todos los playbooks anteriores en orden con un solo comando, para montar el dominio entero de una vez (tarda unos 30-40 minutos). | Todos |
+| [win-00-comprobaciones.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/win-00-comprobaciones.yml) | Comprueba los Windows sin cambiar nada (WinRM, IP, dominio, 10 GB libres) y hace un snapshot pre-ad de las 7 VMs Windows y una copia de la red de Proxmox | `windows, proxmox` |
+| [win-01-base.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/win-01-base.yml) | IP definitiva (si se indica ip\_actual), nombre del equipo, zona horaria y ping permitido | `windows` |
+| [ad-01-dc01-bosque.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-01-dc01-bosque.yml) | Crea el bosque cibernova.local en DC01 con DNS, reenviadores, zonas inversas (40, 50, 100), registros A/PTR de las Linux y DC01 como fuente de hora. Ejecutado el 16/11 | `cn-dc01` |
+| [ad-02-dc02-replica.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-02-dc02-replica.yml) | Promueve DC02 como segundo DC con DNS, cruza el DNS entre los dos DC y espera a que replique sin errores | `cn-dc02, dc` |
+| [ad-03-estructura.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-03-estructura.yml) | Prepara Active Directory para el Anexo I, en tres pasos.&#32; 1) Crea las carpetas (OU) del dominio, con una por departamento dentro de Usuarios; la lista completa está en [vars/ad\_estructura.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/vars/ad_estructura.yml).&#32; 2) Aplica la directiva de contraseñas del Anexo I: 12 caracteres, caducidad a los 90 días y bloqueo tras 5 intentos (los 15 caracteres de Dirección y Sistemas irán en una PSO).&#32; 3) Con redircmp los equipos nuevos caen en Equipos\\Puestos y reciben sus GPO. Los usuarios los creará el script del CSV. | `cn-dc01` |
+| [ad-04-unir-servidores.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-04-unir-servidores.yml) | Ejecutado solo en DHCP01 y DHCP02. Mete en el dominio los Windows que no son DC, en tres pasos.&#32; 1) DNS a DC01 y DC02, para que encuentren el dominio.&#32; 2) Los une al dominio en la OU Servidores, para aplicarles sus GPO (cada uno se reinicia).&#32; 3) Comprueba el canal seguro con el dominio. FILES01, FILES02 y BACKUP no se unieron con este playbook: ese día estaban apagadas, y el 23/11 se unieron con unión offline (djoin). | `miembros` |
+| [ad-05-usuarios.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-05-usuarios.yml) | Da de alta los usuarios, los grupos G\_ y DL\_, las cuentas especiales y la PSO a partir del CSV del Anexo I. Copia el script alta-usuarios.ps1 a DC01 y lo ejecuta allí; admite una simulación sin cambios (ver 11.4) | `cn-dc01` |
+| [files-01-dfs.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/files-01-dfs.yml) | Prepara FILES01 y FILES02: disco de datos F:, roles de ficheros, estructura \\\\cibernova.local\\empresa, permisos NTFS por grupos DL\_, DFS con ABE, replicación DFS-R, cuotas y auditoría (ver 11.5) | `proxmox, files, cn-files01` |
+| [ad-06-gpo.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-06-gpo.yml) | Crea el recurso Perfiles$ en FILES01 (perfiles móviles y perfil obligatorio de recepcion.bcn) y las GPO CN-U-Unidades, CN-U-Redireccion y CN-C-Puestos | `cn-files01, cn-dc01` |
+| [dhcp-01-failover.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/dhcp-01-failover.yml) | Hace dos cosas.&#32;<br>1. En DHCP01 y DHCP02 instala el rol y lo autoriza en AD (sin eso no reparten IPs).<br>2. Desde DHCP01 crea el ámbito de la VLAN 50 (.50.20 a .50.250) y el failover 50/50 con DHCP02: si uno cae, el otro sigue. | `dhcp, cn-dhcp01` |
+| [proxmox-vlan50-relay.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/proxmox-vlan50-relay.yml) | Creaba la VLAN 50 en Proxmox y reenviaba las peticiones DHCP de los clientes a DHCP01 y DHCP02. Ya no se usa: el 19/11 se desactivó en [cibernova-dominio.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/cibernova-dominio.yml), porque la .50.1 ahora es de los firewalls. El reenvío lo hará OPNsense. | `proxmox` |
+| [ad-99-verificar.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-99-verificar.yml) | Solo comprueba, no cambia nada: que el dominio, los DC, el DNS y el DHCP funcionan (dcdiag, repadmin, roles FSMO y ámbitos). | `dc, dhcp` |
+| [linux-01-dominio.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/linux-01-dominio.yml) | Une al dominio cibernova.local los servidores Linux de la VLAN 40 con realmd y SSSD (WEB01 y WEB02 quedan fuera por estar en la DMZ); solo G\_Adm\_Sistemas puede iniciar sesión, con sudo | `db, mon` |
+| [db-01-mariadb-replica.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/db-01-mariadb-replica.yml) | Instala MariaDB en DB01 (principal) y DB02 (réplica) con replicación por GTID, la base de datos cibernova, el usuario de la web y el de replicación | `db` |
+| [web-01-nginx-sftp.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/web-01-nginx-sftp.yml) | Monta Nginx en WEB01 y WEB02 (DMZ), el usuario deploy solo por SFTP y enjaulado, y la sincronización de WEB01 a WEB02 con rsync cada 5 minutos | `web` |
+| [cibernova-dominio.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/cibernova-dominio.yml) | Lanza en orden win-00, win-01, ad-01 a ad-04, dhcp-01 y ad-99 con un solo comando, para montar la base del dominio de una vez (usuarios, ficheros, GPO y servicios Linux se lanzan aparte) (tarda unos 30-40 minutos). | `Todos` |
 
 Los playbooks se pueden lanzar varias veces sin estropear nada, porque son idempotentes: en una segunda ejecución las tareas salen en `ok` o `skipping`, no en `changed`.
 
@@ -1014,6 +1039,8 @@ Para no crear a mano siete VMs Windows iguales, el playbook [`proxmox-vms-window
 
 Primera y segunda ejecución. La segunda no cambia nada, lo que demuestra la idempotencia:
 
+*(Captura pendiente de subir al repositorio: 09-proxmox-playbook-inicio.png.)*
+
 *Figura 9.5.2.* Lanzamiento del playbook desde la VM Ansible con `--ask-vault-pass` (pide la contraseña del vault porque `vault.yml` se carga para todos los hosts).
 
 ---
@@ -1032,13 +1059,96 @@ El enunciado no pide montar monitorización en la Fase 1, pero Dirección se que
 
 **Qué hicimos**
 
-Como la Fase 2 va a necesitar métricas reales de la infraestructura, adelantamos la monitorización: Checkmk 2.5.0p18 Community está instalado en CMK (192.168.40.20) con el sitio `cibernova`, y el agente ya está en las cinco VMs clonadas. El porqué, con más detalle, está en [Por qué adelantamos Checkmk (D5)](#md502dqthhh.42850); aquí contamos cómo está montado. De momento faltan las Windows y las alertas.
+Como la Fase 2 va a necesitar métricas reales de la infraestructura, adelantamos la monitorización: Checkmk 2.5.0p18 Community está instalado en CMK (192.168.40.20) con el sitio `cibernova`, y vigila 16 equipos. El porqué, con más detalle, está en [Por qué adelantamos Checkmk (D5)](#md502dqthhh.42850); aquí contamos cómo está montado. Desde el 02/12, los agentes envían los datos cifrados con TLS (estado al cierre, más abajo).
 
-- **Acceso web:** por túnel SSH a través de Proxmox, porque el PC del aula no llega a la VLAN 40.
+- **Acceso web:** por túnel SSH a través de Proxmox, porque el PC del aula no llega a la VLAN 40. Con el túnel abierto, la web está en http://localhost:8080/cibernova/. Si el ssh del PC del aula se niega a leer su fichero config por los permisos, se lanza con -F NUL (P57).
 - **Alta de hosts:** es automática, así que cualquier VM Linux que se añada al inventario queda monitorizada con solo relanzar `[checkmk-agente.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/checkmk-agente.yml)`, sin tocar la web. Lo determina la [línea 2 del playbook](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/checkmk-agente.yml#L2) (`hosts: linux`): se aplica a todas las VMs del grupo `linux` del inventario ([líneas 15 a 18 de inventario.ini](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/inventory/inventario.ini#L15-L18)), y la tarea de la [línea 25](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/checkmk-agente.yml#L25) las da de alta en Checkmk.
 - **Cuenta de la API:** `automation`, creada a mano porque en esta versión no existe por defecto ([P8](#md502dqthhh.24967)); su secreto está en Ansible Vault.
 - **Qué se monitoriza:** CPU, RAM, disco y servicios descubiertos automáticamente.&#32;
 - **Alertas:** de momento no hay ninguna configurada; serán la base de la Fase 2.
+
+**Estado al cierre de la Fase 1 (02/12). Revisión final de Checkmk: sobre todo la hora de los equipos (NTP) y el cifrado TLS de los agentes.**&#32;
+
+Checkmk marca cada equipo como activo (UP) o caído, y cada servicio que vigila con un estado: OK (todo bien), WARN (aviso: funciona, pero conviene mirarlo), CRIT (crítico: algo falla o está fuera de lo normal) o UNKNOWN (no ha podido comprobarlo). Al cierre, los 16 equipos están en UP (activos), con 463 servicios en OK, 3 en WARN, 0 en CRIT y 0 en UNKNOWN. Los tres avisos son conocidos y se explican más abajo, en «Comprobación final desde la web».
+
+- **Agentes con TLS. Cada equipo lleva un pequeño programa, el agente de Checkmk, que cuenta al servidor cómo está la máquina. Esa información puede viajar en claro o cifrada con TLS (el mismo cifrado de las páginas HTTPS), y debe ir cifrada para que nadie que mire el tráfico de la red pueda leerla.** Hasta el 02/12, el servicio Check\_MK Agent de los 16 equipos salía en WARN (*TLS is not activated on monitored host*): al agente le faltaba registrarse en el sitio de Checkmk (con el componente llamado Agent Controller) y, sin ese registro, la información viajaba sin cifrar. El playbook nuevo checkmk-02-registro-tls.yml lo registra con cmk-agent-ctl register, usando el usuario automation y el secreto del vault. Cubre las Linux, la VM Ansible, el nodo Proxmox y los 7 Windows, y es idempotente (se puede repetir sin riesgo): si el equipo ya está conectado al sitio, no hace nada. La primera ejecución registró 13 equipos; la segunda, con el nodo Proxmox añadido, solo cambió proxmoxab.
+- **Servicios nuevos** que Checkmk encontró en BACKUP, FILES01, FILES02 y proxmoxab y que ahora vigila (el «descubrimiento de servicios» es la búsqueda automática de lo que hay que vigilar en cada equipo).
+- **Mensajes antiguos de los registros** marcados como vistos («acusados», en Checkmk) para que dejen de dar aviso: los fallos de inicio de sesión de las pruebas del Anexo I, el aviso de DFS-R del 24/11 y el error de PowerShell del 01/12. Antes se guardó una copia en \~/tmp/logwatch-acuse-0212 del sitio.
+- **Hora de los Windows miembros:** los equipos del dominio deben llevar la misma hora que los controladores, porque el inicio de sesión depende de ello. BACKUP y DC02 salían en CRIT porque su hora se desviaba entre 0,5 y 0,6 segundos. Se resincronizaron con w32tm /resync /force y todos quedaron sincronizados con DC01 o DC02.
+
+**Reglas añadidas el 02/12:**
+
+| Carpeta | Conjunto de reglas | Valor | Motivo |
+| --- | --- | --- | --- |
+| vm/windows | Windows time service (w32time\_status) | Estrato (la distancia a la fuente de hora de referencia): aviso (WARN) en 7 y crítico (CRIT) en 8 | FILES02 salía en CRIT porque Checkmk da por crítico, por defecto, el estrato 5, y en nuestro dominio es un valor normal. La regla de estrato que ya existía era de otro conjunto (ntp\_time) y no se aplicaba a este servicio, así que ajustamos los umbrales con la regla de la figura 10.12. La jerarquía del dominio es DC01 estrato 3, DC02 estrato 4 y miembros 4-5 |
+| vm/linux | Systemd Timesyncd Time (timesyncd\_time) | Jitter (cuánto varía la hora de una consulta a otra): aviso (WARN) a partir de 500 ms y crítico (CRIT) a partir de 1 s | El jitter contra los DC ronda los 220-240 ms y el aviso por defecto salta a 200 ms |
+
+**El CRIT de DotNet Memory Management en DC01, ya resuelto.** .NET es la plataforma sobre la que funcionan muchas herramientas de Windows, y Checkmk mide qué parte del tiempo dedican a limpiar memoria (lo que aparece como GC). La instancia *Global* marcaba un 15,94 % de tiempo en GC, siempre el mismo valor. Lo comprobamos sin tocar nada, solo mirando por WinRM (la conexión remota que usa Ansible con Windows): los únicos procesos .NET de DC01 eran los PowerShell de la propia sesión de WinRM y Microsoft.ActiveDirectory.WebServices (ADWS, 66 MB), que es el único permanente. Concluimos que ese valor lo dejan los PowerShell de corta duración (las ejecuciones de Ansible y de los scripts) y que no se actualiza al terminar, así que no es un problema del servidor. Lo marcamos como visto en Checkmk, anotando el motivo, y sin cambiar umbrales: si vuelve a subir, volverá a avisar. Unas horas después volvió solo a OK, con el tiempo en GC por debajo del 0,01 %, lo que confirma que era un valor residual.
+
+Las capturas están en docs/img/fase1/02-12/10-checkmk y se ven al final de esta sección: registro TLS ([figuras 10.1](#md502dqthhh.475926) y [10.2](#md502dqthhh.476116)), estado tras el registro ([10.3](#md502dqthhh.476395)), resincronización de la hora ([10.4](#md502dqthhh.476603)), estado a mitad de la sesión ([10.5](#md502dqthhh.476755)), procesos .NET de DC01 ([10.6](#md502dqthhh.476913) y [10.7](#md502dqthhh.477066)) y la revisión desde la web ([10.8](#md502dqthhh.477238) a [10.14](#md502dqthhh.478156)).
+
+**Comprobación final desde la web.** Al terminar la sesión entramos en la web de Checkmk desde el PC del aula, con el túnel `ssh -F NUL -L 8080:192.168.40.20:80 root@192.168.202.7` (el -F NUL se explica en P57). Esto es lo que vimos:
+
+- **Equipos y servicios.** Los 16 equipos en UP y 466 servicios. En ese momento solo había un aviso, el de la hora de DC01 (figuras [10.8](#md502dqthhh.477238) a [10.10](#md502dqthhh.477602)).
+- **Agentes.** El servicio Check\_MK Agent está en OK en los 14 equipos que llevan agente, todos con la versión 2.5.0p18. FW01 y FW02 se vigilan sin agente, con un solo servicio cada uno ([figura 10.11](#md502dqthhh.477733)).
+- **Reglas nuevas.** Las dos reglas de hora del 02/12 se ven en sus carpetas: la de Windows Time service status en Windows Server y la de Systemd timesyncd en Linux (figuras [10.12](#md502dqthhh.477861) y [10.13](#md502dqthhh.478016)).
+- **.NET de DC01.** Había vuelto solo a OK.
+
+![Figura 10.1](img/fase1/02-12/10-checkmk/05-checkmk-registro-tls-proxmoxab.png)
+
+*Figura 10.1.* Segunda ejecución de checkmk-02-registro-tls.yml: los equipos ya registrados se saltan y solo cambia proxmoxab, el que faltaba. Archivo: [`05-checkmk-registro-tls-proxmoxab.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/05-checkmk-registro-tls-proxmoxab.png)
+
+![Figura 10.2](img/fase1/02-12/10-checkmk/06-playbook-checkmk-02-registro-tls.png)
+
+*Figura 10.2.* El playbook checkmk-02-registro-tls.yml: primero mira el estado del Agent Controller y solo registra el equipo si todavía no está conectado al sitio. El secreto sale del vault y no se muestra en la salida (no\_log). Archivo: [`06-playbook-checkmk-02-registro-tls.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/06-playbook-checkmk-02-registro-tls.png)
+
+![Figura 10.3](img/fase1/02-12/10-checkmk/08-checkmk-estado-tls-registrado-16-equipos.png)
+
+*Figura 10.3.* Estado tras el registro: los 16 equipos con TLS. En ese momento aún salían BACKUP y DC02 en CRIT por la hora y el .NET de DC01 en WARN. Archivo: [`08-checkmk-estado-tls-registrado-16-equipos.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/08-checkmk-estado-tls-registrado-16-equipos.png)
+
+![Figura 10.4](img/fase1/02-12/10-checkmk/10-windows-resincronizacion-hora-w32tm.png)
+
+*Figura 10.4.* w32tm /resync en los Windows miembros: todos vuelven a tomar la hora de DC01 o DC02. Archivo: [`10-windows-resincronizacion-hora-w32tm.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/10-windows-resincronizacion-hora-w32tm.png)
+
+![Figura 10.5](img/fase1/02-12/10-checkmk/11-checkmk-estado-final-y-commits.png)
+
+*Figura 10.5.* Estado a mitad de la sesión (465 servicios en OK y el CRIT de .NET) y los tres commits del día. Archivo: [`11-checkmk-estado-final-y-commits.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/11-checkmk-estado-final-y-commits.png)
+
+![Figura 10.6](img/fase1/02-12/10-checkmk/15-dc01-procesos-dotnet.png)
+
+*Figura 10.6.* Procesos .NET de DC01: solo los PowerShell de la sesión de WinRM y ADWS, que es el único permanente. Archivo: [`15-dc01-procesos-dotnet.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/15-dc01-procesos-dotnet.png)
+
+![Figura 10.7](img/fase1/02-12/10-checkmk/16-checkmk-dotnet-dc01-reconocido.png)
+
+*Figura 10.7.* El servicio DotNet Memory Management de DC01 marcado como visto en Checkmk, con un valor fijo del 15,94 % (la parte del tiempo que dedicaba a limpiar memoria, que nunca variaba). Archivo: [`16-checkmk-dotnet-dc01-reconocido.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/16-checkmk-dotnet-dc01-reconocido.png)
+
+![Figura 10.8](img/fase1/02-12/10-checkmk/24-checkmk-web-dashboard-general.png)
+
+*Figura 10.8.* Web de Checkmk, Dashboard General: 16 equipos en UP, 466 servicios y la nota con las IP y el orden de arranque. Archivo: [`24-checkmk-web-dashboard-general.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/24-checkmk-web-dashboard-general.png)
+
+![Figura 10.9](img/fase1/02-12/10-checkmk/25-checkmk-web-main-dashboard.jpg)
+
+*Figura 10.9.* Main dashboard: el único aviso es la hora de DC01. En los eventos se ve que entra y sale del WARN y que el .NET de DC01 volvió a OK. Archivo: [`25-checkmk-web-main-dashboard.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/25-checkmk-web-main-dashboard.jpg)
+
+![Figura 10.10](img/fase1/02-12/10-checkmk/26-checkmk-web-todos-los-equipos.jpg)
+
+*Figura 10.10.* Todos los equipos: los 16 en UP, con el aviso de la hora en cn-dc01. Archivo: [`26-checkmk-web-todos-los-equipos.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/26-checkmk-web-todos-los-equipos.jpg)
+
+![Figura 10.11](img/fase1/02-12/10-checkmk/27-checkmk-web-check-mk-agent-ok.jpg)
+
+*Figura 10.11.* Check\_MK Agent en OK en los equipos con agente, versión 2.5.0p18. Archivo: [`27-checkmk-web-check-mk-agent-ok.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/27-checkmk-web-check-mk-agent-ok.jpg)
+
+![Figura 10.12](img/fase1/02-12/10-checkmk/28-checkmk-web-regla-hora-windows.jpg)
+
+*Figura 10.12.* Regla de Checkmk para el servicio de hora de Windows (Windows Time service status), aplicada a las VMs de la carpeta Windows Server. En la fila 0 se ve el valor Stratum con niveles fijos 7 y 8: aviso (WARN) con estrato 7 y crítico (CRIT) con estrato 8. El estrato es la distancia a la fuente de hora: DC01 tiene 3, DC02 4 y los miembros 4-5. Archivo: [`28-checkmk-web-regla-hora-windows.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/28-checkmk-web-regla-hora-windows.jpg)
+
+![Figura 10.13](img/fase1/02-12/10-checkmk/29-checkmk-web-regla-hora-linux.jpg)
+
+*Figura 10.13.* Regla de Systemd timesyncd en la carpeta Linux: jitter WARN 500 ms y CRIT 1 s. Archivo: [`29-checkmk-web-regla-hora-linux.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/29-checkmk-web-regla-hora-linux.jpg)
+
+![Figura 10.14](img/fase1/02-12/10-checkmk/30-checkmk-web-problemas-dc01-hora.jpg)
+
+*Figura 10.14.* El único aviso que queda abierto: el servicio de hora (Windows time service) de DC01, en WARN. DC01 ajusta su reloj con un servidor de hora de Internet (1.es.pool.ntp.org) y en ese momento su hora difería -292 ms (casi tres décimas de segundo) de la del servidor. Checkmk avisa cuando la diferencia pasa de 200 ms y marca crítico a partir de 500 ms; en la captura se ven esos límites en el texto del Summary. Archivo: [`30-checkmk-web-problemas-dc01-hora.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/30-checkmk-web-problemas-dc01-hora.jpg)
 
 ## 11. Servicios
 
@@ -1048,28 +1158,30 @@ El enunciado pedía desplegar, como mínimo, nueve servicios: identidades (DC o 
 
 **Qué hicimos**
 
-Ya funcionan Active Directory con DNS (DC01 y DC02), el DHCP con failover y relay en la VLAN 50, los firewalls en alta disponibilidad y el alta de usuarios y grupos. De momento faltan los backups; la réplica de la base de datos y DFS, con sus permisos y cuotas, ya funcionan. La web se desplegó el 24/11  En la tabla indicamos, para cada servicio, dónde corre, cómo es redundante y con qué evidencia comprobaremos que funciona.
+Ya funcionan Active Directory con DNS (DC01 y DC02), el DHCP con failover y relay en la VLAN 50, los firewalls en alta disponibilidad y el alta de usuarios y grupos. Los backups ya tienen una primera copia restaurada, aunque sin programar; la réplica de la base de datos y DFS, con sus permisos y cuotas, ya funcionan. Además, las 15 pruebas del Anexo I dan el resultado esperado ([apartado 11.7](#md502dqthhh.401092)). La web se desplegó el 24/11.  En la tabla indicamos, para cada servicio, dónde corre, cómo es redundante y con qué evidencia comprobaremos que funciona.
 
 | Servicio | Máquinas | Redundancia | Evidencia prevista |
 | --- | --- | --- | --- |
-| Active Directory + DNS | DC01, DC02 | Dos DC replicando | La replicación entre DC01 y DC02 no da errores y las OU (unidades organizativas, las carpetas en que se ordena el dominio) están creadas ([figuras 11.3.3](#md502dqthhh.135921) y [11.3.6](#md502dqthhh.136121), [sección 11.3](#md502dqthhh.125776)). Nos queda añadir la captura de la consola DNS con la zona |
-| DHCP | DHCP01, DHCP02 | Failover DHCP | El relay de la VLAN 50 funciona: lo probamos con un cliente que recibe IP y se une al dominio (apartado 6.4). El ámbito de la VLAN 50 y el failover 50/50 aparecen en estado Normal ([figura 11.3.8](#md502dqthhh.136493), [sección 11.3](#md502dqthhh.125776)) |
-| Ficheros + DFS | FILES01, FILES02 | DFS-N + DFS-R | Consola de administración DFS con el espacio `\\<dominio>\empresa` y la replicación (el espacio de nombres y el grupo DFS-R CN-Empresa ya están creados) |
-| Usuarios, grupos y permisos | DC01 + FILES01 | — | Tenemos el log del script de alta (figuras 11.4.2 y 11.4.3) y los grupos DL\_ (grupos locales de dominio, figura 11.4.8); nos queda la pestaña Seguridad de una carpeta con los grupos DL\_ (S4) |
-| Web | WEB01, WEB02 | Reparto por DNS: dos registros www.cibernova.local (.30 y .31) con TTL de 5 minutos. Sin conmutación automática; keepalived queda como mejora | Navegador mostrando la web; prueba apagando WEB01 |
-| SFTP | WEB01 (y WEB02) | SFTP activo en los dos (usuario deploy enjaulado), pero solo se sube a WEB01: el rsync de WEB01 a WEB02 va cada 5 minutos en un solo sentido y con --delete, así que lo que se suba a WEB02 se borra | Conexión con FileZilla o `sftp` |
-| Base de datos | DB01, DB02 | Replicación MariaDB | `SHOW REPLICA STATUS` en DB02 (la réplica funciona sin retraso) |
-| Backups | BACKUP | Por decidir (copia fuera del propio host) | Tarea de backup completada y una restauración de prueba |
+| Active Directory + DNS | DC01, DC02 | Dos DC replicando | La replicación entre DC01 y DC02 no da errores y las OU (unidades organizativas, las carpetas en que se ordena el dominio) están creadas (figuras [11.3.3](#md502dqthhh.135921) y [11.3.6](#md502dqthhh.216340), [sección 11.3](#md502dqthhh.125776)).&#32; |
+| DHCP | DHCP01, DHCP02 | Failover DHCP | El relay de la VLAN 50 funciona: lo probamos con un cliente que recibe IP y se une al dominio ([apartado 6.4](#md502dqthhh.101986)). El ámbito de la VLAN 50 y el failover 50/50 aparecen en estado Normal ([figura 11.3.8](#md502dqthhh.136493), [sección 11.3](#md502dqthhh.125776)) |
+| Ficheros + DFS | FILES01, FILES02 | DFS-N + DFS-R | Consola de administración DFS con el espacio \\\\\<dominio>\\empresa y la replicación (el espacio de nombres y el grupo DFS-R CN-Empresa ya están creados ; comprobado el 02/12 desde PowerShell: el recurso empresa está en los dos servidores y DFS-R en estado normal, figura 11.8.21.&#32; |
+| Usuarios, grupos y permisos | DC01 + FILES01 | — | Tenemos el log del script de alta (figuras [11.4.2](#md502dqthhh.248084) y [11.4.3](#md502dqthhh.248278)) y los grupos DL\_ (grupos locales de dominio, [figura 11.4.8](#md502dqthhh.250207)); y el Acceso efectivo de cada usuario en las carpetas de las pruebas del Anexo I, que muestra los permisos que le dan sus grupos (figuras [11.7.2](#md502dqthhh.411011) a [11.7.12](#md502dqthhh.412179), [apartado 11.7](#md502dqthhh.401092)) |
+| Web | WEB01, WEB02 | Reparto por DNS: dos registros www.cibernova.local (.30 y .31) con TTL de 5 minutos. Sin conmutación automática; keepalived queda como mejora | Comprobado el 02/12: Nginx responde con HTTP 200 en WEB01 y WEB02 y los dos sirven el mismo contenido ([apartado 11.8](#md502dqthhh.430635)). Falta la prueba apagando WEB01 |
+| SFTP | WEB01 (y WEB02) | SFTP activo en los dos (usuario deploy enjaulado), pero solo se sube a WEB01: el rsync de WEB01 a WEB02 va cada 5 minutos en un solo sentido y con --delete, así que lo que se suba a WEB02 se borra | Comprobado el 02/12: deploy solo puede usar SFTP (shell /usr/sbin/nologin y raíz /var/www/cibernova) y el cron de WEB01 copia a WEB02 cada 5 minutos. Falta la captura de una conexión con FileZilla o sftp |
+| Base de datos | DB01, DB02 | Replicación MariaDB | SHOW REPLICA STATUS en DB02 (comprobado el 02/12: DB01 con read\_only=0 y DB02 con read\_only=1, la misma posición GTID 0-1-8, Slave\_IO\_Running y Slave\_SQL\_Running en Yes y 0 s de retraso; [apartado 11.8](#md502dqthhh.430635)) |
+| Backups | BACKUP | Sin redundancia todavía: disco en el mismo host Proxmox (falta una copia fuera de él) | Tarea de backup completada y una restauración de prueba (hechas el 30/11, [apartado 11.6](#md502dqthhh.367176)) |
 | Router, firewall y NAT | FW01, FW02 | CARP + pfsync + XMLRPC | Probamos el failover apagando FW01: el ping continuo no perdió ningún paquete ([apartado 6.4](#md502dqthhh.101986)) |
 
 Para demostrar la redundancia en la demo, apagaremos el nodo principal de cada servicio y enseñaremos que el servicio sigue funcionando, con captura del antes y el después.
 
 ### 11.1 Instalación de Windows Server 2025
 
+Todos los servicios de la infraestructura (dominio, DHCP, ficheros y copias) funcionan sobre servidores Windows Server 2025, así que instalarlos bien es lo primero: sin ellos no hay usuarios, permisos ni carpetas compartidas. Aquí se ve cómo quedó cada una de las 7 VMs y los dos obstáculos que da la instalación en Proxmox: que el instalador no vea el disco y que Windows no tenga driver de red, ambos resueltos con los drivers VirtIO.
+
 El 12/11 empezamos a instalar Windows Server 2025 con Experiencia de escritorio. Así están las 7 VMs:
 
-- **DC01:** instalada y preparada el 16/11 (sección 11.2).
-- **DC02, DHCP01 y DHCP02:** instaladas y preparadas el 19/11 (sección 11.3).
+- **DC01:** instalada y preparada el 16/11 ([sección 11.2](#md502dqthhh.75142)).
+- **DC02, DHCP01 y DHCP02:** instaladas y preparadas el 19/11 ([sección 11.3](#md502dqthhh.125776)).
 - **FILES01, FILES02 y BACKUP:** instaladas, preparadas el 23/11 con qm guest exec (drivers, IP fija y WinRM) y unidas al dominio con unión offline (djoin).
 
 Para que el instalador vea el disco hay que cargar el driver VirtIO SCSI. El controlador **vioscsi** (*VirtIO SCSI*) es el driver que deja a Windows Server ver los discos virtuales y trabajar con ellos a máxima velocidad en los hipervisores basados en **KVM/QEMU** (como Proxmox VE, OpenStack o Red Hat Virtualization).
@@ -1091,6 +1203,8 @@ Si no está instalado en la máquina virtual o no se carga durante el arranque, 
 ### 11.2 Preparación de DC01 y creación del dominio (16/11)
 
 #### 1. Drivers VirtIO
+
+VirtIO es el tipo de hardware virtual que usa Proxmox para que las VMs vayan rápido, pero Windows no trae sus drivers. Sin el de red, la VM queda aislada y no se puede configurar ni gestionar con Ansible, por eso es lo primero que se instala.
 
 Después de instalar Windows, SConfig no mostraba ningún adaptador de red ([P12](#md502dqthhh.65412)): Windows no trae el driver de la tarjeta VirtIO. Se instaló `virtio-win-guest-tools` desde el CD `virtio-win-0.1.302`, que añade los drivers de red, disco, memoria y el resto de dispositivos VirtIO.
 
@@ -1150,6 +1264,8 @@ Después de instalar Windows, SConfig no mostraba ningún adaptador de red ([P12
 
 #### 2. IP fija con SConfig
 
+SConfig es el menú de texto de Windows Server para la configuración básica (red, nombre y dominio). Un servidor necesita IP fija porque el resto de máquinas lo localizan por su dirección: el DNS, el dominio y Ansible dependen de que no cambie.
+
 Con el driver instalado ya aparece el adaptador *Red Hat VirtIO Ethernet Adapter*, con una IP automática `169.254.80.124` porque en la VLAN 40 no hay DHCP (los servidores llevan IP fija). Se fijó `192.168.40.10/24` con puerta de enlace `192.168.40.1` y, antes de crear el dominio, los DNS `8.8.8.8` y `1.1.1.1`. Se usó SConfig, que solo pide números, porque en la consola noVNC el teclado cambiaba los símbolos ([P13](#md502dqthhh.65765)).
 
 ![Consola noVNC: el teclado cambia el guion y la barra vertical (P13)](img/fase1/16-11/01-dc01-preparacion/02-dc01-incidencia-teclado-novnc.png)
@@ -1196,7 +1312,7 @@ Con el driver instalado ya aparece el adaptador *Red Hat VirtIO Ethernet Adapter
 
 #### 3. Conectividad y WinRM
 
-El `ping` a la VM Ansible (192.168.40.5) y a Internet (8.8.8.8) responden, lo que confirma la VLAN 40 y el NAT de Proxmox. Después se activó WinRM (el servicio de administración remota de Windows: Ansible lo usa para conectarse a las Windows como usa SSH con las Linux) con `Enable-PSRemoting` y `Test-WSMan localhost` respondió: desde ese momento Ansible puede gestionar DC01.
+Con Windows Server 2025 ya instalado en DC01, antes de seguir hay que comprobar dos cosas: que la VM tiene red, y que Ansible puede conectarse a ella para configurarla (en Windows lo hace por WinRM). Si no, habría que hacer todo el resto a mano en la consola de cada servidor. Se comprobó así: El `ping` a la VM Ansible (192.168.40.5) y a Internet (8.8.8.8) responden, lo que confirma la VLAN 40 y el NAT de Proxmox. Después se activó WinRM (el servicio de administración remota de Windows: Ansible lo usa para conectarse a las Windows como usa SSH con las Linux) con `Enable-PSRemoting` y `Test-WSMan localhost` respondió: desde ese momento Ansible puede gestionar DC01.
 
 ![Ping desde DC01 a la VM Ansible y a 8.8.8.8](img/fase1/16-11/01-dc01-preparacion/17-dc01-ping-ansible-e-internet.png)
 
@@ -1211,6 +1327,8 @@ El `ping` a la VM Ansible (192.168.40.5) y a Internet (8.8.8.8) responden, lo qu
 ---
 
 #### 4. Bosque cibernova.local con Ansible
+
+Un dominio de Active Directory es el directorio central donde viven los usuarios, grupos y equipos de la empresa; el bosque es el conjunto de dominios. Crear cibernova.local en DC01 es el paso que hace posible todo lo demás (unir servidores, dar de alta a los 89 empleados, aplicar permisos), y se hizo con playbooks para que se pueda repetir igual.
 
 Con DC01 ya preparado, desde la VM Ansible se lanzaron tres playbooks solo contra DC01 (`--limit cn-dc01`): `win-00` (comprobaciones), `win-01` (configuración base) y [`ad-01-dc01-bosque.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-01-dc01-bosque.yml), que crea el dominio. Después, [`ad-99-verificar.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-99-verificar.yml) comprobó el resultado: existe el dominio `cibernova.local` (nombre corto `CIBERNOVA`), DC01 era entonces el único controlador y tenía todos los roles principales (FSMO), y no hubo errores (`failed=0`). Quedaron dos avisos de `dcdiag`, en las pruebas DFSREvent ([P14](#md502dqthhh.66142)) y SystemLog ([P15](#md502dqthhh.66421)). Tampoco se resolvía todavía el nombre `dc02`, algo normal porque DC02 aún no estaba promovido.
 
@@ -1234,6 +1352,8 @@ Con DC01 ya preparado, desde la VM Ansible se lanzaron tres playbooks solo contr
 
 #### 5. Apagado ordenado
 
+Al acabar la jornada las VMs se apagan desde Proxmox pidiendo a Windows que cierre sus servicios, en vez de cortarlas de golpe, para no dejar a medias los datos del dominio.
+
 Al terminar se apagaron las 13 VMs con `qm shutdown` (300 s de margen cada una). Todas quedaron paradas; la VM Ansible no respondió al agente QEMU ([P16](#md502dqthhh.66762)).
 
 ![qm list con las VMs encendidas antes de apagar](img/fase1/16-11/03-cierre/01-proxmox-vms-antes-de-apagar.png)
@@ -1256,27 +1376,31 @@ Para ver de un vistazo cómo queda el bosque, este es el árbol de OU (unidades 
 
 ```
 cibernova.local
-└── OU=CiberNova
-    ├── OU=Usuarios
-    │   └── Direccion, Administracion, RRHH, Comercial, Marketing,
-    │       Consultoria, Desarrollo, Sistemas, Soporte, Legal
-    │       (10 departamentos; los becarios van en la OU de su departamento)
-    ├── OU=Cuentas_Admin        (cuentas adm.<usuario>)
-    ├── OU=Cuentas_Servicio     (svc_backup, svc_web, svc_bbdd, svc_ia)
-    ├── OU=Cuentas_Especiales   (recepcion.bcn, auditor.ext)
+└── OU=CiberNova  (101 cuentas en total)
+    ├── OU=Usuarios  (89 usuarios)
+    │   └── Direccion (4), Administracion (7), RRHH (5), Comercial (12), Marketing (6),
+    │       Consultoria (20), Desarrollo (16), Sistemas (6), Soporte (9), Legal (4)
+    │       (10 departamentos, 89 usuarios; los becarios van en la OU de su departamento)
+    ├── OU=Cuentas_Admin        (6 cuentas adm.<usuario>)
+    ├── OU=Cuentas_Servicio     (4: svc_backup, svc_web, svc_bbdd, svc_ia)
+    ├── OU=Cuentas_Especiales   (2: recepcion.bcn, auditor.ext)
     ├── OU=Bajas                (las bajas se deshabilitan y se mueven aquí; nunca se borran)
     ├── OU=Grupos
-    │   ├── OU=Globales         (G_...)
-    │   └── OU=DominioLocal     (DL_...)
+    │   ├── OU=Globales         (28 grupos G_...)
+    │   └── OU=DominioLocal     (62 grupos DL_...)
     ├── OU=Equipos
-    │   ├── OU=Puestos          (destino por defecto de los equipos nuevos: redircmp)
+    │   ├── OU=Puestos          (1 equipo, CN-PC01; destino por defecto de los equipos nuevos: redircmp)
     │   └── OU=Recepcion
-    └── OU=Servidores           (añadida para poder aplicarles GPO)
+    └── OU=Servidores           (8 equipos: DHCP01/02, FILES01/02, BACKUP, DB01/02 y CMK; añadida para poder aplicarles GPO)
 ```
 
-En `OU=Servidores` están los servidores Windows unidos al dominio (DHCP01, DHCP02, FILES01, FILES02 y BACKUP) y, desde el 26/11, los Linux DB01, DB02 y CMK. WEB01 y WEB02 quedan fuera del dominio a propósito, porque están en la DMZ.
+En `OU=Servidores` están los servidores Windows unidos al dominio (DHCP01, DHCP02, FILES01, FILES02 y BACKUP) y, desde el 26/11, los Linux DB01, DB02 y CMK. WEB01 y WEB02 quedan fuera del dominio a propósito, porque están en la DMZ. La DMZ es la zona de la red que queda expuesta desde fuera: si un servidor web comprometido estuviera unido al dominio, el atacante tendría un camino hacia los controladores de dominio y los datos internos. Dejándolos fuera, un fallo en la web no arrastra al resto de la infraestructura.
+
+El diseño completo de usuarios y grupos, con el diagrama de OU, está en [docs/anexo-i-usuarios-grupos-permisos.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-i-usuarios-grupos-permisos.md). En esta memoria solo se explica, en la decisión [DT22](#md502dqthhh.263782) de la [sección 5](#md502dqthhh.5494), por qué hay una OU raíz (CiberNova) y una OU Servidores aparte. Así se pueden aplicar las GPO (las directivas de grupo, que fijan la configuración de los equipos) solo a los servidores o solo a los puestos de trabajo.
 
 #### 1. DC02 sin teclear en noVNC
+
+DC02 es el segundo controlador de dominio: mantiene una copia del directorio de DC01 para que, si uno cae, los usuarios sigan pudiendo iniciar sesión (así no hay un punto único de fallo). Antes de promoverlo hay que dejarlo con red, nombre y herramientas listos, y eso es lo que se hizo aquí.
 
 Para no tener que escribir en la consola noVNC (que cambia los símbolos del teclado: [figura 11.2.10](#md502dqthhh.112557)), DC02 se configuró entero desde el shell de Proxmox. Primero se instalaron las guest tools de VirtIO (las mismas que en DC01, [paso 1 de la 11.2](#md502dqthhh.207527)), que incluyen el agente QEMU (un programa dentro de la VM que deja a Proxmox ejecutar comandos en ella sin entrar por la consola). Después, todo se hizo con `qm guest exec <vmid> -- powershell -Command "..."`:
 
@@ -1294,13 +1418,15 @@ Para no tener que escribir en la consola noVNC (que cambia los símbolos del tec
 
 ![SID de máquina de DC01 y DC02, distintos](img/fase1/19-11/05-dc02/04-dc02-renombrado-sid-distinto.png)
 
-*Figura 11.3.2.* SID de máquina de DC01 (`S-1-5-21-3903391704-…`) y de DC02 (`S-1-5-21-654049888-…`): son distintos ([P15](#md502dqthhh.66421)). Archivo: [`04-dc02-renombrado-sid-distinto.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/05-dc02/04-dc02-renombrado-sid-distinto.png)
+*Figura 11.3.2.* SID de máquina de DC01 (`S-1-5-21-3903391704-…`) y de DC02 (`S-1-5-21-654049888-…`): son distintos ([P15](#md502dqthhh.66421)). El SID es el identificador único que Windows da a cada equipo. Si los dos tuvieran el mismo (pasa al clonar una VM sin prepararla), Windows no los distinguiría como máquinas diferentes y podría dar fallos de identidad y de replicación entre los controladores. Que sean distintos confirma que cada uno es un equipo propio del dominio. Archivo: [`04-dc02-renombrado-sid-distinto.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/05-dc02/04-dc02-renombrado-sid-distinto.png)
 
 ---
 
 #### 2. Promoción con Ansible
 
-Con DC02 ya preparado, se promovió a controlador de dominio desde la VM Ansible con tres playbooks seguidos: `win-00` (comprobaciones y snapshot previo en Proxmox), `win-01` (configuración base) y [`ad-02-dc02-replica.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-02-dc02-replica.yml), que convierte DC02 en el segundo DC y espera a que replique con DC01. Con `-l` se limitó a DC01, DC02 y Proxmox, y `--ask-vault-pass` pide la contraseña del vault:
+Promover es convertir un servidor Windows ya instalado en controlador de dominio. DC02 se promueve como réplica de DC01, y lo que importa después es comprobar que los dos se replican entre sí, porque de eso depende que la redundancia funcione de verdad.
+
+Con DC02 ya preparado, se promovió a controlador de dominio desde la VM Ansible con un solo comando (el bloque de abajo, que se escribe en la terminal de la VM Ansible) que lanza tres playbooks seguidos: `win-00` (comprobaciones y snapshot previo en Proxmox), `win-01` (configuración base) y [`ad-02-dc02-replica.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-02-dc02-replica.yml), que convierte DC02 en el segundo DC y espera a que replique con DC01. Con `-l` se limitó a DC01, DC02 y Proxmox, y `--ask-vault-pass` pide la contraseña del vault, donde están los secretos cifrados:
 
 ```bash
 ansible-playbook playbooks/win-00-comprobaciones.yml playbooks/win-01-base.yml playbooks/ad-02-dc02-replica.yml -l cn-dc01,cn-dc02,proxmoxab --ask-vault-pass
@@ -1314,8 +1440,8 @@ Después de la promoción, ya fuera de Ansible, se comprobó a mano en DC02 que 
 | --- | --- |
 | `repadmin /replsummary` | DC01 ↔ DC02: 0 errores de 5 en los dos sentidos |
 | `repadmin /showrepl DC02` | Las 5 particiones (dominio, Configuration, Schema, DomainDnsZones y ForestDnsZones) replicadas |
-| SYSVOL | Existe `C:\Windows\SYSVOL\domain\Policies` y están publicados SYSVOL y NETLOGON |
-| DNS | `_ldap._tcp.dc._msdcs.cibernova.local` devuelve dc01 y dc02 |
+| `SYSVOL` | Existe `C:\Windows\SYSVOL\domain\Policies` y están publicados SYSVOL y NETLOGON. SYSVOL es la carpeta compartida donde cada controlador guarda las GPO y los scripts de inicio de sesión (NETLOGON es la de los scripts); si no estuviera publicada, los equipos no podrían leer las directivas del dominio |
+| `DNS` | `_ldap._tcp.dc._msdcs.cibernova.local` devuelve dc01 y dc02. Es el registro SRV de DNS con el que los equipos buscan controladores de dominio; que salgan los dos significa que cualquiera de ellos puede atender un inicio de sesión |
 
 ![repadmin replsummary con 0 errores entre DC01 y DC02](img/fase1/19-11/05-dc02/05-dc02-replicacion-ok.jpg)
 
@@ -1324,6 +1450,8 @@ Después de la promoción, ya fuera de Ansible, se comprobó a mano en DC02 que 
 ---
 
 #### 3. DHCP01 y DHCP02
+
+DHCP es el servicio que da una IP automática a los equipos de los empleados (VLAN 50). Hay dos servidores, DHCP01 y DHCP02, para que si uno falla el otro siga repartiendo direcciones. Antes de darles el rol hay que prepararlos como se hizo con DC02.
 
 Se prepararon igual que DC02, desde el shell de Proxmox con `qm guest exec`. La única diferencia: en DHCP01 el CD de la VM tenía la ISO de Windows y hubo que cambiarla por `virtio-win.iso` para instalar las guest tools.
 
@@ -1345,6 +1473,8 @@ Se prepararon igual que DC02, desde el shell de Proxmox con `qm guest exec`. La 
 ---
 
 #### 4. Estructura de AD, unión al dominio y DHCP con Ansible
+
+Con los servidores ya preparados, este paso crea la estructura del dominio (las OU donde se organizarán usuarios, grupos y equipos), coloca los servidores en ella y activa el DHCP con failover. Se hace con playbooks para que quede igual si hay que repetirlo.
 
 Desde la VM Ansible lanzamos los tres playbooks de una vez. Con `-l` limitamos la ejecución a DC01 y a los DHCP, porque FILES01, FILES02 y BACKUP estaban apagadas:
 
@@ -1384,14 +1514,14 @@ Los tres están en la tabla de playbooks de la [sección 9.4](#md502dqthhh.56164
 
 *Figura 11.3.8.* `[dhcp-01-failover.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/dhcp-01-failover.yml)`: autorización en AD, ámbito y opciones y failover CN-DHCP01-DHCP02 en LoadBalance 50 % con estado Normal. Archivo: [`03-dhcp-ambito-failover-ok.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/08-ad-estructura-dhcp/03-dhcp-ambito-failover-ok.png)
 
-**Aislamiento respecto a la red del aula.** Antes de crear el ámbito se comprobó que este DHCP no puede repartir IPs en el aula:
+**Aislamiento respecto a la red del aula.** Antes de crear el ámbito nos aseguramos que este DHCP no puede repartir IPs en el aula de clase:
 
 1. `vmbr0` es el único bridge con tarjeta física (`nic1`), y en él solo están las WAN de los firewalls y la gestión de Proxmox.
 2. `vmbr1` (VLAN 40, 50, 99 y 100) no tiene ninguna tarjeta física.
 3. DHCP01 y DHCP02 solo tienen una interfaz, en la VLAN 40.
 4. El broadcast DHCP no cruza routers: solo llegará a la VLAN 50 a través del relay de OPNsense, y en la WAN no hay ni habrá relay.
 
-![Diagrama del aislamiento del DHCP respecto a la red del aula](diagramas/dhcp-aislamiento-aula-fase1.png)
+![aislamiento del DHCP respecto al aula · 2 redes](diagramas/dhcp-aislamiento-aula-fase1.png)
 
 *Figura 11.3.9.* Por qué este DHCP no puede dar IP en el aula: DHCP01 y DHCP02 solo tienen interfaz en `vmbr1` (VLAN 40); `vmbr0`, el único bridge con tarjeta física, no tiene ningún DHCP ni relay; y el broadcast DHCP no cruza el router. El ámbito solo reparte en la VLAN 40 y, a través del relay de OPNsense, en la VLAN 50. El original editable en diagrams.net está en `docs/diagramas/dhcp-aislamiento-aula-fase1.drawio`.
 
@@ -1406,10 +1536,16 @@ El Anexo I pide dar de alta a los 89 empleados con sus grupos y sus permisos, m�
 - [`scripts/alta-usuarios.ps1`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/alta-usuarios.ps1): el script, en PowerShell, que se ejecuta en DC01.
 - [`scripts/datos/usuarios_cibernova.csv`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/datos/usuarios_cibernova.csv): el CSV del profesorado con los 89 empleados, sin tocar.
 - [`scripts/datos/config-alta.psd1`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/datos/config-alta.psd1): lo que el CSV no trae (departamentos, sedes, caducidad y horario de los becarios, cuentas especiales y la política de contraseñas).
-- [`scripts/datos/grupos-dl.csv`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/datos/grupos-dl.csv): los 62 grupos DL\_ con su carpeta, su nivel y sus miembros, sacados de la sección 5 del anexo de permisos.
+- [`scripts/datos/grupos-dl.csv`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/datos/grupos-dl.csv): los 62 grupos DL\_ con su carpeta, su nivel y sus miembros, sacados de la [sección 5 del anexo de permisos](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-i-usuarios-grupos-permisos.md).
 - [`ansible/playbooks/ad-05-usuarios.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-05-usuarios.yml): copia el script y los datos a DC01 y lo ejecuta; con `-e simular=true` solo simula.
 
 **Qué hace, en orden.**
+
+![pasos del script de alta, en orden · 10 pasos](diagramas/alta-usuarios-pasos-fase1.png)
+
+*Figura 11.4.0.1.* Los 10 pasos del script `alta-usuarios.ps1`, en orden: desde leer y validar el CSV hasta crear los grupos DL\_ que llevan los permisos.
+
+El esquema resume el orden; el detalle de cada paso está debajo. Los permisos sobre las carpetas se asignan después, a los grupos DL\_ (AGDLP). Tres ejemplos de cómo llega ese permiso a cada usuario están en el [apartado 11.7](#md502dqthhh.401092), junto a las pruebas (figura [11.7.0.2](#md502dqthhh.500461)).
 
 1. Lee y valida el CSV: departamento, sede, grupos adicionales y que el nombre de usuario que calcula coincida con el de la columna `Usuario`. La regla es `nombre.apellido1` y, si ese ya existe, se añade la inicial del segundo apellido (`david.garciam`, `silvia.rocam`, `marta.vidalr`).
 2. Crea los grupos globales G\_: los de departamento, los de sede, los transversales, los de becarios por departamento y los de las cuentas especiales.
@@ -1418,19 +1554,25 @@ El Anexo I pide dar de alta a los 89 empleados con sus grupos y sus permisos, m�
 5. Cuentas `adm.<usuario>` para las seis personas de Sistemas, en `OU=Cuentas_Admin` y dentro de `G_Adm_Sistemas`, que es el único grupo que está en Admins. del dominio.
 6. Cuentas especiales: `recepcion.bcn`, `auditor.ext` (creada deshabilitada), `svc_backup`, `svc_web`, `svc_bbdd` y `svc_ia` (deshabilitada hasta la Fase 2).
 7. Mete a cada uno en sus G\_ y anida los diez G\_ de departamento y `G_Becarios` dentro de `G_Empleados`.
-8. Crea los 62 grupos DL\_ y mete dentro los G\_ que correspondan, que es el AGDLP de la sección 5.
+8. Crea los 62 grupos DL\_ y mete dentro los G\_ que correspondan, que es el AGDLP de la [sección 5](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-i-usuarios-grupos-permisos.md).
 9. Crea la PSO `PSO_15_Caracteres` (15 caracteres, el resto igual que la directiva del dominio) y la aplica a `G_Direccion`, `G_Sistemas` y `G_Adm_Sistemas`.
-10. Con `-RutaPersonales`, crea las carpetas personales con la herencia cortada. Eso se usará en S4, cuando esté FILES01.
+10. Con `-RutaPersonales`, crea las carpetas personales con la herencia cortada. Eso se usará en [S4](#md502dqthhh.94951), cuando esté FILES01.
 
-**Cómo se protege el script de sí mismo.** Es idempotente: lo que ya está bien no se toca, y una segunda pasada no cambia nada. Las contraseñas solo se generan al crear la cuenta, con 16 caracteres aleatorios y cambio obligatorio en el primer inicio; se guardan en `C:\CiberNova\credenciales\`, con la herencia cortada y acceso solo para Administradores y SYSTEM, y no salen por pantalla, ni en el log, ni en Git. No borra cuentas, no toca las de `OU=Bajas` y, si encuentra en un grupo a alguien que no gestiona, avisa en vez de sacarlo. Cada ejecución deja su log en `C:\CiberNova\logs\`.
+**Cómo se protege el script de sí mismo.**&#32;
+
+Es idempotente: lo que ya está bien no se toca, y una segunda pasada no cambia nada. Las contraseñas solo se generan al crear la cuenta, con 16 caracteres aleatorios y cambio obligatorio en el primer inicio; se guardan en `C:\CiberNova\credenciales\`, con la herencia cortada y acceso solo para Administradores y SYSTEM, y no salen por pantalla, ni en el log, ni en Git. No borra cuentas, no toca las de `OU=Bajas` y, si encuentra en un grupo a alguien que no gestiona, avisa en vez de sacarlo. Terminadas las pruebas, el 02/12 borramos el CSV de contraseñas iniciales; desde entonces, si hace falta la contraseña de una cuenta adm. o svc\_, se restablece en AD (la de svc\_backup está en el vault). Cada ejecución deja su log en `C:\CiberNova\logs\`.
 
 ![Carpeta scripts del repositorio con alta-usuarios.ps1 y la carpeta datos](img/fase1/24-11/11-alta-usuarios/10-github-scripts-alta-usuarios.jpg)
 
 *Figura 11.4.1.* Carpeta `scripts/` del repositorio, con el script y sus datos. Archivo: `10-github-scripts-alta-usuarios.jpg`.
 
-**La prueba en un dominio aislado.** Un script que crea 101 cuentas no se estrena en el dominio bueno. Clonamos DC01 desde el snapshot `pre-ad` (el de antes de promoverlo) en la VM 900 `TEST-AD` y la pusimos en la VLAN 999, que no usa nadie: comprobamos que desde ahí no se llegaba ni a DC02 ni a la puerta de enlace. Dentro creó un bosque `cibernova.local` nuevo con las mismas OU, y allí se ejecutó todo: simulación sin errores, ejecución real con 101 cuentas, 28 grupos G\_ y 62 DL\_, segunda pasada sin cambios, los movimientos por CSV en los dos sentidos y las carpetas personales con sus permisos. Al acabar, la VM 900 se paró y se borró con sus discos.
+**La prueba en un dominio aislado.**&#32;
 
-**La ejecución en el dominio real.** Antes de empezar, DC01 tenía las 23 OU creadas, ningún usuario ni grupo dentro de `OU=CiberNova`, ninguna PSO y `repadmin /replsummary` sin errores. Se hicieron snapshots `pre-usuarios` en DC01 y DC02, sin memoria. Los dos DC tienen activo el VM-GenerationID, que es lo que avisa a Active Directory de que ha vuelto atrás en el tiempo si hay que restaurar un snapshot, para que no se replique información antigua como si fuera nueva.
+Si el script tuviera un fallo, dejaría cuentas y grupos mal creados en el Active Directory real y deshacerlo sería lento y arriesgado, así que antes lo probamos en una copia aislada del dominio. Un script que crea 101 cuentas no se estrena en el dominio bueno. Clonamos DC01 desde el snapshot `pre-ad` (el de antes de promoverlo) en la VM 900 `TEST-AD` y la pusimos en la VLAN 999, que no usa nadie: comprobamos que desde ahí no se llegaba ni a DC02 ni a la puerta de enlace. Dentro creó un bosque `cibernova.local` nuevo con las mismas OU, y allí se ejecutó todo: simulación sin errores, ejecución real con 101 cuentas, 28 grupos G\_ y 62 DL\_, segunda pasada sin cambios, los movimientos por CSV en los dos sentidos y las carpetas personales con sus permisos. Al acabar, la VM 900 se paró y se borró con sus discos.
+
+**La ejecución en el dominio real.**&#32;
+
+Con la prueba superada, se lanzó en el dominio real. Para poder comprobar después qué había cambiado y volver atrás si algo salía mal, antes se anotó el estado de partida y se hicieron copias. Antes de empezar, DC01 tenía las 23 OU creadas, ningún usuario ni grupo dentro de `OU=CiberNova`, ninguna PSO y `repadmin /replsummary` sin errores. Se hicieron snapshots `pre-usuarios` en DC01 y DC02, sin memoria. Los dos DC tienen activo el VM-GenerationID, que es lo que avisa a Active Directory de que ha vuelto atrás en el tiempo si hay que restaurar un snapshot, para que no se replique información antigua como si fuera nueva.
 
 | Pasada | Cambios | Cuentas creadas | Avisos | Errores |
 | --- | --- | --- | --- | --- |
@@ -1438,7 +1580,7 @@ El Anexo I pide dar de alta a los 89 empleados con sus grupos y sus permisos, m�
 | Real | 363 | 101 | 2 | 0 |
 | Segunda | 0 | 0 | 2 | 0 |
 
-Los dos avisos al final del log en la imagen de abajo son datos que faltan por decidir en `config-alta.psd1`: el nombre del equipo de recepción, para limitar a `recepcion.bcn` a ese ordenador, y la fecha de fin de la Fase 3, que es la caducidad de `auditor.ext`.
+Los dos avisos al final del log en la imagen de abajo son datos que faltan por decidir en `config-alta.psd1`: el nombre del equipo de recepción, para limitar a `recepcion.bcn` a ese ordenador, y la fecha de fin de la Fase 3, que es la caducidad de `auditor.ext`. Los dos  avisos de la tabla quedaron resueltos el 02/12: recepcion.bcn solo puede iniciar sesión en CN-PC01 y auditor.ext caduca el 01/07/2027. La primera pasada hizo exactamente esos 2 cambios y la segunda terminó con 0 cambios, 0 avisos y 0 errores.
 
 ![Final del log de la ejecucion real con 363 cambios, 101 cuentas creadas, 2 avisos y 0 errores](img/fase1/24-11/11-alta-usuarios/09a-ad-log-alta.png)
 
@@ -1448,7 +1590,9 @@ Los dos avisos al final del log en la imagen de abajo son datos que faltan por d
 
 *Figura 11.4.3.* Segunda pasada: `Cambios: 0 · cuentas creadas: 0 · avisos: 2 · errores: 0`. Es la prueba de que el script es idempotente. Archivo: `09b-ad-log-segunda-pasada.png`.
 
-**La verificación.** Que el script diga que ha ido bien no demuestra nada, así que las comprobaciones se hicieron en Active Directory, calculando la pertenencia efectiva de cada cuenta (la que incluye los grupos a los que se pertenece a través de otro grupo). Salió bien lo siguiente:
+**La verificación.**&#32;
+
+Que el script diga que ha ido bien no demuestra nada, así que las comprobaciones se hicieron en Active Directory, pidiéndole a AD la lista completa de grupos de cada cuenta, incluidos los que le llegan de forma indirecta: un usuario está en un G\_ y ese G\_ está dentro de un DL\_, así que el usuario también «es» del DL\_ aunque no figure en él directamente. Salió bien lo siguiente:
 
 - Los 89 usuarios, las 6 cuentas `adm.`, las 6 especiales, los 28 grupos G\_ y los 62 DL\_.
 - Las tildes y las eñes de los nombres y los tres casos de apellidos repetidos.
@@ -1458,7 +1602,7 @@ Los dos avisos al final del log en la imagen de abajo son datos que faltan por d
 - `auditor.ext` y `svc_ia` deshabilitadas, y cambio de contraseña obligatorio en los 89.
 - La replicación: DC02 ve los 89 usuarios y los 62 DL\_, y `repadmin /replsummary` sigue sin errores.
 
-Las pruebas 7 a 10, 12 y 15 dependen de las carpetas, ABE, los perfiles, las cuotas y la auditoría, así que se harán en S4 y S6.
+Las pruebas 7 a 10, 12 y 15 dependen de las carpetas, ABE (Access-Based Enumeration, que oculta las carpetas a quien no puede abrirlas), los perfiles, las cuotas y la auditoría, así que las hicimos después, junto con las demás ([apartado 11.7](#md502dqthhh.401092)).
 
 ![Arbol de OU de CiberNova con los usuarios de Desarrollo](img/fase1/24-11/11-alta-usuarios/01-ad-ou-usuarios.png)
 
@@ -1496,7 +1640,9 @@ Las pruebas 7 a 10, 12 y 15 dependen de las carpetas, ABE, los perfiles, las cuo
 
 *Figura 11.4.12.* La misma consola, pero conectada a DC02: los usuarios de Consultoría ya están ahí. Lo creó el script en DC01 y lo ha replicado el dominio. Archivo: `12-ad-dc02-replica.png`.
 
-**El repositorio, por fin unificado.** Hasta ese día la VM Ansible trabajaba en `~/cibernova/ansible`, sin remoto y con el último commit del 12/11, mientras GitHub tenía otra estructura: no se podía ni hacer `git pull` ([P37](#md502dqthhh.240056)). Se hizo copia de seguridad (\~/backup-ansible-20261124-1648.tgz; la carpeta antigua queda como \~/cibernova/ansible-viejo-2411), se clonó GitHub en `~/cibernova/repo`, se compararon las dos carpetas con `diff -rq` y se pasó al repositorio lo que solo estaba en la VM o era más nuevo allí: los playbooks de MariaDB, web y DFS, el vault cifrado, `group_vars/dhcp.yml` y el inventario con Proxmox en la .40.4. A partir de ahora se trabaja en el clon, con `git pull` antes de empezar y `git push` al acabar.
+**El repositorio, por fin unificado.**&#32;
+
+Hasta ese día la VM Ansible trabajaba en `~/cibernova/ansible`, sin remoto y con el último commit del 12/11, mientras GitHub tenía otra estructura: no se podía ni hacer `git pull` ([P37](#md502dqthhh.240056)). Se hizo copia de seguridad (\~/backup-ansible-20261124-1648.tgz; la carpeta antigua queda como \~/cibernova/ansible-viejo-2411), se clonó GitHub en `~/cibernova/repo`, se compararon las dos carpetas con `diff -rq` y se pasó al repositorio lo que solo estaba en la VM o era más nuevo allí: los playbooks de MariaDB, web y DFS, el vault cifrado, `group_vars/dhcp.yml` y el inventario con Proxmox en la .40.4. A partir de ahora se trabaja en el clon, con `git pull` antes de empezar y `git push` al acabar.
 
 ![Historial de commits del 24 de noviembre en GitHub](img/fase1/24-11/11-alta-usuarios/11-github-commits-2411.jpg)
 
@@ -1504,11 +1650,11 @@ Las pruebas 7 a 10, 12 y 15 dependen de las carpetas, ABE, los perfiles, las cuo
 
 ### 11.5 Ficheros con DFS, cuotas y puesto cliente PC01 (27/11)
 
-En esta sesión cerramos la parte de ficheros y empezamos el puesto cliente. Lo que damos por hecho está reflejado en el Inventario.
-
 **Ficheros con DFS (sistema de archivos distribuido, que presenta las carpetas de varios servidores bajo una sola ruta).** Los recursos compartidos se publican mediante DFS-N (espacio de nombres) y se replican entre FILES01 y FILES02 con DFS-R (replicación), de modo que la caída de un servidor no deja a los usuarios sin acceso.
 
-**Carpetas personales, perfiles y unidad H:.** Cada usuario dispone de carpeta personal asignada como unidad H: y de perfil de usuario en el servidor de ficheros. Es el único caso en el que los permisos se dan directamente al usuario; el resto sigue AGDLP (grupos globales G\_ dentro de grupos locales de dominio DL\_).
+**Carpetas personales, perfiles y unidad H:.**&#32;
+
+Cada usuario dispone de carpeta personal asignada como unidad H: y de perfil de usuario en el servidor de ficheros. Es el único caso en el que los permisos se dan directamente al usuario; el resto sigue AGDLP (grupos globales G\_ dentro de grupos locales de dominio DL\_).
 
 **Cuotas FSRM (gestor de recursos del servidor de archivos, que limita el espacio por carpeta).** Aplicamos plantillas de cuota según el grupo:
 
@@ -1518,7 +1664,9 @@ En esta sesión cerramos la parte de ficheros y empezamos el puesto cliente. Lo 
 | 5 GB | 20 | Desarrollo y Sistemas |
 | 2 GB | 65 | Resto |
 
-**Puesto cliente PC01.** Preparamos PC01 (Windows 11) instalando los controladores VirtIO (controladores para dispositivos virtuales de Proxmox) y el agente QEMU (QEMU Guest Agent, que permite a Proxmox comunicarse con la máquina), actualizamos Windows y lo unimos al dominio cibernova.local.
+**Puesto cliente PC01.**
+
+&#32;Preparamos PC01 (Windows 11) instalando los controladores VirtIO (controladores para dispositivos virtuales de Proxmox) y el agente QEMU (QEMU Guest Agent, que permite a Proxmox comunicarse con la máquina), actualizamos Windows y lo unimos al dominio cibernova.local. Recursos asignados: vCPU \[CONFIRMAR: qm config\] y RAM \[CONFIRMAR: qm config\].
 
 ![Instalación de controladores VirtIO en PC01 (1)](img/fase1/27-11/pc01/01-pc01-este-equipo-cd-virtio.jpg)
 
@@ -1552,7 +1700,593 @@ En esta sesión cerramos la parte de ficheros y empezamos el puesto cliente. Lo 
 
 *Figura 11.5.8. PC01 tras unirse al dominio cibernova.local.*
 
-**Qué falta.** Las pruebas del Anexo I desde PC01, que quedan para el lunes. Las capturas están en `docs/img/fase1/27-11/pc01/`.
+**Qué falta.** Nada de esta parte: los inicios de sesión con usuarios del dominio, las GPO y el acceso a las rutas DFS desde CN-PC01 se comprobaron el 01/12 con las pruebas del Anexo I ([apartado 11.7](#md502dqthhh.401092)), y la prueba 10 se repitió el 02/12 ([apartado 11.8](#md502dqthhh.430635)).
+
+### 11.6 Copias de seguridad de FILES01 en BACKUP (30/11)
+
+**Qué se nos pedía**
+
+El enunciado incluye las copias de seguridad entre los servicios mínimos y pide, además, un manual de operación y un plan de recuperación. Las normas también exigen mantener copias actualizadas, especialmente antes de las fases de pentest (pruebas de intrusión).
+
+**Qué hicimos**
+
+Para poder recuperar los datos de FILES01 si se borran o se dañan, hicimos una copia puntual de su volumen DATOS (F:) en un disco nuevo de BACKUP. Terminó correctamente el 30/11  con 123,75 MB, y después recuperamos con ella un fichero borrado. De momento la copia no está programada y solo se conserva la última versión, así que programarla y guardar varias versiones queda como mejora a valorar en la Fase 3.
+
+Como la copia no debe ocupar el disco de sistema de BACKUP, el destino es un disco nuevo de 100 GB (letra F:, etiqueta copias) publicado como `\\BACKUP\copias`. El origen es FILES01 (192.168.40.30), cuyo volumen DATOS (F:) contiene las carpetas Empresa y Perfiles, y el destino es BACKUP (192.168.40.50).
+
+![dónde está cada cosa: F: de FILES01, BACKUP y BACKUPcopias](diagramas/copias-files01-backup-fase1.png)
+
+*Figura 11.6.0.1.* Qué hay en cada máquina y en cada disco: el volumen DATOS (F:) de FILES01 es el origen; el disco nuevo de BACKUP, con su propio F:, aloja la carpeta compartida \\BACKUP\\copias que recibe la copia.
+
+![volúmenes y carpetas compartidas a 02/12 · FILES01, FILES02 y BACKUP](diagramas/volumenes-ficheros-fase1.png)
+
+*Figura 11.6.0.2.* Volúmenes y rutas compartidas a 02/12: los usuarios entran por \\cibernova.local\\empresa (DFS), que está en el F: de FILES01 y FILES02 y se replica entre ambos; Perfiles$ está solo en FILES01; y el F: de 100 GB de BACKUP, publicado como \\BACKUP\\copias, recibe la copia de FILES01.
+
+#### Paso 1. Disco nuevo en la VM BACKUP (Proxmox)
+
+La VM 110 solo tenía el disco de sistema de 60 GB, así que desde su apartado Hardware le añadimos en caliente (sin apagarla) un disco SCSI 1 de 100 GiB en local-lvm, con Discard (opción que devuelve al almacenamiento el espacio liberado).
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.1.)*
+
+*Figura 11.6.1. Hardware de la VM 110 (BACKUP) en Proxmox, con un único disco de sistema de 60 GB.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.2.)*
+
+*Figura 11.6.2. Alta del segundo disco en Proxmox: SCSI 1, almacenamiento local-lvm, 100 GiB y la opción Discard.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.3.)*
+
+*Figura 11.6.3. El disco scsi1 de 100 GB añadido en caliente a la VM.*
+
+#### Paso 2. Volumen de destino (BACKUP)
+
+Como Windows muestra el disco nuevo sin conexión, en Administración de discos lo pusimos en línea, lo inicializamos con GPT (el formato actual de tabla de particiones) y creamos un volumen simple con todo el espacio, en NTFS, con formato rápido, letra F: y etiqueta copias.
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.4.)*
+
+*Figura 11.6.4. Administración de discos de BACKUP con el Disco 1 sin conexión.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.5.)*
+
+*Figura 11.6.5. Inicialización del Disco 1 con tabla de particiones GPT.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.6.)*
+
+*Figura 11.6.6. Formato rápido NTFS con la letra F: y la etiqueta copias.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.7.)*
+
+*Figura 11.6.7. Resumen del asistente de nuevo volumen simple.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.8.)*
+
+*Figura 11.6.8. Volumen copias (F:) disponible, con 99,98 GB.*
+
+#### Paso 3. Carpeta compartida y permisos (BACKUP)
+
+Para que al destino solo accedan las cuentas que lo necesitan, creamos `F:\copias`, la compartimos como copias y quitamos el grupo Todos del recurso compartido. En NTFS (los permisos del sistema de archivos) desactivamos la herencia, convirtiéndola en permisos explícitos, y quitamos las entradas de Usuarios. La tabla recoge el resultado final, incluida la lectura que añadimos después al resolver el problema P48.
+
+| Identidad | Recurso compartido | NTFS |
+| --- | --- | --- |
+| G\_Adm\_Sistemas | Control total | Control total |
+| G\_Svc\_Backup | Cambiar | Modificar |
+| CIBERNOVA\\FILES01$ (cuenta de equipo de FILES01) | Lectura | Lectura y ejecución |
+| Admins. del dominio | Lectura | Lectura y ejecución |
+| SYSTEM y Administradores (de BACKUP) | — | Control total |
+| CREATOR OWNER (quien crea cada elemento) | — | Control total, solo en subcarpetas y archivos |
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.9.)*
+
+*Figura 11.6.9. Carpeta F:\\copias creada.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.10.)*
+
+*Figura 11.6.10. Uso compartido avanzado de la carpeta con el nombre copias.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.11.)*
+
+*Figura 11.6.11. Selección de los grupos que van a tener permisos.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.12.)*
+
+*Figura 11.6.12. Permiso de recurso compartido de G\_Adm\_Sistemas: control total.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.13.)*
+
+*Figura 11.6.13. Permiso de recurso compartido de G\_Svc\_Backup: cambiar.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.14.)*
+
+*Figura 11.6.14. Recurso publicado como \\\\BACKUP\\copias, ya sin el grupo Todos.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.15.)*
+
+*Figura 11.6.15. Permisos NTFS sin herencia y sin las entradas de Usuarios, con control total para G\_Adm\_Sistemas.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.16.)*
+
+*Figura 11.6.16. Permiso NTFS de G\_Svc\_Backup: modificar.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.17.)*
+
+*Figura 11.6.17. Lista final de permisos NTFS de F:\\copias.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.18.)*
+
+*Figura 11.6.18. Pestaña Seguridad de la carpeta al terminar.*
+
+#### Pasos 4 y 5. Cuenta de servicio (DC01) y característica de copias (FILES01)
+
+Para que la copia no dependa de la cuenta personal de un administrador, usamos la cuenta de servicio svc\_backup, situada en CiberNova/Cuentas\_Servicio. En DC01 le pusimos una contraseña nueva, sin obligar a cambiarla en el siguiente inicio de sesión, y la guardamos cifrada con Ansible Vault (variable `vault_svc_backup_password`). De este paso no hay captura.
+
+Después, como FILES01 no puede copiar sin la herramienta, le instalamos con el asistente de roles y características la característica Copias de seguridad de Windows Server.
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.19.)*
+
+*Figura 11.6.19. Selección del servidor FILES01.cibernova.local en el asistente de roles y características.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.20.)*
+
+*Figura 11.6.20. Característica Copias de seguridad de Windows Server marcada.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.21.)*
+
+*Figura 11.6.21. Confirmación de la instalación.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.22.)*
+
+*Figura 11.6.22. Instalación de la característica completada.*
+
+#### Paso 6. Copia puntual de DATOS (F:) (FILES01)
+
+Para disponer de una primera copia válida, la lanzamos a mano desde la consola de Copias de seguridad de Windows Server, en Copia de seguridad local, con estas opciones:
+
+1. Hacer copia de seguridad una vez, con opciones diferentes y tipo personalizado.
+2. Elemento a copiar: el volumen DATOS (F:).
+3. Destino: carpeta compartida remota `\\BACKUP\copias`, con control de acceso Heredar y las credenciales de `cibernova\svc_backup`.
+
+La copia usa VSS (instantáneas de volumen, que permiten copiar ficheros aunque estén en uso) y termina correctamente con 123,75 MB. El resultado es un fichero .vhdx (disco virtual) dentro de `F:\copias\WindowsImageBackup\FILES01\Backup 2026-11-30 175426`.
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.23.)*
+
+*Figura 11.6.23. Consola de Copias de seguridad de Windows Server, en Copia de seguridad local.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.24.)*
+
+*Figura 11.6.24. Hacer copia de seguridad una vez, con la opción de opciones diferentes.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.25.)*
+
+*Figura 11.6.25. Tipo de copia personalizada.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.26.)*
+
+*Figura 11.6.26. Selección del volumen DATOS (F:).*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.27.)*
+
+*Figura 11.6.27. Elementos incluidos en la copia.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.28.)*
+
+*Figura 11.6.28. Destino en carpeta compartida remota.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.29.)*
+
+*Figura 11.6.29. Confirmación de la copia antes de lanzarla.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.30.)*
+
+*Figura 11.6.30. Progreso de la copia.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.31.)*
+
+*Figura 11.6.31. Copia completada, con 123,75 MB transferidos.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.32.)*
+
+*Figura 11.6.32. Última copia correcta el 30/11/2026 a las 18:54.*
+
+#### Paso 7. Prueba de restauración (FILES01)
+
+Una copia solo sirve si se puede recuperar, así que borramos `Empresa\Comun\Intercambio\prueba-restauracion.txt` y abrimos el asistente de recuperación. En él indicamos este servidor, la fecha de la copia, las credenciales de svc\_backup y la recuperación de archivos y carpetas. El fichero borrado pasó por la papelera de reciclaje de F:, pero lo recuperamos desde la copia.
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.33.)*
+
+*Figura 11.6.33. Fichero prueba-restauracion.txt en la carpeta Intercambio antes de borrarlo.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.34.)*
+
+*Figura 11.6.34. La carpeta Intercambio vacía después de borrar el fichero.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.35.)*
+
+*Figura 11.6.35. Asistente de recuperación, con la copia guardada en este servidor.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.36.)*
+
+*Figura 11.6.36. Selección de la fecha de la copia.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.37.)*
+
+*Figura 11.6.37. Petición de credenciales para acceder a la carpeta compartida.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.38.)*
+
+*Figura 11.6.38. Tipo de recuperación: archivos y carpetas.*
+
+#### Problema P48. Acceso denegado al examinar la copia
+
+Al ir a elegir el fichero, el asistente respondió que no podía examinar DATOS (F:) por acceso denegado. La causa es que, para leer la copia, Windows monta el .vhdx desde el recurso compartido con la cuenta de equipo FILES01$ y con la del administrador que ha iniciado sesión, no con svc\_backup. Por eso dimos lectura, en el recurso compartido y en NTFS, a CIBERNOVA\\FILES01$ y a Admins. del dominio, y volvimos a abrir el asistente. Esa corrección solo añade permisos de lectura.
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.39.)*
+
+*Figura 11.6.39. Error al examinar la copia: acceso denegado en DATOS (F:).*
+
+Con ese acceso ya pudimos examinar la copia, así que seleccionamos el fichero y lo restauramos en su ubicación original, con la opción de crear copias si ya existe y restaurando las ACL (las listas que indican quién puede acceder). La recuperación terminó correctamente, con 1 KB de 1 KB.
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.40.)*
+
+*Figura 11.6.40. Selección del fichero que se va a recuperar.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.41.)*
+
+*Figura 11.6.41. Opciones de recuperación: ubicación original, crear copias y restaurar los permisos (ACL).*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.42.)*
+
+*Figura 11.6.42. Confirmación de la recuperación.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.43.)*
+
+*Figura 11.6.43. Recuperación completada, con 1 KB de 1 KB.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.6.44.)*
+
+*Figura 11.6.44. El fichero de nuevo en la carpeta Intercambio.*
+
+Así, el fichero volvió a la carpeta Intercambio con su contenido original y con los permisos de G\_Adm\_Sistemas, DL\_Comun\_Intercambio\_I, SYSTEM y Administradores. La figura 11.6.44 solo muestra que el fichero está de nuevo en la carpeta.
+
+#### Limitaciones de esta copia
+
+Para no dar por resuelto más de lo que hay, estas son las limitaciones que quedan:
+
+- Al guardar en una carpeta compartida remota, Windows Server Backup conserva solo la última versión, y de momento la copia no está programada.
+- El destino es un disco virtual en el almacenamiento local-lvm del mismo host Proxmox, así que un fallo del host afectaría a los datos y a la copia.
+- La consola noVNC (el acceso a la VM desde el navegador) no envía bien las mayúsculas ni los símbolos, por eso usamos nombres en minúsculas y escribimos las rutas de red y las contraseñas desde el teclado del aula.
+
+### 11.7 Pruebas del Anexo I (01/12)
+
+**Qué se nos pedía**
+
+El Anexo I fija 15 pruebas de verificación para demostrar que los permisos, los perfiles, el horario de los becarios, las cuotas y la auditoría funcionan tal como se diseñaron. Son el criterio de éxito de la Fase 1 y cada una tiene que quedar con su evidencia. Las 15 están en la tabla «Resultados» de este apartado, con la prueba, el usuario, el resultado y las figuras de cada una.
+
+**Qué hicimos**
+
+Pasamos las 15 pruebas y todas dieron el resultado esperado. Las que dependen de iniciar sesión (perfil móvil, perfil obligatorio y horario) las hicimos entrando realmente en el puesto CN-PC01. Las de permisos, cuota y auditoría las hicimos en FILES01 con la identidad de cada usuario, y además las confirmamos en las consolas de Windows con una captura por prueba.
+
+**Cómo las hicimos**
+
+- *Inicio de sesión real en CN-PC01.* Las pruebas 9, 10 y 11 solo tienen sentido si el usuario entra en un equipo, así que las hicimos así. También comprobamos con nerea.ruiz que Windows obliga a cambiar la contraseña inicial en el primer inicio de sesión.
+- *Identidad de cada usuario en FILES01.* El problema: probar 15 casos iniciando sesión como cada usuario es lento y, con los becarios, imposible fuera de su horario. Para las pruebas de permisos y cuotas (1 a 8 y 12 a 15) usamos el script `pruebas-permisos.ps1`. Desde una cuenta de sistema, el script abre una sesión S4U (Service for User: Windows crea el token de un usuario del dominio sin pedir su contraseña) y hace cada operación con ese token. Así, Windows la evalúa con los grupos G\_ y DL\_ reales del usuario, las ACL NTFS y las cuotas FSRM. Como no cuenta como inicio de sesión interactivo, también funciona fuera de horario, y por eso pudimos probar con nerea.ruiz por la tarde.
+- *Comprobación en la interfaz gráfica.* Cada resultado de permisos lo confirmamos en FILES01 con la pestaña Acceso efectivo (Propiedades → Seguridad → Opciones avanzadas), que calcula los permisos reales de un usuario sumando sus grupos y los permisos del recurso compartido. La cuota la vimos en el Administrador de recursos del servidor de archivos (FSRM) y la auditoría, en el Visor de eventos, filtrando el evento 4663 (acceso a un objeto).
+
+Con este método no se ve ABE (Access-Based Enumeration, que oculta las carpetas a quien no puede abrirlas) desde el Explorador de un cliente. Lo damos por comprobado con el mismo criterio que usa ABE: si el usuario no puede abrir la carpeta, no la ve al listar `\\cibernova.local\empresa`.
+
+**Qué comprueban las pruebas.**&#32;
+
+Son 15 comprobaciones de que, una vez montado, el sistema se comporta como se diseñó: que cada usuario puede hacer en las carpetas lo que le corresponde por sus grupos y nada más, que funcionan los perfiles, el horario de los becarios y la cuota, y que los accesos a información sensible quedan registrados. Cada prueba se hace con un usuario concreto y se compara lo que puede hacer con lo que pide el Anexo I.
+
+![las 15 pruebas del Anexo I agrupadas por lo que comprueban](diagramas/pruebas-anexo-i-grupos-fase1.png)
+
+*Figura 11.7.0.1.* Las 15 pruebas agrupadas por lo que comprueban, con el usuario y el resultado de cada una. Es una versión más gráfica de la [tabla Resultados](#md502dqthhh.404950), que tiene el mismo contenido con todo el detalle.
+
+Cada bloque del esquema es un tipo de prueba. Las de permisos (1 a 8, 13 y 14) miran qué puede hacer cada usuario en una carpeta: crear, escribir, borrar o ni siquiera entrar. Las de perfiles (9 y 10) y la de horario (11) obligan a iniciar sesión de verdad en un equipo. La de cuota (12) comprueba el límite de espacio de una carpeta personal, y la de auditoría (15), que un acceso a información sensible queda registrado. Las 15 dieron el resultado esperado; el detalle y las figuras de cada una están en la tabla «Resultados».
+
+![tres ejemplos de las pruebas del Anexo I: usuario, G_, DL_ y carpeta](diagramas/pruebas-anexo-i-agdlp-fase1.png)
+
+*Figura 11.7.0.2.* Cómo llega el permiso al usuario en las pruebas 2, 1 y 4 (AGDLP). La fila de abajo del esquema recuerda la prueba 3: eva.marquez no está en esos G\_ y no ve Sanitario.
+
+**Cómo funciona.**
+
+Los permisos no se dan a los usuarios, sino a grupos. El usuario es miembro de un grupo global G\_ (por ejemplo, el de su departamento); ese G\_ está dentro de un grupo de dominio local DL\_, y es al DL\_ al que se le da el permiso sobre la carpeta, con un nivel concreto (lectura, modificar…). Lo que puede hacer un usuario sale de sumar los permisos de los DL\_ que contienen sus G\_. Por eso, en la prueba 2 adrian.campos puede usar Presupuestos pero no entrar en Facturacion, en la 1 nerea.ruiz puede crear en Becarios pero no borrar en Codigo, y en la 4 daniel.carrasco puede crear en Sanitario y Financiero: cada resultado sale de los grupos del usuario, no de permisos puestos a él. La pestaña Acceso efectivo hace esa misma suma y por eso nos sirve para comprobarlo. Si alguien cambia de puesto, basta con cambiarlo de G\_, sin tocar las carpetas.
+
+**Resultados**
+
+| # | Prueba | Usuario | Resultado | Figuras |
+| --- | --- | --- | --- | --- |
+| 1 | La becaria no borra en Codigo y sí crea en Becarios | nerea.ruiz | Borrar en Desarrollo\\Codigo: denegado. Crear en Desarrollo\\Becarios: permitido | 11.7.2 y 11.7.3 |
+| 2 | Solo ve Presupuestos en Administración | adrian.campos | Facturacion: denegado. Presupuestos: permitido | 11.7.4 y 11.7.5 |
+| 3 | No ve el proyecto sanitario | eva.marquez | Proyectos\\Sanitario: denegado | 11.7.6 |
+| 4 | Crea en los dos proyectos | daniel.carrasco | Crear en Sanitario y en Financiero: permitido | 11.7.7 y 11.7.8 |
+| 5 | No ve Nóminas | irene.moreno | RRHH\\Nominas: denegado | 11.7.9 |
+| 6 | Abre Nóminas sin poder guardar | rosa.martinez | Leer: permitido. Guardar cambios: denegado | 11.7.10 |
+| 7 | Buzón: cada uno ve solo lo suyo | adrian.campos y eva.marquez | Los dos dejan su fichero; cada uno abre el suyo, pero no el del otro | 11.7.11 |
+| 8 | Intercambio: no se borra lo ajeno | adrian.campos y eva.marquez | Adrián crea un fichero; Eva lo lee, pero no lo puede borrar | 11.7.12 |
+| 9 | Perfil móvil | javier.lozano | El fichero prueba9.txt del escritorio aparece en F:\\Perfiles\\javier.lozano.V6\\Desktop al cerrar sesión | 11.7.13 y 11.7.14 |
+| 10 | Perfil obligatorio | recepcion.bcn | El fondo cambiado a rojo vuelve al original en el siguiente inicio; NTUSER.MAN no cambia de fecha | 11.7.15 a 11.7.17 |
+| 11 | Becario fuera de horario | izan.moreno | Inicio de sesión rechazado a las 16:48 de un martes por restricción de horario | 11.7.18 y 11.7.19 |
+| 12 | Cuota de becario de 500 MB | nerea.ruiz | Copia de 600 MB rechazada por falta de espacio; límite FSRM de 500 MB | 11.7.20 |
+| 13 | Marketing no modifica Comercial | hugo.pascual | Crear en Departamentos\\Comercial: denegado | 11.7.21 |
+| 14 | Homónimos: no ve la carpeta de la otra | marta.vidalr | Personales\\marta.vidal: denegado. Personales\\marta.vidalr: permitido | 11.7.22 |
+| 15 | Registro de accesos a Sanitario | daniel.carrasco | Evento 4663 a las 17:07:32 con su usuario y el fichero de Sanitario | 11.7.23 y 11.7.24 |
+
+En todas las pantallas de Acceso efectivo, Control total sale denegado con «Acceso limitado por: Compartir, Permisos de archivo». Es lo esperado, porque ningún usuario normal tiene control total ni en el recurso compartido ni en NTFS.
+
+**Incidencias y otros cambios**
+
+Durante las pruebas aparecieron tres incidencias, anotadas como P49, P50 y P51 en la [sección 12](#md502dqthhh.14835): el horario de los becarios también bloquea el cambio de contraseña, algunos símbolos de las contraseñas iniciales no pasan por la consola de Proxmox y New-Item -Force pide más permisos de los necesarios. Para poder escribirlas en la consola, restablecimos las contraseñas de izan.moreno, nerea.ruiz, javier.lozano y recepcion.bcn.
+
+Además, pusimos a auditor.ext la fecha de caducidad del 1/7/2027, cuando acaba la Fase 3 (sigue deshabilitada hasta que empiece la auditoría), y en CN-PC01 deshabilitamos la cuenta local que quedaba de la instalación.
+
+**Para qué es auditor.ext.**&#32;
+
+Es la cuenta del auditor externo, una persona ajena a la empresa. La creamos junto con las demás cuentas especiales para tenerla lista cuando llegue la Fase 3 (seguridad y auditoría), de modo que el auditor entre con una cuenta propia y no con la de un empleado. Pertenece a su propio grupo, `G_Auditores_Ext`, que solo tiene acceso a algunas carpetas (por ejemplo, de Sistemas y de Legal). Nace deshabilitada: se habilitará cuando empiece la auditoría y, si nadie se acuerda de cerrarla al acabar, caduca sola el 1/7/2027.
+
+**Ficheros de prueba que quedan en FILES01**
+
+Al hacer las pruebas se crearon en FILES01 estos ficheros, y el perfil de javier.lozano se guardó en F:\\Perfiles. Los hemos dejado a propósito para poder enseñarlos tal cual en la demostración; cuando ya no hagan falta, los borraremos.
+
+| Prueba | Fichero | Carpeta |
+| --- | --- | --- |
+| 1 | `prueba-p1-codigo.txt` | `Desarrollo\Codigo` |
+| 1 | `prueba-p1-nerea.txt` | `Desarrollo\Becarios` |
+| 4 | `prueba-p4-daniel.txt` | `Proyectos\Sanitario` |
+| 4 | `prueba-p4-daniel.txt` | `Proyectos\Financiero` |
+| 6 | `prueba-p6-nomina.txt` | `RRHH\Nominas` |
+| 7 | `buzon-adrian.txt` y `buzon-eva.txt` | `RRHH\Buzon_Documentacion` |
+| 8 | `intercambio-adrian.txt` | `Comun\Intercambio` |
+| 9 | perfil de javier.lozano (`javier.lozano.V6`) | `F:\Perfiles` |
+| 15 | `prueba-p15-sanitario.txt` | `Proyectos\Sanitario` |
+
+**Capturas**
+
+Las figuras siguientes son las capturas de cada prueba, en el mismo orden que la tabla «[Resultados](#md502dqthhh.404950)». En las de permisos se ve la pestaña Acceso efectivo del usuario sobre la carpeta, con lo que puede hacer y lo que tiene denegado. Las de perfiles y horario (9 a 11) son pantallas de CN-PC01, la de cuota (12) es del Administrador de recursos del servidor de archivos (FSRM) y la de auditoría (15), del Visor de eventos. La primera, [la 11.7.1](#md502dqthhh.410899), no es una prueba: es el primer inicio de sesión de nerea.ruiz, donde Windows le obliga a poner una contraseña nueva.
+
+Están en `docs/img/fase1/01-12/pruebas-anexo-i` y el script, en `scripts/pruebas-permisos.ps1`. Cada fichero lleva en el nombre el número de la prueba.
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.1.)*
+
+*Figura 11.7.1. Primer inicio de sesión de nerea.ruiz en CN-PC01: Windows obliga a poner una contraseña nueva.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.2.)*
+
+*Figura 11.7.2. Prueba 1. Acceso efectivo de nerea.ruiz en Desarrollo\\Codigo: solo lectura; crear, escribir y eliminar, denegados.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.3.)*
+
+*Figura 11.7.3. Prueba 1. Acceso efectivo de nerea.ruiz en Desarrollo\\Becarios: crear, escribir y eliminar permitidos (Modificar).*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.4.)*
+
+*Figura 11.7.4. Prueba 2. Acceso efectivo de adrian.campos en Administracion\\Facturacion: todo denegado.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.5.)*
+
+*Figura 11.7.5. Prueba 2. Acceso efectivo de adrian.campos en Administracion\\Presupuestos: lectura y escritura permitidas.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.6.)*
+
+*Figura 11.7.6. Prueba 3. Acceso efectivo de eva.marquez en Proyectos\\Sanitario: todo denegado.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.7.)*
+
+*Figura 11.7.7. Prueba 4. Acceso efectivo de daniel.carrasco en Sanitario: crear y escribir permitidos.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.8.)*
+
+*Figura 11.7.8. Prueba 4. Acceso efectivo de daniel.carrasco en Financiero: crear y escribir permitidos.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.9.)*
+
+*Figura 11.7.9. Prueba 5. Acceso efectivo de irene.moreno en RRHH\\Nominas: todo denegado.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.10.)*
+
+*Figura 11.7.10. Prueba 6. Acceso efectivo de rosa.martinez en Nominas: leer permitido; escribir y eliminar, denegados.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.11.)*
+
+*Figura 11.7.11. Prueba 7. Acceso efectivo de eva.marquez sobre buzon-adrian.txt, cuyo propietario es Adrián Campos: todo denegado, incluida la lectura.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.12.)*
+
+*Figura 11.7.12. Prueba 8. Acceso efectivo de eva.marquez sobre intercambio-adrian.txt: leer permitido; escribir y eliminar, denegados.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.13.)*
+
+*Figura 11.7.13. Prueba 9. Primer inicio de sesión de javier.lozano en CN-PC01: «Se cambió su contraseña».*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.14.)*
+
+*Figura 11.7.14. Prueba 9. Escritorio de javier.lozano con prueba9.txt antes de cerrar sesión.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.15.)*
+
+*Figura 11.7.15. Prueba 10. Primer inicio de sesión de recepcion.bcn con el fondo original.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.16.)*
+
+*Figura 11.7.16. Prueba 10. Fondo cambiado a rojo liso antes de cerrar sesión.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.17.)*
+
+*Figura 11.7.17. Prueba 10. Segundo inicio de sesión: vuelve el fondo original y el cambio no se ha guardado.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.18.)*
+
+*Figura 11.7.18. Prueba 11. izan.moreno fuera de horario: «Tu cuenta tiene restricciones de tiempo que no te dejan iniciar la sesión ahora».*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.19.)*
+
+*Figura 11.7.19. Prueba 11. El mismo aviso visto en la consola de la VM 115 (PC01) en Proxmox.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.20.)*
+
+*Figura 11.7.20. Prueba 12. Cuota de F:\\Empresa\\Personales\\nerea.ruiz en FSRM: límite de 500 MB con la plantilla CN-Personal-500MB.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.21.)*
+
+*Figura 11.7.21. Prueba 13. Acceso efectivo de hugo.pascual en Departamentos\\Comercial: leer permitido; crear y escribir, denegados.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.22.)*
+
+*Figura 11.7.22. Prueba 14. Acceso efectivo de marta.vidalr (Marta Vidal Rey) en Personales\\marta.vidal: todo denegado.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.23.)*
+
+*Figura 11.7.23. Prueba 15. Evento 4663 del 01/12/2026 a las 17:07:32 con la cuenta CIBERNOVA\\daniel.carrasco.*
+
+*(Captura pendiente de subir al repositorio: Figura 11.7.24.)*
+
+*Figura 11.7.24. Prueba 15. El mismo evento: objeto F:\\Empresa\\Proyectos\\Sanitario\\prueba-p15-sanitario.txt.*
+
+### 11.8 Revisión final de los servicios (02/12)
+
+**Qué se nos pedía**
+
+La Fase 1 se entrega con los servicios mínimos funcionando y con evidencias de que funcionan. Antes de la entrega del 04/12 teníamos que asegurarnos de que todo seguía en pie después de los últimos cambios.
+
+**Qué hicimos**
+
+Antes de la entrega comprobamos que los servicios mínimos responden, corregimos la hora y SSSD de las Linux del dominio y repetimos la prueba 10 con la configuración nueva de recepcion.bcn. Todo dio el resultado esperado. Lo que se hizo en Checkmk ese día está en la [sección 10](#md502dqthhh.12687). Al final del día repasamos además todos los servidores, solo leyendo y sin cambiar nada, frente a los requisitos de la Fase 1 (verificación completa, más abajo).
+
+**Servicios comprobados**
+
+| Servicio | Resultado | Captura |
+| --- | --- | --- |
+| Web (WEB01 y WEB02) | Nginx activo y HTTP 200 en los dos; mismo contenido en los dos; usuario deploy solo SFTP (/usr/sbin/nologin, raíz /var/www/cibernova); cron de WEB01 a WEB02 con rsync cada 5 minutos | 01 |
+| MariaDB (DB01 y DB02) | DB01 principal (read\_only=0) y DB02 réplica (read\_only=1), misma posición GTID (0-1-8), Slave\_IO\_Running y Slave\_SQL\_Running en Yes, 0 s de retraso y sin errores | 02 |
+
+La hora es importante porque el dominio usa Kerberos, que rechaza inicios de sesión si el reloj de un equipo se desvía unos minutos del de los controladores de dominio. Por eso las Linux tienen que sincronizarse con ellos.
+
+Esa sincronización se hace con NTP (Network Time Protocol), el protocolo que usan los equipos para ajustar la hora: DC01 la toma de un servidor NTP de Internet (es.pool.ntp.org) y las Linux la toman de DC01.
+
+**Hora de las Linux del dominio (DB01, DB02 y CMK).**&#32;
+
+Las tres máquinas no sincronizaban la hora: su servicio de hora (systemd-timesyncd) rechazaba a los controladores de dominio porque estos anuncian un margen de error mayor que el límite de fábrica (5 s). Subimos ese límite a 30 s (`RootDistanceMaxSec=30`) y ahora las tres sincronizan con dc01.cibernova.local (P53, captura 03).
+
+SSSD es el servicio que permite a las Linux del dominio reconocer a los usuarios y grupos de Active Directory. Checkmk marcaba como fallidos tres servicios auxiliares de SSSD (sus «sockets») que no hacen falta, porque SSSD ya hace ese trabajo por su cuenta y los dos se estorbaban al arrancar. Los desactivamos en las tres máquinas y dejamos el cambio en el playbook de Ansible para que no vuelva a pasar. SSSD sigue funcionando: no queda ningún servicio fallido y los grupos del dominio se siguen reconociendo (por ejemplo, g\_adm\_sistemas devuelve las 6 cuentas adm; P54, captura 04).
+
+**Prueba 10 repetida.**&#32;
+
+Como ese día limitamos recepcion.bcn a CN-PC01 y le pusimos una contraseña nueva ([apartado 11.4](#md502dqthhh.243441)), repetimos la prueba 10 para comprobar que todo seguía funcionando:
+
+| Paso | Resultado | Captura |
+| --- | --- | --- |
+| Inicio de sesión de recepcion.bcn en CN-PC01 con la contraseña nueva | Correcto: al ser el equipo permitido, no aparece el aviso de restricción de equipo | 18 |
+| Sesión iniciada | Configuración muestra Recepción Barcelona (recepcion.bcn@cibernova.local) | 19 |
+| Cambio en el perfil | Se aplica otro tema de Windows (modo oscuro con otro fondo) | 20 y 21 |
+| Cerrar sesión y volver a entrar | Windows vuelve a preparar el perfil (*Preparando todo para ti*), como en un primer inicio, porque el perfil obligatorio se carga de nuevo desde el servidor | 22 |
+| Escritorio tras volver a entrar | Tema claro por defecto: el tema oscuro aplicado antes no se ha conservado | 23 |
+
+El fondo de escritorio cambia entre inicios porque el tema por defecto usa *Windows destacado*, que pone una imagen distinta cada vez. Lo que demuestra la prueba es que vuelve el tema claro por defecto y desaparece el oscuro. Resultado: prueba 10 superada también con recepcion.bcn limitada a CN-PC01.
+
+**Verificación completa de la infraestructura.**&#32;
+
+Para cerrar la Fase 1 repasamos todos los servidores frente a lo que pide el enunciado. Lo hicimos desde la VM Ansible con playbooks que solo consultan (no cambian nada) y desde Checkmk. Todo dio el resultado esperado; solo quedan dos avisos menores de dcdiag que no afectan al servicio.
+
+| Bloque | Qué comprobamos | Resultado | Figura |
+| --- | --- | --- | --- |
+| Red, cortafuegos y Proxmox | Todas las IP responden. La puerta de enlace 192.168.40.1 contesta con la MAC virtual de CARP (00:00:5e:00:01:28), es decir, la responde la VIP de FW01 y FW02. Hay salida a internet. Proxmox VE 9.2.2, con el orden de arranque FW → DC01 → DC02 → DHCP → FILES y BACKUP → Ansible y CMK → WEB y DB, 73 de 125 GB de RAM en uso y la hora sincronizada con chrony (estrato 2) | Correcto | 11.8.14 y 11.8.15 |
+| Web, SFTP y rsync | WEB01 y WEB02 responden HTTP 200 desde la VLAN 40 y sirven el mismo contenido (mismo md5). El usuario deploy está enjaulado en SFTP. El rsync de cada 5 minutos se ejecutó 6 veces en la última media hora | Correcto | 11.8.14 y 11.8.15 |
+| Bases de datos | MariaDB con binlog en DB01 y DB02, réplica en la posición GTID 0-1-8 en las dos y 0 s de retraso. Usuarios cibernova\_web@192.168.100.% y repl@192.168.40.41. WEB01 llega al puerto 3306 de las dos | Correcto | 11.8.14 y 11.8.15 |
+| Linux en el dominio | DB01, DB02 y CMK unidos a cibernova.local, sudo solo para G\_Adm\_Sistemas, SSH sin contraseña, DNS en DC01 y DC02 y ninguna unidad fallida. | Correcto | 11.8.14 y 11.8.15 |
+| Active Directory | • Dominio: nivel funcional Windows Server 2025, DC01 con los roles FSMO y los dos DC como catálogo global. DNS integrado en AD.<br>• Usuarios: 89 activos, todos con H: (Barcelona 65, Madrid 13, Valencia 11); 16 con perfil móvil y 6 cuentas adm.<br>• Casos especiales: recepcion.bcn limitada a CN-PC01 con perfil obligatorio; auditor.ext deshabilitada y con caducidad el 01/07/2027; los becarios también caducan el 01/07/2027.<br>• Grupos: 28 G\_ y 62 DL\_, todos con el ámbito correcto y ninguno vacío.<br>• Contraseñas: 12 caracteres, complejidad, historial de 10, 90 días y bloqueo a los 5 intentos durante 15 minutos; 15 caracteres para G\_Sistemas, G\_Direccion y G\_Adm\_Sistemas (PSO).<br>• GPO vinculadas: CN-U-Unidades, CN-U-Redireccion y CN-C-Puestos.<br>• Salud del AD: dcdiag con 28 pruebas superadas en cada DC, SYSVOL normal en los dos y repadmin sin errores. | Correcto, con 2 avisos menores (debajo) | 11.8.16 a 11.8.18 |
+| DHCP | El DHCP reparte las direcciones de la 192.168.50.20 a la 250, y las presta durante 8 días. Con cada dirección entrega la puerta de enlace (192.168.50.1), los DNS (DC01 y DC02) y el dominio (cibernova.local). Los dos servidores DHCP se reparten el trabajo al 50 % (conmutación por error en equilibrio de carga) y, si uno falla, el otro atiende a todos; el estado es Normal. CN-PC01 ya ha recibido su dirección: 192.168.50.135. | Correcto | 11.8.17 |
+| Ficheros | El recurso empresa del espacio DFS está en los dos servidores con enumeración basada en acceso, igual que Perfiles$ en FILES01. F: tiene 99,4 GB libres de 100 GB. DFS-R de la carpeta Empresa en estado normal, con conexiones en los dos sentidos. 89 cuotas FSRM (65 de 2 GB, 20 de 5 GB y 4 de 500 MB) con aviso al 90 %. Auditoría en Nominas, Expedientes y Sanitario, con un evento 4663 registrado ese mismo día. Herencia cortada en Intercambio, Comite\_Seguridad, Nominas y las carpetas personales | Correcto | 11.8.19 y 11.8.21 |
+| Copias | Última copia correcta de FILES01 el 30/11 . F:\\copias de BACKUP con 19 ficheros (111,2 MB), herencia cortada, Modificar para G\_Svc\_Backup y Control total para G\_Adm\_Sistemas, además de SYSTEM y Administradores y lectura para Admins. del dominio y la cuenta de equipo de FILES01 | Correcto | 11.8.20 y 11.8.21 |
+| Los 7 Windows Server | IP fija, puerta de enlace .40.1, DNS cruzados, en el dominio y con WinRM, el agente de Checkmk y el agente QEMU en marcha. Son versiones de evaluación con 164 a 171 días restantes | Correcto (la licencia, en 16.3) | 11.8.20 |
+| Monitorización | 16 equipos en UP, 463 servicios en OK y 3 avisos conocidos ([sección 10](#md502dqthhh.12687)) | Correcto | 10.8 a 10.14 |
+
+Los dos avisos menores de dcdiag:
+
+- **DC01, prueba DFSREvent.** Esta prueba de dcdiag revisa si el registro de eventos de Windows tiene errores de replicación (la copia automática de la carpeta SYSVOL entre los dos controladores de dominio). En DC01 salieron dos avisos, los eventos 5008 y 5014, que significan que DC01 no conseguía comunicarse con DC02. Pasó al arrancar: DC02 se enciende un poco después que DC01 y, durante ese rato, DC01 no lo encuentra. No es un problema real: una vez encendidos los dos, SYSVOL está en estado normal en ambos.
+- **DC02, prueba SystemLog.** Esta prueba de dcdiag busca errores recientes en el registro de eventos del sistema. En DC02 salió un aviso, el evento 19 del KDC (el componente del controlador que gestiona las contraseñas y los inicios de sesión con Kerberos): alguien intentó iniciar sesión con una tarjeta inteligente (una tarjeta física con certificado) y el servidor no tenía el certificado necesario para ese tipo de inicio de sesión (PKINIT). Como en CiberNova no usamos tarjetas inteligentes, el aviso no afecta al funcionamiento.
+
+![Figura 11.8.1](img/fase1/02-12/11-revision-servicios/01-web01-web02-nginx-sftp-rsync.png)
+
+*Figura 11.8.1.* WEB01 y WEB02: Nginx activo y HTTP 200, el usuario deploy con /usr/sbin/nologin y el cron de rsync de WEB01 a WEB02. Archivo: [`01-web01-web02-nginx-sftp-rsync.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/01-web01-web02-nginx-sftp-rsync.png)
+
+![Figura 11.8.2](img/fase1/02-12/11-revision-servicios/02-mariadb-replica-db01-db02.png)
+
+*Figura 11.8.2.* Réplica de MariaDB: DB01 principal (read\_only 0) y DB02 réplica (read\_only 1), la misma posición GTID y 0 s de retraso. Archivo: [`02-mariadb-replica-db01-db02.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/02-mariadb-replica-db01-db02.png)
+
+![Figura 11.8.3](img/fase1/02-12/11-revision-servicios/03-linux-hora-sincronizada-dc.png)
+
+*Figura 11.8.3.* DB01, DB02 y CMK sincronizados con dc01.cibernova.local, con RootDistanceMaxSec=30. Archivo: [`03-linux-hora-sincronizada-dc.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/03-linux-hora-sincronizada-dc.png)
+
+![Figura 11.8.4](img/fase1/02-12/11-revision-servicios/04-linux-sssd-sin-sockets-fallidos.png)
+
+*Figura 11.8.4.* SSSD activo, los tres sockets desactivados y ninguna unidad fallida; el grupo g\_adm\_sistemas sigue resolviendo sus 6 cuentas. Archivo: [`04-linux-sssd-sin-sockets-fallidos.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/04-linux-sssd-sin-sockets-fallidos.png)
+
+![Figura 11.8.5](img/fase1/02-12/11-revision-servicios/07-diff-linux-01-dominio-y-config-alta.png)
+
+*Figura 11.8.5.* Cambios en linux-01-dominio.yml (tarea de los sockets de SSSD) y en config-alta.psd1 (CN-PC01 para recepción y caducidad de auditor.ext). Archivo: [`07-diff-linux-01-dominio-y-config-alta.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/07-diff-linux-01-dominio-y-config-alta.png)
+
+![Figura 11.8.6](img/fase1/02-12/11-revision-servicios/09-dc01-alta-segunda-pasada-recepcion-auditor-credenciales.png)
+
+*Figura 11.8.6.* Segunda pasada del alta: 0 cambios, 0 avisos y 0 errores; recepcion.bcn limitada a CN-PC01, auditor.ext deshabilitada y ningún fichero en la carpeta de credenciales de DC01. Las fechas salen como mes/día/año. Archivo: [`09-dc01-alta-segunda-pasada-recepcion-auditor-credenciales.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/09-dc01-alta-segunda-pasada-recepcion-auditor-credenciales.png)
+
+![Figura 11.8.7](img/fase1/02-12/11-prueba-10/18-prueba10-recepcion-escritorio-inicial.jpg)
+
+*Figura 11.8.7.* Prueba 10: recepcion.bcn entra en CN-PC01 con la contraseña nueva. Archivo: [`18-prueba10-recepcion-escritorio-inicial.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/18-prueba10-recepcion-escritorio-inicial.jpg)
+
+![Figura 11.8.8](img/fase1/02-12/11-prueba-10/19-prueba10-sesion-recepcion-bcn.png)
+
+*Figura 11.8.8.* Prueba 10: Configuración muestra la sesión de Recepción Barcelona. Archivo: [`19-prueba10-sesion-recepcion-bcn.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/19-prueba10-sesion-recepcion-bcn.png)
+
+![Figura 11.8.9](img/fase1/02-12/11-prueba-10/20-prueba10-cambio-de-tema.png)
+
+*Figura 11.8.9.* Prueba 10: cambiamos el tema de Windows. Archivo: [`20-prueba10-cambio-de-tema.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/20-prueba10-cambio-de-tema.png)
+
+![Figura 11.8.10](img/fase1/02-12/11-prueba-10/21-prueba10-tema-aplicado-antes-de-cerrar-sesion.png)
+
+*Figura 11.8.10.* Prueba 10: el tema oscuro aplicado, antes de cerrar sesión. Archivo: [`21-prueba10-tema-aplicado-antes-de-cerrar-sesion.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/21-prueba10-tema-aplicado-antes-de-cerrar-sesion.png)
+
+![Figura 11.8.11](img/fase1/02-12/11-prueba-10/22-prueba10-segundo-inicio-preparando-perfil.jpg)
+
+*Figura 11.8.11.* Prueba 10: al volver a entrar, Windows prepara otra vez el perfil, porque el obligatorio se carga de nuevo desde el servidor. Archivo: [`22-prueba10-segundo-inicio-preparando-perfil.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/22-prueba10-segundo-inicio-preparando-perfil.jpg)
+
+![Figura 11.8.12](img/fase1/02-12/11-prueba-10/23-prueba10-tema-no-conservado.png)
+
+*Figura 11.8.12.* Prueba 10: vuelve el tema claro por defecto; el cambio no se ha guardado. Archivo: [`23-prueba10-tema-no-conservado.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/23-prueba10-tema-no-conservado.png)
+
+![Figura 11.8.13](img/fase1/02-12/11-verificacion-final/14-proxmox-vms-almacenamiento-snapshots.jpg)
+
+*Figura 11.8.13.* Estado de proxmoxAB: 16 VMs en marcha, local-lvm al 18,5 %, local al 33,9 % y los 22 snapshots pre-\* que quedan. Archivo: [`14-proxmox-vms-almacenamiento-snapshots.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/14-proxmox-vms-almacenamiento-snapshots.jpg)
+
+![Figura 11.8.14](img/fase1/02-12/11-verificacion-final/31-verificacion-linux-red-proxmox.jpg)
+
+*Figura 11.8.14.* Verificación de las Linux, la web, las bases de datos, Checkmk, la red y Proxmox (incluye pveversion y el orden de arranque). Archivo: [`31-verificacion-linux-red-proxmox.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/31-verificacion-linux-red-proxmox.jpg)
+
+![Figura 11.8.15](img/fase1/02-12/11-verificacion-final/32-verificacion-rsync-bd-hora-proxmox-dns.png)
+
+*Figura 11.8.15.* Verificación del rsync, el acceso de WEB01 al 3306 de las bases de datos, la hora de Proxmox y el DNS de las Linux. Archivo: [`32-verificacion-rsync-bd-hora-proxmox-dns.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/32-verificacion-rsync-bd-hora-proxmox-dns.png)
+
+![Figura 11.8.16](img/fase1/02-12/11-verificacion-final/33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg)
+
+*Figura 11.8.16.* Verificación de Active Directory desde DC01: dominio, OU, usuarios, grupos, directivas, becarios, cuentas especiales y GPO. Archivo: [`33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg)
+
+![Figura 11.8.17](img/fase1/02-12/11-verificacion-final/34-verificacion-dc02-dhcp01-dhcp02.png)
+
+*Figura 11.8.17.* Verificación de DC02 y de DHCP01 y DHCP02: ámbito, opciones, concesión de CN-PC01 y conmutación por error en estado Normal. Archivo: [`34-verificacion-dc02-dhcp01-dhcp02.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/34-verificacion-dc02-dhcp01-dhcp02.png)
+
+![Figura 11.8.18](img/fase1/02-12/11-verificacion-final/35-verificacion-dcdiag-sysvol-replicacion.png)
+
+*Figura 11.8.18.* dcdiag, SYSVOL y repadmin en los dos DC, con los dos avisos menores. Archivo: [`35-verificacion-dcdiag-sysvol-replicacion.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/35-verificacion-dcdiag-sysvol-replicacion.png)
+
+![Figura 11.8.19](img/fase1/02-12/11-verificacion-final/36-verificacion-files-estructura-auditoria-herencia.png)
+
+*Figura 11.8.19.* FILES01: estructura de Empresa, auditoría en Nominas, Expedientes y Sanitario, herencia cortada y eventos de la copia. Archivo: [`36-verificacion-files-estructura-auditoria-herencia.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/36-verificacion-files-estructura-auditoria-herencia.png)
+
+![Figura 11.8.20](img/fase1/02-12/11-verificacion-final/37-verificacion-backup-y-estado-windows.png)
+
+*Figura 11.8.20.* BACKUP (contenido y permisos de la carpeta copias) y estado común de los 7 Windows Server, con los días de licencia de evaluación. Archivo: [`37-verificacion-backup-y-estado-windows.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/37-verificacion-backup-y-estado-windows.png)
+
+![Figura 11.8.21](img/fase1/02-12/11-verificacion-final/38-verificacion-files-recursos-dfs-fsrm-dc02.png)
+
+*Figura 11.8.21.* FILES01 y FILES02: recursos con ABE, espacio libre, DFS-R, cuotas FSRM y último evento 4663; y el evento 19 del KDC en DC02. Archivo: [`38-verificacion-files-recursos-dfs-fsrm-dc02.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/38-verificacion-files-recursos-dfs-fsrm-dc02.png)
 
 ## 12. Problemas encontrados y soluciones
 
@@ -1562,7 +2296,7 @@ El enunciado pide que el cuaderno de bitácora sea un registro continuo de decis
 
 **Qué hicimos**
 
-Hemos anotado 47 problemas (P1 a P47)40 problemas (P1 a P40), y de cada uno el síntoma, la causa, la solución y cómo comprobamos que quedó resuelto. Cuando hay captura, la fila remite a la figura de su apartado; de momento solo P2 tiene su detalle debajo de la tabla.
+Hemos anotado 51 problemas ([P1](#md502dqthhh.15120) a P51), y de cada uno el síntoma, la causa, la solución y cómo comprobamos que quedó resuelto. Cuando hay captura, la fila remite a la figura de su apartado; de momento solo [P2](#md502dqthhh.217758) tiene su detalle debajo de la tabla.
 
 | # | Fecha | Síntoma | Causa | Solución | Estado |
 | --- | --- | --- | --- | --- | --- |
@@ -1580,9 +2314,9 @@ Hemos anotado 47 problemas (P1 a P47)40 problemas (P1 a P40), y de cada uno el s
 | P12 | 16/11 | DC01 sin ninguna tarjeta de red después de instalar Windows | Faltaban los drivers VirtIO: la VM usa tarjeta de red VirtIO y Windows no trae ese driver | Instalar virtio-win-guest-tools.exe desde el CD virtio-win-0.1.302 en cada Windows. Verificado con ping a la VM Ansible (192.168.40.5) y a 8.8.8.8. Captura: figura 11.2.3 | Resuelto en las 7 Windows: DC01 el 16/11, DC02 y los DHCP el 19/11, FILES y BACKUP el 23/11 |
 | P13 | 16/11 | En la consola noVNC los símbolos salen cambiados (- sale como ', \| como ç) y no salen mayúsculas | El navegador envía la distribución de teclado inglesa y la VM la interpreta como española | Usar SConfig (solo números); en PowerShell, la tecla / escribe -. Para Ansible, usar la Shell del nodo Proxmox (xterm.js), que no tiene el problema. Captura: figura 11.2.10 | Resuelto con alternativa |
 | P14 | 16/11 | dcdiag (el comando de Windows que revisa la salud de un controlador de dominio) sacó un aviso de DFSREvent sobre SYSVOL en DC01 | Aviso de arranque, no un fallo. SYSVOL es la carpeta que todos los DC comparten y replican (dentro van las GPO y los scripts de inicio) y DFSR es el servicio que hace esa replicación; en un DC recén promovido avisa mientras termina de publicarla | Ninguna acción correctora. Al repetir [ad-99-verificar.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-99-verificar.yml) --limit cn-dc01 el aviso ya no salía, así que se cerró el 23/11. Captura del aviso: figura 11.2.20 | Resuelto el 23/11 |
-| P15 | 16/11 | dcdiag: evento 5516 (0x158C) "DC01 y CIBERNOVA tienen el mismo SID", a las 18:14:49. Un SID es el identificador único que Windows da a cada equipo, usuario y dominio, y ese aviso dice que el del equipo DC01 y el del dominio CIBERNOVA son el mismo | Se registró durante la promoción y es lo normal: en el primer DC de un bosque, el SID del dominio se crea a partir del SID de la máquina, así que coinciden. Solo sería un problema si dos equipos distintos tuvieran el mismo SID, porque entonces el dominio no podría distinguirlos al dar permisos | 19/11 (capturas en las figuras 11.2.20 y 11.3.2): el SID de máquina de DC02 es distinto del de DC01, y DC02 se promovió y replica sin errores ([apartado 11.3](#md502dqthhh.125776)) | Resuelto |
+| P15 | 16/11 | dcdiag: evento 5516 (0x158C) "DC01 y CIBERNOVA tienen el mismo SID", a las 18:14:49. Un SID es el identificador único que Windows da a cada equipo, usuario y dominio, y ese aviso dice que el del equipo DC01 y el del dominio CIBERNOVA son el mismo | Se registró durante la promoción y es lo normal: en el primer DC de un bosque, el SID del dominio se crea a partir del SID de la máquina, así que coinciden. Solo sería un problema si dos equipos distintos tuvieran el mismo SID, porque entonces el dominio no podría distinguirlos al dar permisos | 19/11 (capturas en las figuras [11.2.20](#md502dqthhh.114133) y [11.3.2](#md502dqthhh.135757)): el SID de máquina de DC02 es distinto del de DC01, y DC02 se promovió y replica sin errores ([apartado 11.3](#md502dqthhh.125776)) | Resuelto |
 | P16 | 16/11 | El agente QEMU de la VM 111 (Ansible) no responde al apagarla desde Proxmox | qemu-guest-agent no está instalado en la VM, aunque el agente esté activado en Proxmox | Instalarlo en la VM Ansible: sudo apt install qemu-guest-agent. Captura: figura 11.2.23 | Resuelto el 23/11 |
-| P17 | 17/11 | El modo live de OPNsense (el sistema arrancado desde la ISO, funcionando en memoria y antes de instalarlo en el disco) asignó la LAN a vtnet0, que es la red del aula, con un DHCP que habría repartido IPs a otros equipos del aula | Asignación de interfaces por defecto del modo live | Pusimos link\_down=1 en la WAN (net0) de las VMs 113 y 114 mientras se instalaba, que es como desenchufar el cable virtual de esa tarjeta: así el OPNsense del modo live no podía repartir IPs en la red del aula aunque tuviera la LAN mal asignada. Al acabar, con la LAN ya en vtnet1, se volvió a conectar. Verificado en la consola: WAN → vtnet0 y LAN → vtnet1. Capturas: figuras 6.4.4 y 6.4.5 | Resuelto |
+| P17 | 17/11 | El modo live de OPNsense (el sistema arrancado desde la ISO, funcionando en memoria y antes de instalarlo en el disco) asignó la LAN a vtnet0, que es la red del aula, con un DHCP que habría repartido IPs a otros equipos del aula | Asignación de interfaces por defecto del modo live | Pusimos link\_down=1 en la WAN (net0) de las VMs 113 y 114 mientras se instalaba, que es como desenchufar el cable virtual de esa tarjeta: así el OPNsense del modo live no podía repartir IPs en la red del aula aunque tuviera la LAN mal asignada. Al acabar, con la LAN ya en vtnet1, se volvió a conectar. Verificado en la consola: WAN → vtnet0 y LAN → vtnet1. Capturas: figuras [6.4.4](#md502dqthhh.174195) y [6.4.5](#md502dqthhh.174386) | Resuelto |
 | P18 | 17/11 | FW01 dio errores de lectura después de expulsar la ISO | Se expulsó la ISO antes de reiniciar, con el sistema live (el que arranca desde la propia ISO, sin instalar) todavía en marcha: seguía leyendo ficheros de un CD que ya no estaba | qm stop y qm start de la VM 113: arrancó desde el disco. En FW02 se comprobó antes con df -h / (muestra de qué dispositivo cuelga la raíz del sistema) que ya corría desde el disco y no desde la ISO | Resuelto |
 | P19 | 17/11 | La IP de LAN de FW02 no se guardó | Con la WAN estática, la consola cambia el orden de las preguntas | Se repitió la configuración paso a paso. Verificado en el menú de consola: LAN 192.168.40.3/24 | Resuelto |
 | P20 | 17/11 | FW02 cogió una IP del DHCP del aula (192.168.200.67) | Seguían vivos procesos dhclient antiguos (dhclient es el cliente DHCP, el que pide IP automáticamente) en vtnet0 y vtnet1 | Reinicio limpio de los dos firewalls. Verificado en la consola: FW01 con 192.168.40.2 y 192.168.202.84, FW02 con 192.168.40.3 y 192.168.202.85 | Resuelto |
@@ -1598,14 +2332,14 @@ Hemos anotado 47 problemas (P1 a P47)40 problemas (P1 a P40), y de cada uno el s
 | P30 | 23/11 | DHCP01 y DHCP02 salían DOWN en Checkmk aunque el agente sí respondía | No tenían la regla de entrada de ICMP y Checkmk comprueba el host con ping | Enable-NetFirewallRule FPS-ICMP4-ERQ-In en las dos | Resuelto |
 | P31 | 23/11 | El relay DHCP no apareció en FW02 a la primera | La sincronización de configuración no se lanzó, como ya había pasado al montar la alta disponibilidad | Repetir Synchronize and restart all services en FW01 y comprobarlo en FW02 | Resuelto |
 | P32 | 23/11 | Windows time service en CRIT, con estrato 5, en DHCP02 | DC01, que lleva el rol de PDC, tomaba la hora de su propio reloj, así que los miembros del dominio quedaban en estrato 5 | DC01 sincronizado con es.pool.ntp.org (w32tm /config) y regla en Checkmk que marca crítico a partir del estrato 8. Ahora DC01 está en estrato 3 | Resuelto |
-| P33 | 23/11 | La consola web del shell de Proxmox se cierra sola y corta las tareas largas | Tiempo de inactividad de la sesión de xterm.js | Las tareas largas se lanzan con nohup y dejan el log en /tmp. Fue la causa indirecta de P28 | Resuelto con alternativa |
+| P33 | 23/11 | La consola web del shell de Proxmox se cierra sola y corta las tareas largas | Tiempo de inactividad de la sesión de xterm.js | Las tareas largas se lanzan con nohup y dejan el log en /tmp. Fue la causa indirecta de [P28](#md502dqthhh.227979) | Resuelto con alternativa |
 | P34 | 23/11 | La instalación del agente de QEMU falló en DB01 | La VM se estaba reiniciando justo en ese momento | Relanzar el playbook solo contra cn-db01 | Resuelto |
 | P35 | 24/11 | En la prueba, al cambiar a una usuaria de departamento, el script la movía de OU pero fallaba al actualizarla («No se encuentra el objeto de directorio») y se quedaba sin los grupos nuevos | Después de Move-ADObject, el objeto que el script tenía en memoria seguía apuntando al DN (la ruta del objeto dentro del directorio) anterior, que ya no existía | Volver a leer la cuenta después de moverla. Repetido el cambio en los dos sentidos: 0 errores y segunda pasada sin cambios | Resuelto |
 | P36 | 24/11 | ad-99-verificar.yml intentaba entrar en los DC por SSH (puerto 22) y se quedaba esperando hasta agotar el tiempo | Ansible busca group\_vars junto al inventario. En el repositorio estaban en ansible/ y el inventario en ansible/inventory/, así que no cargaba windows.yml y con él la conexión por WinRM | git mv de group\_vars y host\_vars a ansible/inventory/. Verificado: DC01, DC02, DHCP01 y DHCP02 responden ok, 0 fallos | Resuelto |
 | P37 | 24/11 | El repositorio de la VM Ansible no tenía remoto y su último commit era del 12/11: todo lo posterior estaba sin subir | Se trabajó en local y el push del 12/11 no llegó a completarse. Además la estructura de la VM y la de GitHub no coincidían, así que tampoco se podía hacer git pull | Copia de seguridad de la carpeta, clon nuevo de GitHub en \~/cibernova/repo y paso de los ficheros que solo estaban en la VM o eran más nuevos. Desde el 24/11 se trabaja en el clon | Resuelto |
 | P38 | 24/11 | Los ficheros subidos por la web de GitHub quedaron en scripts/scripts/ y scripts/ansible/ | La subida se hizo estando dentro de la carpeta scripts/, y la web crea las carpetas colgando de donde estás | git mv a su sitio desde la VM (commit 3c4bba4) | Resuelto |
 | P39 | 24/11 | git push desde la VM: primero «Password authentication is not supported» y después error 403 | GitHub ya no acepta contraseña por HTTPS, y el primer token no tenía permiso de escritura sobre el contenido del repositorio | Token fine-grained (limitado a un repositorio y a unos permisos concretos) solo para este repositorio, con Contents en lectura y escritura y caducidad a los 30 días | Resuelto |
-| P40 | 24/11 | Tras el snapshot pre-usuarios, el agente QEMU de DC01 no respondió durante unos segundos | Al hacer el snapshot se congela el sistema de ficheros de la VM y el agente deja de contestar mientras dura, como en P16 | Esperar: el snapshot terminó bien y el agente volvió a responder sin reiniciar nada | Sin impacto |
+| P40 | 24/11 | Tras el snapshot pre-usuarios, el agente QEMU de DC01 no respondió durante unos segundos | Al hacer el snapshot se congela el sistema de ficheros de la VM y el agente deja de contestar mientras dura, como en [P16](#md502dqthhh.66762) | Esperar: el snapshot terminó bien y el agente volvió a responder sin reiniciar nada | Sin impacto |
 | P41 | 26/11 | Los permisos NTFS por grupos DL\_ de files-01-dfs.yml salían mal | Una variable $r sobrescribía a $R, porque PowerShell no distingue mayúsculas de minúsculas | Corregir la variable en el script | El 27/11 relanzamos files-01-dfs.yml completo y los permisos por grupos DL\_ quedaron aplicados, con el mismo resultado en FILES01 y FILES02 |
 | P42 | 26/11 | El grupo DFS-R CN-Empresa se creó, pero Update-DfsrConfigurationFromAD falló (evento 6104) | El servicio DFSR había arrancado sin su proveedor WMI (la interfaz con la que se gestiona) | Reiniciar el servicio DFSR en los dos servidores y añadir al playbook que lo reinicie si esa orden falla | FILES02 terminó la replicación inicial (evento 4104) y el 27/11 DFSR figuraba en ejecución en los dos servidores |
 | P43 | 26/11 | Las rutas UNC pasadas con -e a ansible-playbook llegaban con una barra de menos, y \\f se convertía en otro carácter | Entre comillas dobles, bash quita una barra y interpreta algunas secuencias | Pasarlas en JSON entre comillas simples: -e '{"ruta\_personales": "\\\\\\\\cibernova.local\\\\empresa\\\\Personales", "ruta\_perfiles": "\\\\\\\\files01.cibernova.local\\\\Perfiles$"}' | El 27/11 ad-05-usuarios.yml con las dos rutas en JSON terminó con Errores: \[\] y las 89 carpetas personales quedaron creadas |
@@ -1668,7 +2402,7 @@ El enunciado pide un calendario inicial entregado al profesorado y versionado en
 
 **Qué hicimos**
 
-El calendario del 22/09, el que hicimos al principio con los cinco hitos del enunciado, se queda sin tocar en la sección 2 para poder comparar lo previsto con lo que pasó. Aquí va el plan de lo que queda, que actualizamos cada vez que cambia. Lo rehicimos el 10/11, con clase los martes y jueves (es la replanificación que justifica el desfase D4), y lo ajustamos el 12/11 (D7). Nuestro objetivo es tenerlo todo terminado el 4/12 y dejar desde esa fecha hasta el 14/12 (último día de clase) como margen y ensayo de la defensa. A 26/11 las semanas 1 y 2 están hechas y la 3 está en curso; el detalle va en «Estado actual», debajo de la tabla.
+El calendario del 22/09, el que hicimos al principio con los cinco hitos del enunciado, se queda sin tocar en la [sección 2](#md502dqthhh.1275) para poder comparar lo previsto con lo que pasó. Aquí va el plan de lo que queda, que actualizamos cada vez que cambia. Lo rehicimos el 10/11, con clase los martes y jueves (es la replanificación que justifica el desfase [D4](#md502dqthhh.41337)), y lo ajustamos el 12/11 ([D7](#md502dqthhh.42345)). Nuestro objetivo es tenerlo todo terminado el 4/12 y dejar desde esa fecha hasta el 14/12 (presentación final) como margen y ensayo de la defensa. De momento las semanas 1 a 3 están hechas; el detalle va en «Estado actual», debajo de la tabla.
 
 | # | Semana | Sesiones | Objetivo | Hecho cuando |
 | --- | --- | --- | --- | --- |
@@ -1681,7 +2415,7 @@ El calendario del 22/09, el que hicimos al principio con los cinco hitos del enu
 
 Mientras uno instala, el otro documenta esa misma sesión: así la memoria no se queda para el final. En cada sesión actualizamos la bitácora y el inventario.
 
-**Estado actual.** S1 hecha: DC02 replica con DC01 y `dcdiag` sale sin errores en los dos DC ([P14](#md502dqthhh.66142)). S2 hecha: DHCP con failover, relay DHCP de la VLAN 50 con un cliente que recibe IP y se une al dominio, DNS de las Linux hacia los DC ([P3](#md502dqthhh.15433)) y discos de WEB y DB con LVM ([P4](#md502dqthhh.15634)). S3 hecha: alta de usuarios, PSO, GPO y perfiles y playbook de web lanzado, réplica de MariaDB y DFS con sus permisos y cuotas. PC01 ya está en el dominio; las pruebas del Anexo I desde él quedan para el lunes. Además se adelantaron los firewalls en alta disponibilidad (D9).
+**Estado actual.** [S1](#md502dqthhh.94942) hecha: DC02 replica con DC01 y `dcdiag` sale sin errores en los dos DC ([P14](#md502dqthhh.66142)). [S2](#md502dqthhh.94945) hecha: DHCP con failover, relay DHCP de la VLAN 50 con un cliente que recibe IP y se une al dominio, DNS de las Linux hacia los DC ([P3](#md502dqthhh.15433)) y discos de WEB y DB con LVM ([P4](#md502dqthhh.15634)). [S3](#md502dqthhh.94948) hecha: alta de usuarios, PSO, GPO y perfiles y playbook de web lanzado, réplica de MariaDB y DFS con sus permisos y cuotas. PC01 ya está en el dominio; las pruebas del Anexo I desde él quedan para el lunes. Además se adelantaron los firewalls en alta disponibilidad ([D9](#md502dqthhh.100047)).
 
 ### 14.1 Qué es cada tarea del plan y por qué está ahí
 
@@ -1700,7 +2434,7 @@ Esto es el detalle de la tabla de arriba: un bloque por cada fila, con qué es c
 - *DNS de las Linux hacia los DC.* La plantilla usa 8.8.8.8 (problema [P3](#md502dqthhh.15433)). Con el dominio en marcha, las Linux tienen que resolver los nombres internos, así que se cambia con Ansible.
 - *Formatear los discos de datos de WEB y DB* (problema [P4](#md502dqthhh.15634)). Separa los datos del sistema: se puede ampliar, copiar o restaurar el disco de datos sin tocar el sistema operativo.
 
-**Semana 3 (24/11, 26/11) · en curso**
+**Semana 3 (24/11, 26/11) · hecha**
 
 - *Script de alta desde el CSV.* Es obligatorio en el Anexo I: crea OU, grupos, los 89 usuarios y sus carpetas personales, y tiene que poder relanzarse sin duplicados (idempotente).
 - *GPO de contraseñas y perfiles.* El Anexo I pide 12 caracteres en general y 15 para Dirección, Sistemas y cuentas adm. Como un dominio solo tiene una directiva general, los 15 caracteres se hacen con directivas específicas (PSO) por grupo. Los perfiles son móviles para Dirección y Comercial, locales con redirección para el resto y obligatorio para recepcion.bcn.
@@ -1736,7 +2470,7 @@ Además de la memoria, el enunciado pide una guía de instalación reproducible 
 
 **Qué hicimos**
 
-El manual de operación y las referencias tienen su propia pestaña en este documento y su fichero en el repositorio; el diseño de usuarios y grupos y el script de alta están también en el repositorio. De la guía de instalación del hipervisor solo tenemos la lista de valores de la instalación, todavía no un paso a paso. Del anexo de necesidades de IA, aquí solo describimos su contenido.
+El manual de operación y las referencias tienen su propia pestaña en este documento y su fichero en el repositorio; el diseño de usuarios y grupos y el script de alta están también en el repositorio. De la guía de instalación del hipervisor solo tenemos la lista de valores de la instalación, todavía no un paso a paso. Del anexo de necesidades de IA, aquí solo describimos su contenido \[CONFIRMAR: dónde está el documento y en qué estado\].
 
 Documentos que el enunciado pide como entregables propios:
 
@@ -1753,7 +2487,7 @@ El enunciado pide documentación viva en Git, que toda decisión técnica quede 
 
 **Qué hicimos**
 
-Esta sección junta lo que se nos queda para después: una treintena de aprendizajes (16.1), una veintena de pendientes con las capturas que nos faltan (16.2) y unos 25 riesgos y mejoras que pasan a las Fases 2 y 3 (16.3). Algunos riesgos ya están resueltos y lo dicen en su propia línea.
+Esta sección junta lo que se nos queda para después: una treintena de aprendizajes ([16.1](#md502dqthhh.27546)), una veintena de pendientes con las capturas que nos faltan ([16.2](#md502dqthhh.28189)) y unos 25 riesgos y mejoras que pasan a las Fases 2 y 3 ([16.3](#md502dqthhh.28745)). Algunos riesgos ya están resueltos y lo dicen en su propia línea.
 
 ### 16.1 Aprendizajes
 
@@ -1791,11 +2525,11 @@ Esta sección junta lo que se nos queda para después: una treintena de aprendiz
 - Un script que crea cuentas se estrena en un dominio aislado, no en el bueno: clonar el DC desde un snapshot anterior a la promoción y ponerlo en una VLAN sin nadie cuesta una clase y evita un desastre.
 - La idempotencia no se afirma, se demuestra: la segunda pasada tiene que salir con 0 cambios.
 
-### 16.2 Pendientes para la próxima sesión
+### 16.2 Pendientes al cierre de la Fase 1
 
-- [ ] Anotar en D9 por qué se montaron los firewalls el 17/11 en lugar de DC02.
+- [ ] Anotar en [D9](#md502dqthhh.100047) por qué se montaron los firewalls el 17/11 en lugar de DC02.
 - [ ] Repetir el failback (encender FW01 después de la prueba) y capturar *Virtual IPs: Status* en FW01 con las cuatro VIP en MASTER y en FW02 otra vez en BACKUP. La captura del failback que había se borró porque era idéntica a la 34.
-- [ ] Anotar en la sección 7 los datos de la instalación de Proxmox que siguen sin anotar (número de interfaces de red, ISO, USB, BIOS/UEFI, disco y sistema de ficheros); el RAID ya está anotado.
+- [ ] Anotar en la [sección 7](#md502dqthhh.8386) los datos de la instalación de Proxmox que siguen sin anotar (número de interfaces de red, ISO, USB, BIOS/UEFI, disco y sistema de ficheros); el RAID ya está anotado.
 - [ ] Checkmk: revisar el CRIT/WARN de las Linux y repetir el service discovery (solo 2-3 servicios por host).
 - [ ] Próxima sesión: encender primero DC01 (100), esperar unos 2 minutos y después la VM Ansible (111) y el resto.
 - [ ] Pegar en [la 6.3](#md502dqthhh.7851) el /etc/network/interfaces actual de proxmoxAB en lugar del esquema, comprobar si sigue activo ip\_forward (sysctl net.ipv4.ip\_forward) y subir la copia a docs/configuracion/proxmox/interfaces, donde ya hay una versión que hay que comparar con la actual ([sección 6.3](#md502dqthhh.7851)).
@@ -1812,9 +2546,9 @@ Esta sección junta lo que se nos queda para después: una treintena de aprendiz
 - [ ] Rellenar en `config-alta.psd1` el equipo de recepción y la fecha de fin de la Fase 3, y volver a lanzar `ad-05-usuarios.yml` para que deje de avisar.
 - [ ] Guardar en lugar seguro las contraseñas iniciales de las 101 cuentas y borrar `C:\CiberNova\credenciales` en DC01 al acabar las pruebas 1 a 15.
 - [x] Corregir la ruta de `group_vars` en `ansible/README.``md` y en `docs/fase1-ad-dns-dhcp.md`: ahora está en `ansible/inventory/group_vars/`.
-- [ ] Hacer `git pull` antes de tocar nada en la VM Ansible: el repositorio es ahora `~/cibernova/repo` y `group_vars` ha cambiado de sitio.
+- [x] Hacer `git pull` antes de tocar nada en la VM Ansible: el repositorio es ahora `~/cibernova/repo` y `group_vars` ha cambiado de sitio.
 - [ ] Revocar el token de GitHub de la VM Ansible cuando deje de hacer falta; caduca solo a los 30 días.
-- [ ] Arrancar el agente de QEMU de PC01 (servicio QEMU-GA: Servicios, inicio Automático, Iniciar) desde la sesión local; opcionalmente, subir PC01 a 6 GB de RAM y 4 vCPU (ver P47).
+- [ ] Arrancar el agente de QEMU de PC01 (servicio QEMU-GA: Servicios, inicio Automático, Iniciar) desde la sesión local; opcionalmente, subir PC01 a 6 GB de RAM y 4 vCPU (ver [P47](#md502dqthhh.327102)).
 - [ ] Prueba 11: iniciar sesión con izan.moreno fuera de su horario (de lunes a viernes, de 8:00 a 15:00); debe salir el aviso de restricciones de horario. Hay que hacerla después de las 15:00 o justo antes de las 8:00.
 - [ ] Con nuria.sala (Administración): gpresult /r para ver las tres GPO, las unidades G:, S: y H:, la redirección de Documentos y Escritorio a su carpeta personal y la prueba 5 (no ve Nóminas).
 - [ ] Prueba 9: iniciar sesión con javier.lozano y comprobar que se crea su perfil móvil javier.lozano.V6 en Perfiles$.
