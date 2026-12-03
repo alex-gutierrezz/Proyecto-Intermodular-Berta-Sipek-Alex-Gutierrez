@@ -39,6 +39,8 @@
         - { src: datos/usuarios_cibernova.csv,   dest: 'datos\usuarios_cibernova.csv' }
         - { src: datos/config-alta.psd1,         dest: 'datos\config-alta.psd1' }
         - { src: datos/grupos-dl.csv,            dest: 'datos\grupos-dl.csv' }
+        - { src: datos/movimientos.csv,          dest: 'datos\movimientos.csv' }
+        - { src: movimientos-personal.ps1,       dest: movimientos-personal.ps1 }
       loop_control:
         label: "{{ item.src }}"
 

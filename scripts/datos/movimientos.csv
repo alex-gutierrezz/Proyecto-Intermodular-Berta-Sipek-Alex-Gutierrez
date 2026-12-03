@@ -1,0 +1,5 @@
+﻿Id;Tipo;Usuario;Nombre;Apellido1;Apellido2;Departamento;Puesto;Sede;Responsable;GruposAdicionales;Perfil;CuotaPersonal;Observaciones;AccesoTemporal;DiasAcceso
+M1;Baja;ricardo.benito;;;;;;;;;;;;jorge.prieto;30
+M2;CambioDepartamento;yolanda.vera;Yolanda;Vera;Rico;Soporte;Analista QA;Barcelona;No;;Local+Redireccion;2GB;;;
+M3;Alta;lidia.ortega;Lidia;Ortega;Fuentes;Consultoria;Consultora;Madrid;No;Proyecto_Financiero;Local+Redireccion;2GB;;;
+M4;FinBecario;kevin.lopez;Kevin;López;Santiago;Desarrollo;Desarrollador júnior;Barcelona;No;;Local+Redireccion;5GB;;;
