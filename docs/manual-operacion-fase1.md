@@ -7,6 +7,7 @@ Cómo arrancar y parar la infraestructura en orden y qué hacer cuando algo fall
 - Todo se gobierna desde **proxmoxAB** (192.168.202.7). Desde el PC del aula se entra por SSH con Proxmox de salto y, para la web y el RDP («Remote Desktop Protocol»: el escritorio remoto de Windows, que deja ver y manejar el escritorio de un servidor desde otro equipo), con túneles SSH.
 - El inventario real lo da `qm list` en proxmoxAB: identifica cada VM por su nombre y su VMID («Virtual Machine ID»: el número con el que Proxmox identifica cada máquina virtual) antes de arrancarla o pararla.
 - Antes de un cambio que pueda romper algo, snapshot de la VM: `qm snapshot <vmid> antes-de-<cambio>`.
+- La consola noVNC de Proxmox cambia las mayúsculas y algunos símbolos. Para escribir comandos, usar el Shell del nodo (xterm.js) y entrar por SSH en la VM, por ejemplo `ssh alex@192.168.40.5` para la VM Ansible (P52 de la memoria).
 
 ## 2. Arranque ordenado
 
@@ -18,7 +19,7 @@ Desde el 23/11 esto ya no hay que hacerlo a mano: en Proxmox todas las VMs tiene
 2. **FW01 y después FW02.** Son la puerta de enlace de todas las VLAN y el NAT hacia el aula. Esperar a que FW01 tenga las VIP en MASTER antes de seguir; en el arranque automático la espera configurada es de 30 segundos.
 3. **DC01 y después DC02.** Active Directory y DNS. Hasta que no estén, ninguna máquina del dominio autentica. DC01 va primero y lleva la espera más larga, 120 segundos, porque es el que levanta el dominio; DC02 arranca 60 segundos después.
 4. **DHCP01 y DHCP02.** Necesitan el dominio para estar autorizados en AD. Espera de 30 segundos; al arrancar, el failover vuelve solo a Normal.
-5. **FILES01, FILES02 y BACKUP.** Dependen del dominio para los permisos y para las copias. Están en el dominio desde el 23/11, todavía sin roles.
+5. **FILES01, FILES02 y BACKUP.** Dependen del dominio para los permisos y para las copias. FILES01 y FILES02 publican el espacio DFS \\\\cibernova.local\\empresa y lo replican con DFS-R; BACKUP guarda la copia de FILES01 en \\\\BACKUP\\copias.
 6. **Ansible y Checkmk.** Ninguna de las dos da servicio a los usuarios, así que en el arranque automático van en este grupo, después de los servidores. Si vas a lanzar playbooks o a comprobar algo, arranca la VM Ansible a mano en cuanto esté el nodo: está en la VLAN 40 igual que los servidores, así que no necesita los cortafuegos para hablar con ellos.
 7. **WEB01, WEB02, DB01 y DB02.** Último grupo: la web y la base de datos no hacen falta para que el dominio y los ficheros funcionen. Desde el 23/11 arrancan con el DNS apuntando a los DC y su segundo disco montado.
 
@@ -32,11 +33,13 @@ En proxmoxAB, una a una: `qm start <vmid>`, y comprobar con `qm status <vmid>` a
 2. **Cortafuegos.** En la web de FW01, a la que se llega por túnel SSH, en *Virtual IPs: Status*: las cuatro VIP (WAN, LAN, CLIENTES y DMZ) tienen que salir en MASTER, y esas mismas en FW02 en BACKUP. Si aparecen en MASTER en los dos a la vez es que no se ven entre ellos: hay que mirar el enlace de sincronización de la VLAN 99.
 3. **Dominio.** En DC01, en PowerShell: `repadmin /replsummary` tiene que dar 0 errores en los dos sentidos, y `dcdiag /q` no debe imprimir nada, porque solo saca los fallos. Desde la VM Ansible vale también `ansible-playbook playbooks/ad-99-verificar.yml`, que es el que usamos el 16/11.
 4. **DHCP.** En DHCP01, en PowerShell: `Get-DhcpServerv4Failover` tiene que mostrar la relación CN-DHCP01-DHCP02 en estado *Normal*, y `Get-DhcpServerv4Scope`, el ámbito activo. Si sale como comunicación interrumpida, es que el otro DHCP todavía no está arriba.
-5. **Todo junto.** Desde el PC del aula, abrir el túnel `-L 8080:192.168.40.20:80` y entrar en el sitio cibernova de Checkmk: ningún host ni servicio en rojo. Es la comprobación que lo resume todo, pero tarda un par de minutos en refrescar.
+5. **Web.** Desde la VM Ansible, `curl -I http://192.168.100.30` y `curl -I http://192.168.100.31`: los dos tienen que responder HTTP 200.
+6. **Base de datos.** En DB02, `sudo mariadb -e "SHOW REPLICA STATUS\G"`: Slave\_IO\_Running y Slave\_SQL\_Running en Yes y Seconds\_Behind\_Master a 0.
+7. **Ficheros.** En FILES01 y FILES02, `Get-Service DFSR` tiene que salir en Running, y desde CN-PC01 se tiene que abrir \\\\cibernova.local\\empresa.
+8. **Hora.** En las Linux del dominio, `timedatectl timesync-status` tiene que mostrar dc01 como servidor; en los Windows, `w32tm /query /status` tiene que mostrar DC01 o DC02 como origen.
+9. **Todo junto.** Desde el PC del aula, abrir el túnel `-L 8080:192.168.40.20:80` y entrar en el sitio cibernova de Checkmk: ningún host ni servicio en rojo. El túnel pasa por Proxmox porque 192.168.40.20 (Checkmk, VLAN 40) no se alcanza directamente desde el aula, y se usa el puerto 8080 porque sin permisos de administrador no se pueden abrir puertos bajos como el 80. Es la comprobación que lo resume todo, pero tarda un par de minutos en refrescar. La dirección es http://localhost:8080/cibernova/. Si el ssh del PC del aula se niega a leer su fichero config por los permisos, se añade -F NUL: ssh -F NUL -L 8080:192.168.40.20:80 root@192.168.202.7 (P57 de la memoria). Al cierre de la Fase 1 quedan tres avisos conocidos que no hay que tocar: la temperatura y el NTP Time de proxmoxAB y la hora de DC01 ([sección 10 de la memoria](memoria-fase1.md#10-monitorización-con-checkmk)).
 
 **Si compruebas justo después de arrancar.** La lista sigue el mismo orden que el arranque, con una salvedad: la comprobación de red se lanza desde la VM Ansible, que arranca en el grupo 6. Si vas comprobando a medida que arranca, haz el primer ping desde proxmoxAB (`ping -c3 192.168.40.1`) y repite el resto desde la VM Ansible cuando ya esté arriba.
-
-**Lo que todavía no se comprueba.** FILES01, FILES02 y BACKUP no tienen aún roles de ficheros ni política de copias, y WEB01, WEB02, DB01 y DB02 no tienen Nginx ni MariaDB: de esas máquinas solo se comprueba que arrancan y que Checkmk las ve en verde. Cuando esos servicios estén configurados hay que añadir aquí su comprobación.
 
 ## 4. Parada ordenada
 
@@ -64,9 +67,9 @@ Los comandos de este apartado se lanzan en proxmoxAB. Siempre con apagado ordena
 
 **Se cae el servidor físico.** Cae todo a la vez: es el punto único de fallo que tenemos documentado. La recuperación es reinstalar Proxmox y restaurar las VMs desde las copias.
 
-## 6. Restaurar una VM desde copia de seguridad
+## 6. Restaurar desde copia de seguridad
 
-**La VM BACKUP ya está montada y en el dominio desde el 23/11.** Lo que no está es la política: qué se copia, cada cuánto y dónde se guarda, que sigue *por decidir*. Lo que viene es el procedimiento previsto con las copias de Proxmox, **todavía sin probar**.
+**Copias que existen hoy.** Desde el 30/11 hay una copia de los datos de FILES01 (volumen F:) hecha con Copias de seguridad de Windows Server en \\BACKUP\\copias, y se probó recuperando un fichero borrado ([apartado 11.6 de la memoria](memoria-fase1.md#116-copias-de-seguridad-de-files01-en-backup-3011)). Todavía no está programada y solo guarda la última versión. Para las VMs enteras no hay política de copias: lo que viene a continuación es el procedimiento previsto con las copias de Proxmox, **todavía sin probar**.
 
 1. En proxmoxAB, localizar la copia: `ls -lh /var/lib/vz/dump/`, o el almacenamiento que se acabe decidiendo.
 2. Si se va a sobrescribir una VM que existe, pararla antes con `qm shutdown <vmid>`.
@@ -74,10 +77,16 @@ Los comandos de este apartado se lanzan en proxmoxAB. Siempre con apagado ordena
 4. Revisar `qm config <vmid>`: etiqueta de VLAN, discos y orden de arranque (es justo lo que falló en P2).
 5. Arrancar la VM y pasar las comprobaciones de la sección 3.
 
+**Recuperar ficheros de FILES01 (probado el 30/11).**
+
+1. En FILES01, abrir Copias de seguridad de Windows Server y lanzar el asistente de recuperación: indicar este servidor, la fecha de la copia y las credenciales de cibernova\\svc\_backup (su contraseña está en el vault), y elegir la recuperación de archivos y carpetas. El paso a paso, con capturas, está en el [apartado 11.6 de la memoria](memoria-fase1.md#116-copias-de-seguridad-de-files01-en-backup-3011).
+2. Seleccionar el fichero o la carpeta y restaurarlo en su ubicación original, con la opción de crear copias si ya existe y restaurando las ACL.
+3. Si el asistente da acceso denegado al examinar DATOS (F:), comprobar que CIBERNOVA\\FILES01$ y Admins. del dominio tienen lectura en el recurso compartido y en NTFS de \\BACKUP\\copias (P48 de la memoria).
+
 Hoy las copias viven en el mismo servidor que protegen, así que no sirven si se pierde el host. Hace falta una copia fuera, con la regla 3-2-1.
 
 ## 7. Lo que falta para cerrar este manual
 
-- Decidir dónde se guardan las copias y configurar la política en BACKUP, que ya está en el dominio.
-- Hacer una restauración de prueba y anotar aquí cuánto tardó y qué hizo falta.
+- Programar la copia de FILES01, guardar otra fuera del host Proxmox y decidir la política de copias de las VMs.
+- Probar la restauración de una VM entera desde Proxmox y anotar aquí cuánto tardó y qué hizo falta (la de ficheros ya se probó el 30/11).
 - Apagar y arrancar la infraestructura entera siguiendo las secciones 2 y 4, y corregir lo que no cuadre.
