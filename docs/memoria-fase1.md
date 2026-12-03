@@ -2481,7 +2481,7 @@ Además de la memoria, el enunciado pide una guía de instalación reproducible 
 
 **Qué hicimos**
 
-El manual de operación y las referencias tienen su propia pestaña en este documento y su fichero en el repositorio; el diseño de usuarios y grupos y el script de alta están también en el repositorio. La guía de instalación reproducible del hipervisor, paso a paso, está en la sección 7. Del anexo de necesidades de IA, el documento está en el repositorio como borrador.
+El manual de operación y las referencias tienen su propia pestaña en este documento y su fichero en el repositorio; el diseño de usuarios y grupos y el script de alta están también en el repositorio. La guía de instalación reproducible del hipervisor, paso a paso, está en la sección 7. Del anexo de necesidades de IA, el documento está en el repositorio: [docs/anexo-ia-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-ia-fase1.md).
 
 Documentos que el enunciado pide como entregables propios:
 
