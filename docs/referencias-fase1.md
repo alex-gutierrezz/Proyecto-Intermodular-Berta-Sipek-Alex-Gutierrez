@@ -23,11 +23,14 @@ Fuentes consultadas durante la Fase 1 de CiberNova Solutions. Cada entrada indic
 
 - **Windows Server 2025** — documentación de Microsoft Learn: Active Directory Domain Services, DNS, DHCP con failover, DFS y directivas de grupo. [learn.microsoft.com/windows-server](https://learn.microsoft.com/en-us/windows-server/)
 - **Features on Demand (ISO LOF)** — qué contiene la imagen de idiomas y características, que al principio confundimos con la ISO de instalación. [Features on Demand](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-v2--capabilities?view=windows-11) y [Languages overview](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/languages-overview?view=windows-11)
+- **PowerShell** — documentación de Microsoft Learn: los scripts de Active Directory, de alta de usuarios y de pruebas de la Fase 1. [learn.microsoft.com/powershell](https://learn.microsoft.com/en-us/powershell/)
 
 ## 5. Linux y automatización
 
 - **Ubuntu Server 24.04 LTS** — documentación oficial del sistema base de las VMs Linux. [ubuntu.com/server/docs](https://ubuntu.com/server/docs/)
 - **Ansible Core 2.16.3** — documentación oficial: inventario, playbooks, idempotencia, conexión WinRM y Ansible Vault. [docs.ansible.com](https://docs.ansible.com/)
+- **systemd-timesyncd** — manual oficial del servicio que sincroniza la hora de las Linux (límite de distancia raíz incluido). [freedesktop.org](https://www.freedesktop.org/software/systemd/man/latest/systemd-timesyncd.service.html)
+- **SSSD** — documentación oficial: el servicio que permite a las Linux del dominio reconocer a los usuarios y grupos de Active Directory. [sssd.io/docs](https://sssd.io/docs/)
 
 ## 6. Monitorización
 
@@ -48,5 +51,3 @@ Fuentes consultadas durante la Fase 1 de CiberNova Solutions. Cada entrada indic
 - **Ubuntu Server 24.04 LTS** — descarga oficial. [ubuntu.com/download/server](https://ubuntu.com/download/server)
 
 ---
-
-Los enlaces llevan a la página principal de cada documentación, no a un apartado concreto, porque son las versiones las que cambian de sitio los apartados. Conviene abrirlos antes de entregar para comprobar que siguen vivos.

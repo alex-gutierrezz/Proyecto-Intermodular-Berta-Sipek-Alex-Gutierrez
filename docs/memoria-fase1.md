@@ -2481,13 +2481,13 @@ Además de la memoria, el enunciado pide una guía de instalación reproducible 
 
 **Qué hicimos**
 
-El manual de operación y las referencias tienen su propia pestaña en este documento y su fichero en el repositorio; el diseño de usuarios y grupos y el script de alta están también en el repositorio. La guía de instalación reproducible del hipervisor, paso a paso, está en la sección 7. Del anexo de necesidades de IA, aquí solo describimos su contenido \[CONFIRMAR: dónde está el documento y en qué estado\].
+El manual de operación y las referencias tienen su propia pestaña en este documento y su fichero en el repositorio; el diseño de usuarios y grupos y el script de alta están también en el repositorio. La guía de instalación reproducible del hipervisor, paso a paso, está en la sección 7. Del anexo de necesidades de IA, el documento está en el repositorio como borrador.
 
 Documentos que el enunciado pide como entregables propios:
 
 - **Manual de operación y plan de recuperación:** cómo arrancar y parar la infraestructura en orden (DC antes que el resto), y cómo restaurar una VM desde backup. Más información en la pestaña Manual de operación. En GitHub: [docs/manual-operacion-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/manual-operacion-fase1.md).
 - **Inventario de usuarios y grupos (Anexo I):** diagrama de OU y de anidamiento AGDLP, matriz de permisos (carpetas en filas, grupos en columnas), script de alta y movimientos de personal, evidencias de las 15 pruebas. En GitHub: [docs/anexo-i-usuarios-grupos-permisos.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-i-usuarios-grupos-permisos.md) (diseño) y [scripts/alta-usuarios.ps1](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/alta-usuarios.ps1) (script de alta).
-- **Anexo de necesidades de IA:** métricas que genera Checkmk, tareas repetitivas detectadas e ideas para la Fase 2.
+- **Anexo de necesidades de IA:** métricas que genera Checkmk, tareas repetitivas detectadas e ideas para la Fase 2. En GitHub: [docs/anexo-ia-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-ia-fase1.md).
 - **Referencias:** documentación oficial consultada (Proxmox, Ansible, Checkmk, Microsoft). Más información en Referencias. En GitHub: [docs/referencias-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/referencias-fase1.md).
 
 ## 16. Aprendizajes, pendientes y riesgos

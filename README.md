@@ -14,6 +14,7 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | [`docs/fase1-ad-dns-dhcp.md`](docs/fase1-ad-dns-dhcp.md) | Guía de Active Directory, DNS y DHCP con Ansible: orden de ejecución, seguridad y problemas típicos |
 | [`docs/anexo-i-usuarios-grupos-permisos.md`](docs/anexo-i-usuarios-grupos-permisos.md) | Diseño del Anexo I: OUs, grupos AGDLP y matriz de permisos |
 | [`docs/manual-operacion-fase1.md`](docs/manual-operacion-fase1.md) | Manual de operación de la Fase 1 |
+| [`docs/anexo-ia-fase1.md`](docs/anexo-ia-fase1.md) | Anexo de necesidades de IA: datos que genera la infraestructura, tareas repetitivas e ideas para la Fase 2 (borrador) |
 | [`docs/verificacion-final-fase1.md`](docs/verificacion-final-fase1.md) | Verificación final de todos los servidores frente a los requisitos de la Fase 1 (02/12) |
 | [`docs/referencias-fase1.md`](docs/referencias-fase1.md) | Referencias consultadas |
 | [`docs/img/fase1/`](docs/img/fase1/) | Capturas que se enlazan desde la memoria |
