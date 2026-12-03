@@ -119,7 +119,7 @@ Apuntamos una fila por cada sesión de clase, también las que no pudimos aprove
 | B17 | 16/11/2026 (lunes, sin clase) | 1. Preparamos 10 playbooks de Ansible para AD, DNS y DHCP. Todos pasan `--syntax-check` y `ansible-lint` (perfil production) y llevan comprobación previa, snapshots pre-ad y `any_errors_fatal`.<br>2. Preparamos DC01: instalamos los drivers VirtIO (`virtio-win-guest-tools.exe`), pusimos la IP fija 192.168.40.10/24 con SConfig y comprobamos WinRM con `Test-WSMan`.<br>3. Con Ansible lanzó `win-00`, `win-01` y [`ad-01-dc01-bosque.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-01-dc01-bosque.yml) solo en DC01 (`--limit cn-dc01`). Así se creó el bosque `cibernova.local` (NetBIOS CIBERNOVA): nivel Windows2025Domain, DC01 con los roles FSMO, DNS con reenviadores, zonas inversas 40, 50 y 100 y registros A/PTR de las Linux.<br>4. Comprobó el dominio con [`ad-99-verificar.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-99-verificar.yml): `failed=0`.<br>5. Apagó las 13 VMs de forma ordenada con `qm shutdown`.<br>6. Documentamos, añadimos el diagrama de red al README y decidimos el lenguaje de los scripts y cómo dar de alta a los usuarios. | 1. [P12](#12-problemas-encontrados-y-soluciones): DC01 no tenía tarjeta de red hasta que instalamos los drivers VirtIO.<br>2. [P13](#12-problemas-encontrados-y-soluciones): en la consola noVNC el teclado cambiaba algunos símbolos.<br>3. [P14](#12-problemas-encontrados-y-soluciones) y [P15](#12-problemas-encontrados-y-soluciones): `dcdiag` dio dos avisos (SYSVOL y SID duplicado). Quedan pendientes de revisar el 17/11.<br>4. [P16](#12-problemas-encontrados-y-soluciones): la VM Ansible no respondió al agente QEMU al apagarla.<br>5. Los playbooks nuevos todavía no están en GitHub. | Hicimos 23 capturas: la preparación de DC01, la creación del dominio y el apagado final. Las subimos el 17/11 a `docs/img/fase1/16-11` y las más importantes están en el [apartado 11.2](#112-preparación-de-dc01-y-creación-del-dominio-1611). |
 | B18 | 17/11/2026 | 1. Escaneamos los anuncios CARP de la red del aula y elegimos el VHID 7, porque ya se usaban el 8 y el 34. 2. Guardó la red de Proxmox en /root/interfaces.pre-firewall, descargó OPNsense 26.7 y comprobó su SHA256. 3. Creó FW01 (113) y FW02 (114): 2 vCPU, 4 GB, 20 GB, arranque automático y 5 tarjetas (WAN en vmbr0 y las VLAN 40, 50, 100 y 99). 4. Instaló OPNsense (UFS) en los dos y configuró por consola la LAN y la WAN: FW01 con 192.168.40.2 y 192.168.202.84, FW02 con 192.168.40.3 y 192.168.202.85. 5. Por la web, con un túnel SSH, pasó el asistente en los dos, activó CLIENTES, DMZ y SYNC con IP fija y creó la regla SYNC. En FW01 añadió una regla flotante TEMPORAL que permite todo desde CLIENTES y DMZ. 6. La red de Proxmox no se tocó: Proxmox sigue siendo el gateway y los firewalls todavía no dan servicio. 7. El 18/11 actualizamos la documentación (bitácora, desfases, decisiones, red, inventario, playbooks, problemas, puntos únicos de fallo, aprendizajes, pendientes y riesgos) y organizamos las 27 capturas en el repositorio. | 1. [P17](#12-problemas-encontrados-y-soluciones) a [P21](#12-problemas-encontrados-y-soluciones): modo live con la LAN en la red del aula, ISO expulsada antes de tiempo, IP de LAN de FW02 sin guardar, dhclient antiguos y URL de reglas con 404. Todos resueltos. 2. No estaba en el plan: el 17/11 tocaba DC02 y las 6 Windows ([D9](#4-desfases-respecto-al-calendario)). 3. [P14](#12-problemas-encontrados-y-soluciones) y [P15](#12-problemas-encontrados-y-soluciones) siguen sin revisar. 4. La sesión web de FW01 caducó al final: hay que volver a entrar. | Hicimos 27 capturas de la instalación y la configuración de los firewalls. Están en docs/img/fase1/17-11/04-firewalls y las más importantes en el [apartado 6.4](#64-firewalls-opnsense-en-alta-disponibilidad-1711). |
 | B19 | 19/11/2026 | 1. Firewalls: HA en FW01 (estados por SYNC y configuración hacia 192.168.99.2), VIP CARP (WAN con VHID 7; LAN, CLIENTES y DMZ con VHID 40, 50 y 100) y NAT de salida híbrido hacia la VIP 192.168.202.86. 2. Corte de red en Proxmox con un script para aplicar y otro para volver atrás: vmbr1.40 pasa a la .4, se quitan vmbr1.100 y las reglas MASQUERADE y se añaden rutas a las VLAN 50 y 100 por la .40.1. Inventario de Ansible actualizado y relay de Proxmox comentado en [cibernova-dominio.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/cibernova-dominio.yml). 3. Pruebas: ping desde Proxmox a todas las redes, Internet desde la VM Ansible y failover apagando FW01 sin perder ningún paquete; al encenderlo, FW01 recupera el MASTER. 4. DC02: drivers, IP .11, WinRM y nombre por qm guest exec desde Proxmox; SID distinto del de DC01; promovido con Ansible y replicando con 0 errores de 5. 5. DHCP01 (.12) y DHCP02 (.13) preparados igual; estructura de AD con ad-03, unión al dominio con ad-04 y DHCP con failover LoadBalance 50/50 en estado Normal (ámbito de la VLAN 50, de la .20 a la .250). 6. Redimensionado de RAM y CPU de 9 VMs, de una en una, y [proxmox-vms-windows.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/proxmox-vms-windows.yml) actualizado con los valores reales. 7. El 20/11 actualizamos la documentación y organizamos las 24 capturas nuevas en el repositorio. | 1. [P22](#12-problemas-encontrados-y-soluciones) a [P27](#12-problemas-encontrados-y-soluciones): cookie compartida en localhost, sincronización lanzada antes de cargar la página, avisos post-down, teclado de noVNC, playbook cortado al reconectar la consola y vault pedido en comprobaciones rápidas. 2. Falta el relay DHCP: todavía ningún cliente ha recibido IP. 3. [P15](#12-problemas-encontrados-y-soluciones) resuelto (los SID son distintos); [P14](#12-problemas-encontrados-y-soluciones) sigue sin revisar. | 24 capturas nuevas en docs/img/fase1/19-11. Las más importantes están en los apartados [6.4](#64-firewalls-opnsense-en-alta-disponibilidad-1711), [8.1](#81-redimensionado-de-ram-y-cpu-1911) y [11.3](#113-dc02-estructura-de-ad-y-dhcp-con-failover-1911). |
-| B20 | 23/11/2026  | 1. Comprobaciones antes de tocar nada: que proxmoxAB llegaba a todas las redes, qué VMs tenían el arranque automático puesto y qué snapshots había. Así vimos que DHCP01 y DHCP02 estaban apagadas; al encenderlas, el failover del DHCP volvió a estado Normal. 2. Dominio verificado con qm guest exec: dcdiag /q y repadmin /replsummary sin errores en DC01 y DC02. 3. Relay DHCP de la VLAN 50 en OPNsense, en FW01 y sincronizado a FW02, dependiente de la VIP 192.168.50.1: el cliente de prueba (VM 120) recibió 192.168.50.20. 4. FILES01 (.30), FILES02 (.31) y BACKUP (.50) preparadas y unidas al dominio con unión offline (djoin), en OU=Servidores. 5. Checkmk: 16 hosts con agente, grupos por carpeta, umbrales, periodos 24X7 y Weekend\_backup, servicios de Windows vigilados y dos dashboards. DC01 pasa a sincronizar la hora con es.pool.ntp.org. 6. Arranque automático ordenado en Proxmox y copia de la configuración de FW01 y FW02, guardada fuera del repositorio. 7. Bloque Linux: agente QEMU en las seis, DNS de las Linux hacia los DC y segundos discos de WEB y DB con LVM. 8. Playbooks [web-01-nginx-sftp.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/web-01-nginx-sftp.yml) y [db-01-mariadb-replica.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/db-01-mariadb-replica.yml) escritos, pendientes de lanzar. | Siete incidencias, anotadas como [P28](#12-problemas-encontrados-y-soluciones) a [P34](#12-problemas-encontrados-y-soluciones) (F12 a F18 en el diario de la sesión). Se cierran [P3](#12-problemas-encontrados-y-soluciones), [P4](#12-problemas-encontrados-y-soluciones), [P14](#12-problemas-encontrados-y-soluciones) y [P16](#12-problemas-encontrados-y-soluciones).  | 6 capturas de la sesión (red del nodo, arranque de DC01, relay y su log, y los dos dashboards), pendientes de subir al repositorio. |
+| B20 | 23/11/2026  | 1. Comprobaciones antes de tocar nada: que proxmoxAB llegaba a todas las redes, qué VMs tenían el arranque automático puesto y qué snapshots había. Así vimos que DHCP01 y DHCP02 estaban apagadas; al encenderlas, el failover del DHCP volvió a estado Normal. 2. Dominio verificado con qm guest exec: dcdiag /q y repadmin /replsummary sin errores en DC01 y DC02. 3. Relay DHCP de la VLAN 50 en OPNsense, en FW01 y sincronizado a FW02, dependiente de la VIP 192.168.50.1: el cliente de prueba (VM 120) recibió 192.168.50.20. 4. FILES01 (.30), FILES02 (.31) y BACKUP (.50) preparadas y unidas al dominio con unión offline (djoin), en OU=Servidores. 5. Checkmk: 16 hosts con agente, grupos por carpeta, umbrales, periodos 24X7 y Weekend\_backup, servicios de Windows vigilados y dos dashboards. DC01 pasa a sincronizar la hora con es.pool.ntp.org. 6. Arranque automático ordenado en Proxmox y copia de la configuración de FW01 y FW02, guardada fuera del repositorio. 7. Bloque Linux: agente QEMU en las seis, DNS de las Linux hacia los DC y segundos discos de WEB y DB con LVM. 8. Playbooks [web-01-nginx-sftp.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/web-01-nginx-sftp.yml) y [db-01-mariadb-replica.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/db-01-mariadb-replica.yml) escritos, pendientes de lanzar. | Siete incidencias, anotadas como [P28](#12-problemas-encontrados-y-soluciones) a [P34](#12-problemas-encontrados-y-soluciones) (F12 a F18 en el diario de la sesión). Se cierran [P3](#12-problemas-encontrados-y-soluciones), [P4](#12-problemas-encontrados-y-soluciones), [P14](#12-problemas-encontrados-y-soluciones) y [P16](#12-problemas-encontrados-y-soluciones).  | 6 capturas de la sesión (red del nodo, arranque de DC01, relay y su log, y los dos dashboards), en `docs/img/fase1/23-11/`. |
 | B21 | 24/11/2026 | 1. Escribimos el script de alta scripts/alta-usuarios.ps1 con sus datos (el CSV del profesorado sin tocar, config-alta.psd1 con lo que el CSV no trae y grupos-dl.csv con los 62 DL\_) y el playbook ad-05-usuarios.yml, que lo copia a DC01 y lo ejecuta.<br>2. Antes de tocar el dominio real lo probamos en uno aislado: la VM 900 TEST-AD, clon de DC01 desde el snapshot pre-ad, en la VLAN 999 sin salida ni vecinos. Salió bien: 101 cuentas, 28 grupos G\_, 62 DL\_ y 0 errores; también probó los movimientos por CSV y las carpetas personales. La VM se eliminó al terminar.<br>3. Snapshots pre-usuarios en DC01 y DC02 antes de ejecutar en cibernova.local.<br>4. Alta en el dominio real: simulación (193 cambios), ejecución real (363 cambios, 101 cuentas creadas, 2 avisos, 0 errores) y segunda pasada sin ningún cambio, que es la prueba de que el script es idempotente.<br>5. Verificación con pertenencia efectiva (contando los grupos anidados): las pruebas 1 a 6, 11, 13 y 14 del Anexo I, la PSO de 15 caracteres solo en Dirección, Sistemas y las cuentas adm., auditor.ext y svc\_ia deshabilitadas, y la replicación a DC02 con 89 usuarios y 62 DL\_.<br>6. Repositorio de la VM Ansible unificado con GitHub: a partir de ahora se trabaja en \~/cibernova/repo, con cuatro commits del día y group\_vars junto al inventario.<br>7. `web-01-nginx-sftp.yml` lanzado en WEB01 y WEB02, dos veces, usuario SFTP `deploy` enjaulado en el grupo `sftpusers` y rsync de WEB01 a WEB02 cada 5 minutos. Comprobado en las máquinas: registro de las tareas en el mismo orden que el playbook, `60-sftp-cibernova.conf` con fecha del 24/11 a las 16:30, nginx respondiendo en las dos y el cron del rsync programado. | 1. [P35](#12-problemas-encontrados-y-soluciones) a [P40](#12-problemas-encontrados-y-soluciones): el objeto en memoria tras mover una cuenta de OU, group\_vars fuera del inventario, el repositorio de la VM sin remoto, los ficheros subidos en la carpeta equivocada, el token de GitHub de solo lectura y el agente QEMU durante el snapshot. 2. Quedan 2 avisos en cada ejecución: faltan por decidir el equipo de recepción y la fecha de fin de la Fase 3 en config-alta.psd1. 3. Las pruebas 7 a 10, 12 y 15 del Anexo I dependen de las carpetas, ABE, perfiles y cuotas, así que esperan a FILES01 ([S4](#14-plan-para-lo-que-queda-de-trimestre)). | 13 capturas nuevas en docs/img/fase1/24-11/11-alta-usuarios. Están en el [apartado 11.4](#114-alta-de-usuarios-grupos-y-permisos-2411). |
 | B22 | 26/11/2026 | 1. Creamos el puesto cliente PC01 (VM 115) para probar el dominio desde la VLAN 50 con Windows 11 Enterprise. La cuenta de equipo CN-PC01 se creó antes en OU=Puestos,OU=Equipos,OU=CiberNova. 2. Directivas de grupo (GPO) con ad-06-gpo.yml y scripts/gpo-cibernova.ps1: CN-U-Unidades, CN-U-Redireccion (Documentos y Escritorio van a \\\\cibernova.local\\empresa\\Personales\\%USERNAME%) y CN-C-Puestos (configuración de los equipos). La segunda ejecución da 0 cambios y GPMC (consola de directivas de grupo) no muestra errores. 3. Perfiles en FILES01: recurso Perfiles$ en F:\\Perfiles con ABE, fuera de la carpeta replicada por DFS-R. Creamos el perfil obligatorio de recepcion.bcn a partir del perfil Default y pusimos el ProfilePath de Dirección, Comercial y recepcion.bcn en AD. 4. Con linux-01-dominio.yml unimos DB01, DB02 y CMK a cibernova.local con realmd y SSSD (los servicios de Linux que permiten iniciar sesión con cuentas del dominio), en OU=Servidores. Las cuentas de equipo se crean en DC01 sin guardar credenciales de administrador en el Linux. Solo G\_Adm\_Sistemas (cuentas adm.) puede iniciar sesión y usar sudo; alex sigue entrando solo con clave. WEB01 y WEB02 quedan fuera del dominio a propósito, porque están en la DMZ. 5. Con files-01-dfs.yml creamos el espacio de nombres \\\\cibernova.local\\empresa con sus carpetas DFS y el grupo de replicación DFS-R CN-Empresa; FILES02 terminó la replicación inicial. | 1. Cinco incidencias, anotadas como [P41](#12-problemas-encontrados-y-soluciones) a [P45](#12-problemas-encontrados-y-soluciones): una variable de PowerShell que pisaba a otra, DFSR sin su proveedor WMI, las rutas UNC en -e, /run/sshd y el ProfilePath de las cuentas especiales. 2. Antes de cambiar el dominio hicimos el snapshot pre\_dominio en CMK, DB01 y DB02. La réplica de MariaDB sigue sin retraso. 3. Almacenamiento local-lvm: 243 GiB usados de 1.523 GiB (16 %); hay unos 1.121 GiB asignados a discos de VMs y quedan unos 400 GiB sin repartir. Los 19 snapshots suman 1.000 GiB nominales, pero solo ocupan los bloques que cambian. 4. La unidad H: no sale de una GPO, sino del atributo HomeDirectory que pone alta-usuarios.ps1. | No hay capturas de ese dia |
 | B23 | 27/11/2026 | 1. Relanzamos files-01-dfs.yml completo, ya con la variable corregida. Quedaron aplicados los permisos NTFS por grupos DL\_, el espacio de nombres \\\\cibernova.local\\empresa, la replicación DFS-R CN-Empresa y una cuota automática de 2 GB en Personales. La comprobación final fue igual en FILES01 y FILES02: 132 carpetas (43 de estructura y 89 personales), ABE activo, DFSR en ejecución, espacio DFS accesible y 99 GB libres en F:. 2. Lanzamos ad-05-usuarios.yml con ruta\_personales y ruta\_perfiles en JSON: terminó con 0 Errores. Se crearon las 89 carpetas personales en \\\\cibernova.local\\empresa\\Personales, replicadas en los dos servidores (el usuario con Modificar; G\_Adm\_Sistemas y SYSTEM con Control total), y en AD quedaron correctos HomeDirectory y HomeDrive H:, el ProfilePath de los perfiles móviles de Dirección y Comercial y el del perfil obligatorio de recepcion.bcn. 3. Cuotas FSRM (límites de espacio por carpeta), con aviso al 90 %: 500 MB en 4 carpetas (Becarios), 5 GB en 20 (Desarrollo y Sistemas) y 2 GB en 65 (el resto), igual en FILES01 y FILES02. 4. PC01: instalamos los drivers VirtIO y el agente de QEMU (virtio-win-guest-tools) y comprobamos el DHCP por relay (IP 192.168.50.135, puerta de enlace 192.168.50.1, DNS 192.168.40.10 y .11, concesión activa en DHCP01). Lo unimos al dominio como CN-PC01 con unión offline (djoin): en DC01 generamos el fichero reutilizando la cuenta de equipo de OU=Puestos, en PC01 lo aplicamos con djoin /requestODJ y reiniciamos, y después borramos el fichero de los dos equipos. Desde DC01 comprobamos que CN-PC01 inició sesión y que está en el DNS como CN-PC01.cibernova.local (192.168.50.135). En el reinicio Windows instaló actualizaciones durante unos 25 minutos, y dejamos el arranque de la VM con el disco primero (scsi0) y después los CD. | 1. [P46](#12-problemas-encontrados-y-soluciones) y [P47](#12-problemas-encontrados-y-soluciones): las cuotas especiales que no se aplicaban y el agente de QEMU de PC01 que no arranca tras la actualización. 2. Las pruebas con usuarios del dominio no se llegaron a hacer: PC01 quedó en la pantalla de inicio de sesión. 3. Las contraseñas iniciales de las cuentas de prueba siguen en C:\\CiberNova\\credenciales de DC01, hasta acabar las pruebas. | 8 capturas del día: 01 a 06, drivers VirtIO y agente de QEMU en PC01; 07, la actualización de Windows; 08, PC01 tras unirse al dominio.&#32; |
@@ -1039,7 +1039,7 @@ Para no crear a mano siete VMs Windows iguales, el playbook [`proxmox-vms-window
 
 Primera y segunda ejecución. La segunda no cambia nada, lo que demuestra la idempotencia:
 
-*(Captura pendiente de subir al repositorio: Figura 9.5.2.)*
+![Lanzamiento de proxmox-vms-windows.yml con --ask-vault-pass](img/fase1/12-11/09-proxmox-playbook-inicio.png)
 
 *Figura 9.5.2.* Lanzamiento del playbook desde la VM Ansible con `--ask-vault-pass` (pide la contraseña del vault porque `vault.yml` se carga para todos los hosts).
 
@@ -1725,15 +1725,15 @@ Como la copia no debe ocupar el disco de sistema de BACKUP, el destino es un dis
 
 La VM 110 solo tenía el disco de sistema de 60 GB, así que desde su apartado Hardware le añadimos en caliente (sin apagarla) un disco SCSI 1 de 100 GiB en local-lvm, con Discard (opción que devuelve al almacenamiento el espacio liberado).
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.1.)*
+![Figura 11.6.1](img/fase1/30-11/11-copias/01-backup-hardware-antes.jpg)
 
 *Figura 11.6.1. Hardware de la VM 110 (BACKUP) en Proxmox, con un único disco de sistema de 60 GB.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.2.)*
+![Figura 11.6.2](img/fase1/30-11/11-copias/02-backup-agregar-disco-100G.jpg)
 
 *Figura 11.6.2. Alta del segundo disco en Proxmox: SCSI 1, almacenamiento local-lvm, 100 GiB y la opción Discard.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.3.)*
+![Figura 11.6.3](img/fase1/30-11/11-copias/03-backup-hardware-scsi1.jpg)
 
 *Figura 11.6.3. El disco scsi1 de 100 GB añadido en caliente a la VM.*
 
@@ -1741,23 +1741,23 @@ La VM 110 solo tenía el disco de sistema de 60 GB, así que desde su apartado H
 
 Como Windows muestra el disco nuevo sin conexión, en Administración de discos lo pusimos en línea, lo inicializamos con GPT (el formato actual de tabla de particiones) y creamos un volumen simple con todo el espacio, en NTFS, con formato rápido, letra F: y etiqueta copias.
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.4.)*
+![Figura 11.6.4](img/fase1/30-11/11-copias/04-backup-disco1-desactivado.jpg)
 
 *Figura 11.6.4. Administración de discos de BACKUP con el Disco 1 sin conexión.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.5.)*
+![Figura 11.6.5](img/fase1/30-11/11-copias/05-backup-inicializar-gpt.jpg)
 
 *Figura 11.6.5. Inicialización del Disco 1 con tabla de particiones GPT.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.6.)*
+![Figura 11.6.6](img/fase1/30-11/11-copias/06-backup-formato-ntfs-copias.jpg)
 
 *Figura 11.6.6. Formato rápido NTFS con la letra F: y la etiqueta copias.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.7.)*
+![Figura 11.6.7](img/fase1/30-11/11-copias/07-backup-resumen-volumen.jpg)
 
 *Figura 11.6.7. Resumen del asistente de nuevo volumen simple.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.8.)*
+![Figura 11.6.8](img/fase1/30-11/11-copias/08-backup-volumen-F-creado.jpg)
 
 *Figura 11.6.8. Volumen copias (F:) disponible, con 99,98 GB.*
 
@@ -1774,43 +1774,43 @@ Para que al destino solo accedan las cuentas que lo necesitan, creamos `F:\copia
 | SYSTEM y Administradores (de BACKUP) | — | Control total |
 | CREATOR OWNER (quien crea cada elemento) | — | Control total, solo en subcarpetas y archivos |
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.9.)*
+![Figura 11.6.9](img/fase1/30-11/11-copias/09-backup-carpeta-copias.jpg)
 
 *Figura 11.6.9. Carpeta F:\\copias creada.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.10.)*
+![Figura 11.6.10](img/fase1/30-11/11-copias/10-backup-compartir-copias.jpg)
 
 *Figura 11.6.10. Uso compartido avanzado de la carpeta con el nombre copias.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.11.)*
+![Figura 11.6.11](img/fase1/30-11/11-copias/11-backup-seleccionar-grupos.jpg)
 
 *Figura 11.6.11. Selección de los grupos que van a tener permisos.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.12.)*
+![Figura 11.6.12](img/fase1/30-11/11-copias/12-backup-recurso-permiso-adm-sistemas.jpg)
 
 *Figura 11.6.12. Permiso de recurso compartido de G\_Adm\_Sistemas: control total.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.13.)*
+![Figura 11.6.13](img/fase1/30-11/11-copias/13-backup-recurso-permiso-svc-backup.jpg)
 
 *Figura 11.6.13. Permiso de recurso compartido de G\_Svc\_Backup: cambiar.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.14.)*
+![Figura 11.6.14](img/fase1/30-11/11-copias/14-backup-recurso-copias-compartido.jpg)
 
 *Figura 11.6.14. Recurso publicado como \\\\BACKUP\\copias, ya sin el grupo Todos.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.15.)*
+![Figura 11.6.15](img/fase1/30-11/11-copias/15-backup-ntfs-adm-sistemas-control-total.jpg)
 
 *Figura 11.6.15. Permisos NTFS sin herencia y sin las entradas de Usuarios, con control total para G\_Adm\_Sistemas.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.16.)*
+![Figura 11.6.16](img/fase1/30-11/11-copias/16-backup-ntfs-svc-backup-modificar.jpg)
 
 *Figura 11.6.16. Permiso NTFS de G\_Svc\_Backup: modificar.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.17.)*
+![Figura 11.6.17](img/fase1/30-11/11-copias/17-backup-ntfs-permisos-finales.jpg)
 
 *Figura 11.6.17. Lista final de permisos NTFS de F:\\copias.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.18.)*
+![Figura 11.6.18](img/fase1/30-11/11-copias/18-backup-seguridad-copias-final.jpg)
 
 *Figura 11.6.18. Pestaña Seguridad de la carpeta al terminar.*
 
@@ -1820,19 +1820,19 @@ Para que la copia no dependa de la cuenta personal de un administrador, usamos l
 
 Después, como FILES01 no puede copiar sin la herramienta, le instalamos con el asistente de roles y características la característica Copias de seguridad de Windows Server.
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.19.)*
+![Figura 11.6.19](img/fase1/30-11/11-copias/19-files01-asistente-servidor-destino.jpg)
 
 *Figura 11.6.19. Selección del servidor FILES01.cibernova.local en el asistente de roles y características.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.20.)*
+![Figura 11.6.20](img/fase1/30-11/11-copias/20-files01-caracteristica-copias-windows-server.jpg)
 
 *Figura 11.6.20. Característica Copias de seguridad de Windows Server marcada.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.21.)*
+![Figura 11.6.21](img/fase1/30-11/11-copias/21-files01-confirmar-instalacion.jpg)
 
 *Figura 11.6.21. Confirmación de la instalación.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.22.)*
+![Figura 11.6.22](img/fase1/30-11/11-copias/22-files01-instalacion-correcta.png)
 
 *Figura 11.6.22. Instalación de la característica completada.*
 
@@ -1846,43 +1846,43 @@ Para disponer de una primera copia válida, la lanzamos a mano desde la consola 
 
 La copia usa VSS (instantáneas de volumen, que permiten copiar ficheros aunque estén en uso) y termina correctamente con 123,75 MB. El resultado es un fichero .vhdx (disco virtual) dentro de `F:\copias\WindowsImageBackup\FILES01\Backup 2026-11-30 175426`.
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.23.)*
+![Figura 11.6.23](img/fase1/30-11/11-copias/23-files01-consola-wbadmin.png)
 
 *Figura 11.6.23. Consola de Copias de seguridad de Windows Server, en Copia de seguridad local.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.24.)*
+![Figura 11.6.24](img/fase1/30-11/11-copias/24-files01-copia-unica-opciones.png)
 
 *Figura 11.6.24. Hacer copia de seguridad una vez, con la opción de opciones diferentes.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.25.)*
+![Figura 11.6.25](img/fase1/30-11/11-copias/25-files01-configuracion-personalizada.png)
 
 *Figura 11.6.25. Tipo de copia personalizada.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.26.)*
+![Figura 11.6.26](img/fase1/30-11/11-copias/26-files01-elemento-datos-F.png)
 
 *Figura 11.6.26. Selección del volumen DATOS (F:).*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.27.)*
+![Figura 11.6.27](img/fase1/30-11/11-copias/27-files01-elementos-seleccionados.png)
 
 *Figura 11.6.27. Elementos incluidos en la copia.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.28.)*
+![Figura 11.6.28](img/fase1/30-11/11-copias/28-files01-destino-carpeta-remota.png)
 
 *Figura 11.6.28. Destino en carpeta compartida remota.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.29.)*
+![Figura 11.6.29](img/fase1/30-11/11-copias/29-files01-confirmacion-copia.jpg)
 
 *Figura 11.6.29. Confirmación de la copia antes de lanzarla.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.30.)*
+![Figura 11.6.30](img/fase1/30-11/11-copias/30-files01-progreso-copia.png)
 
 *Figura 11.6.30. Progreso de la copia.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.31.)*
+![Figura 11.6.31](img/fase1/30-11/11-copias/31-files01-copia-completada.png)
 
 *Figura 11.6.31. Copia completada, con 123,75 MB transferidos.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.32.)*
+![Figura 11.6.32](img/fase1/30-11/11-copias/32-files01-ultima-copia-correcta.png)
 
 *Figura 11.6.32. Última copia correcta el 30/11/2026 a las 18:54.*
 
@@ -1890,27 +1890,27 @@ La copia usa VSS (instantáneas de volumen, que permiten copiar ficheros aunque 
 
 Una copia solo sirve si se puede recuperar, así que borramos `Empresa\Comun\Intercambio\prueba-restauracion.txt` y abrimos el asistente de recuperación. En él indicamos este servidor, la fecha de la copia, las credenciales de svc\_backup y la recuperación de archivos y carpetas. El fichero borrado pasó por la papelera de reciclaje de F:, pero lo recuperamos desde la copia.
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.33.)*
+![Figura 11.6.33](img/fase1/30-11/11-copias/33-files01-fichero-prueba-antes.png)
 
 *Figura 11.6.33. Fichero prueba-restauracion.txt en la carpeta Intercambio antes de borrarlo.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.34.)*
+![Figura 11.6.34](img/fase1/30-11/11-copias/34-files01-fichero-borrado.png)
 
 *Figura 11.6.34. La carpeta Intercambio vacía después de borrar el fichero.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.35.)*
+![Figura 11.6.35](img/fase1/30-11/11-copias/35-files01-recuperar-introduccion.png)
 
 *Figura 11.6.35. Asistente de recuperación, con la copia guardada en este servidor.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.36.)*
+![Figura 11.6.36](img/fase1/30-11/11-copias/36-files01-recuperar-fecha.png)
 
 *Figura 11.6.36. Selección de la fecha de la copia.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.37.)*
+![Figura 11.6.37](img/fase1/30-11/11-copias/37-files01-recuperar-credenciales.png)
 
 *Figura 11.6.37. Petición de credenciales para acceder a la carpeta compartida.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.38.)*
+![Figura 11.6.38](img/fase1/30-11/11-copias/38-files01-recuperar-archivos-carpetas.png)
 
 *Figura 11.6.38. Tipo de recuperación: archivos y carpetas.*
 
@@ -1918,29 +1918,29 @@ Una copia solo sirve si se puede recuperar, así que borramos `Empresa\Comun\Int
 
 Al ir a elegir el fichero, el asistente respondió que no podía examinar DATOS (F:) por acceso denegado. La causa es que, para leer la copia, Windows monta el .vhdx desde el recurso compartido con la cuenta de equipo FILES01$ y con la del administrador que ha iniciado sesión, no con svc\_backup. Por eso dimos lectura, en el recurso compartido y en NTFS, a CIBERNOVA\\FILES01$ y a Admins. del dominio, y volvimos a abrir el asistente. Esa corrección solo añade permisos de lectura.
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.39.)*
+![Figura 11.6.39](img/fase1/30-11/11-copias/39-files01-problema-acceso-denegado.png)
 
 *Figura 11.6.39. Error al examinar la copia: acceso denegado en DATOS (F:).*
 
 Con ese acceso ya pudimos examinar la copia, así que seleccionamos el fichero y lo restauramos en su ubicación original, con la opción de crear copias si ya existe y restaurando las ACL (las listas que indican quién puede acceder). La recuperación terminó correctamente, con 1 KB de 1 KB.
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.40.)*
+![Figura 11.6.40](img/fase1/30-11/11-copias/40-files01-recuperar-seleccion-fichero.png)
 
 *Figura 11.6.40. Selección del fichero que se va a recuperar.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.41.)*
+![Figura 11.6.41](img/fase1/30-11/11-copias/41-files01-recuperar-opciones.png)
 
 *Figura 11.6.41. Opciones de recuperación: ubicación original, crear copias y restaurar los permisos (ACL).*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.42.)*
+![Figura 11.6.42](img/fase1/30-11/11-copias/42-files01-recuperar-confirmacion.png)
 
 *Figura 11.6.42. Confirmación de la recuperación.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.43.)*
+![Figura 11.6.43](img/fase1/30-11/11-copias/43-files01-recuperacion-completada.png)
 
 *Figura 11.6.43. Recuperación completada, con 1 KB de 1 KB.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.6.44.)*
+![Figura 11.6.44](img/fase1/30-11/11-copias/44-files01-fichero-restaurado.png)
 
 *Figura 11.6.44. El fichero de nuevo en la carpeta Intercambio.*
 
@@ -2044,99 +2044,99 @@ Las figuras siguientes son las capturas de cada prueba, en el mismo orden que la
 
 Están en `docs/img/fase1/01-12/pruebas-anexo-i` y el script, en `scripts/pruebas-permisos.ps1`. Cada fichero lleva en el nombre el número de la prueba.
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.1.)*
+![Figura 11.7.1](img/fase1/01-12/pruebas-anexo-i/01-nerea-ruiz-primer-inicio-cambio-contrasena.png)
 
 *Figura 11.7.1. Primer inicio de sesión de nerea.ruiz en CN-PC01: Windows obliga a poner una contraseña nueva.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.2.)*
+![Figura 11.7.2](img/fase1/01-12/pruebas-anexo-i/02-prueba01-nerea-ruiz-codigo-lectura.png)
 
 *Figura 11.7.2. Prueba 1. Acceso efectivo de nerea.ruiz en Desarrollo\\Codigo: solo lectura; crear, escribir y eliminar, denegados.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.3.)*
+![Figura 11.7.3](img/fase1/01-12/pruebas-anexo-i/03-prueba01-nerea-ruiz-becarios-modificar.png)
 
 *Figura 11.7.3. Prueba 1. Acceso efectivo de nerea.ruiz en Desarrollo\\Becarios: crear, escribir y eliminar permitidos (Modificar).*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.4.)*
+![Figura 11.7.4](img/fase1/01-12/pruebas-anexo-i/04-prueba02-adrian-campos-facturacion-denegado.png)
 
 *Figura 11.7.4. Prueba 2. Acceso efectivo de adrian.campos en Administracion\\Facturacion: todo denegado.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.5.)*
+![Figura 11.7.5](img/fase1/01-12/pruebas-anexo-i/05-prueba02-adrian-campos-presupuestos-modificar.png)
 
 *Figura 11.7.5. Prueba 2. Acceso efectivo de adrian.campos en Administracion\\Presupuestos: lectura y escritura permitidas.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.6.)*
+![Figura 11.7.6](img/fase1/01-12/pruebas-anexo-i/06-prueba03-eva-marquez-sanitario-denegado.png)
 
 *Figura 11.7.6. Prueba 3. Acceso efectivo de eva.marquez en Proyectos\\Sanitario: todo denegado.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.7.)*
+![Figura 11.7.7](img/fase1/01-12/pruebas-anexo-i/07-prueba04-daniel-carrasco-sanitario.png)
 
 *Figura 11.7.7. Prueba 4. Acceso efectivo de daniel.carrasco en Sanitario: crear y escribir permitidos.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.8.)*
+![Figura 11.7.8](img/fase1/01-12/pruebas-anexo-i/08-prueba04-daniel-carrasco-financiero.png)
 
 *Figura 11.7.8. Prueba 4. Acceso efectivo de daniel.carrasco en Financiero: crear y escribir permitidos.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.9.)*
+![Figura 11.7.9](img/fase1/01-12/pruebas-anexo-i/09-prueba05-irene-moreno-nominas-denegado.png)
 
 *Figura 11.7.9. Prueba 5. Acceso efectivo de irene.moreno en RRHH\\Nominas: todo denegado.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.10.)*
+![Figura 11.7.10](img/fase1/01-12/pruebas-anexo-i/10-prueba06-rosa-martinez-nominas-lectura.png)
 
 *Figura 11.7.10. Prueba 6. Acceso efectivo de rosa.martinez en Nominas: leer permitido; escribir y eliminar, denegados.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.11.)*
+![Figura 11.7.11](img/fase1/01-12/pruebas-anexo-i/11-prueba07-eva-marquez-buzon-denegado.png)
 
 *Figura 11.7.11. Prueba 7. Acceso efectivo de eva.marquez sobre buzon-adrian.txt, cuyo propietario es Adrián Campos: todo denegado, incluida la lectura.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.12.)*
+![Figura 11.7.12](img/fase1/01-12/pruebas-anexo-i/12-prueba08-eva-marquez-intercambio-lectura.png)
 
 *Figura 11.7.12. Prueba 8. Acceso efectivo de eva.marquez sobre intercambio-adrian.txt: leer permitido; escribir y eliminar, denegados.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.13.)*
+![Figura 11.7.13](img/fase1/01-12/pruebas-anexo-i/13-prueba09-javier-lozano-primer-inicio.png)
 
 *Figura 11.7.13. Prueba 9. Primer inicio de sesión de javier.lozano en CN-PC01: «Se cambió su contraseña».*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.14.)*
+![Figura 11.7.14](img/fase1/01-12/pruebas-anexo-i/14-prueba09-javier-lozano-escritorio.png)
 
 *Figura 11.7.14. Prueba 9. Escritorio de javier.lozano con prueba9.txt antes de cerrar sesión.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.15.)*
+![Figura 11.7.15](img/fase1/01-12/pruebas-anexo-i/15-prueba10-recepcion-fondo-original.png)
 
 *Figura 11.7.15. Prueba 10. Primer inicio de sesión de recepcion.bcn con el fondo original.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.16.)*
+![Figura 11.7.16](img/fase1/01-12/pruebas-anexo-i/16-prueba10-recepcion-fondo-rojo.png)
 
 *Figura 11.7.16. Prueba 10. Fondo cambiado a rojo liso antes de cerrar sesión.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.17.)*
+![Figura 11.7.17](img/fase1/01-12/pruebas-anexo-i/17-prueba10-recepcion-fondo-no-conservado.png)
 
 *Figura 11.7.17. Prueba 10. Segundo inicio de sesión: vuelve el fondo original y el cambio no se ha guardado.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.18.)*
+![Figura 11.7.18](img/fase1/01-12/pruebas-anexo-i/18-prueba11-izan-moreno-fuera-de-horario.png)
 
 *Figura 11.7.18. Prueba 11. izan.moreno fuera de horario: «Tu cuenta tiene restricciones de tiempo que no te dejan iniciar la sesión ahora».*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.19.)*
+![Figura 11.7.19](img/fase1/01-12/pruebas-anexo-i/19-prueba11-izan-moreno-consola-proxmox.jpg)
 
 *Figura 11.7.19. Prueba 11. El mismo aviso visto en la consola de la VM 115 (PC01) en Proxmox.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.20.)*
+![Figura 11.7.20](img/fase1/01-12/pruebas-anexo-i/20-prueba12-cuota-nerea-ruiz-500mb.png)
 
 *Figura 11.7.20. Prueba 12. Cuota de F:\\Empresa\\Personales\\nerea.ruiz en FSRM: límite de 500 MB con la plantilla CN-Personal-500MB.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.21.)*
+![Figura 11.7.21](img/fase1/01-12/pruebas-anexo-i/21-prueba13-hugo-pascual-comercial-lectura.png)
 
 *Figura 11.7.21. Prueba 13. Acceso efectivo de hugo.pascual en Departamentos\\Comercial: leer permitido; crear y escribir, denegados.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.22.)*
+![Figura 11.7.22](img/fase1/01-12/pruebas-anexo-i/22-prueba14-marta-vidal-personal-denegado.png)
 
 *Figura 11.7.22. Prueba 14. Acceso efectivo de marta.vidalr (Marta Vidal Rey) en Personales\\marta.vidal: todo denegado.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.23.)*
+![Figura 11.7.23](img/fase1/01-12/pruebas-anexo-i/23-prueba15-evento-4663-cuenta.png)
 
 *Figura 11.7.23. Prueba 15. Evento 4663 del 01/12/2026 a las 17:07:32 con la cuenta CIBERNOVA\\daniel.carrasco.*
 
-*(Captura pendiente de subir al repositorio: Figura 11.7.24.)*
+![Figura 11.7.24](img/fase1/01-12/pruebas-anexo-i/24-prueba15-evento-4663-objeto.png)
 
 *Figura 11.7.24. Prueba 15. El mismo evento: objeto F:\\Empresa\\Proyectos\\Sanitario\\prueba-p15-sanitario.txt.*
 
