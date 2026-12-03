@@ -17,9 +17,9 @@ El Anexo I pide aplicar cuatro movimientos de personal cuando lo indique el prof
 
 | Fichero | Para qué sirve |
 | --- | --- |
-| [`scripts/datos/movimientos.csv`](../scripts/datos/movimientos.csv) | Un movimiento por fila. Las columnas son las del CSV de la plantilla más `Id`, `Tipo`, `AccesoTemporal` y `DiasAcceso` |
-| [`scripts/movimientos-personal.ps1`](../scripts/movimientos-personal.ps1) | Aplica los movimientos indicados con `-Id`. Sin `-Id` solo enseña el estado |
-| [`scripts/alta-usuarios.ps1`](../scripts/alta-usuarios.ps1) | El mismo script del alta. Ahora tiene en cuenta los movimientos ya hechos |
+| [`scripts/datos/movimientos.csv`](../../../scripts/datos/movimientos.csv) | Un movimiento por fila. Las columnas son las del CSV de la plantilla más `Id`, `Tipo`, `AccesoTemporal` y `DiasAcceso` |
+| [`scripts/movimientos-personal.ps1`](../../../scripts/movimientos-personal.ps1) | Aplica los movimientos indicados con `-Id`. Sin `-Id` solo enseña el estado |
+| [`scripts/alta-usuarios.ps1`](../../../scripts/alta-usuarios.ps1) | El mismo script del alta. Ahora tiene en cuenta los movimientos ya hechos |
 
 ### Decisiones
 
