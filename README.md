@@ -10,15 +10,15 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | Ruta | Contenido |
 | --- | --- |
 | [`Fase 1 — Infraestructura CiberNova (Documentación).pdf`](<Fase 1 — Infraestructura CiberNova (Documentación).pdf>) | La memoria de la Fase 1 en PDF, para leerla o imprimirla sin GitHub |
-| [`docs/memoria-fase1.md`](docs/memoria-fase1.md) | Memoria de la Fase 1: calendario, bitácora, desfases, decisiones técnicas, inventario, problemas y soluciones |
-| [`docs/fase1-ad-dns-dhcp.md`](docs/fase1-ad-dns-dhcp.md) | Guía de Active Directory, DNS y DHCP con Ansible: orden de ejecución, seguridad y problemas típicos |
-| [`docs/anexo-i-usuarios-grupos-permisos.md`](docs/anexo-i-usuarios-grupos-permisos.md) | Diseño del Anexo I: OUs, grupos AGDLP y matriz de permisos |
-| [`docs/manual-operacion-fase1.md`](docs/manual-operacion-fase1.md) | Manual de operación de la Fase 1 |
-| [`docs/anexo-ia-fase1.md`](docs/anexo-ia-fase1.md) | Anexo de necesidades de IA: datos que genera la infraestructura, tareas repetitivas e ideas para la Fase 2 |
-| [`docs/verificacion-final-fase1.md`](docs/verificacion-final-fase1.md) | Verificación final de todos los servidores frente a los requisitos de la Fase 1 (02/12) |
-| [`docs/referencias-fase1.md`](docs/referencias-fase1.md) | Referencias consultadas |
+| [`docs/fase1/memoria-fase1.md`](docs/fase1/memoria-fase1.md) | Memoria de la Fase 1: calendario, bitácora, desfases, decisiones técnicas, inventario, problemas y soluciones |
+| [`docs/fase1/guia-ad-dns-dhcp.md`](docs/fase1/guia-ad-dns-dhcp.md) | Guía de Active Directory, DNS y DHCP con Ansible: orden de ejecución, seguridad y problemas típicos |
+| [`docs/fase1/anexos/anexo-i-usuarios-grupos-permisos.md`](docs/fase1/anexos/anexo-i-usuarios-grupos-permisos.md) | Diseño del Anexo I: OUs, grupos AGDLP y matriz de permisos |
+| [`docs/fase1/manual-operacion-fase1.md`](docs/fase1/manual-operacion-fase1.md) | Manual de operación de la Fase 1 |
+| [`docs/fase1/anexos/anexo-ia-fase1.md`](docs/fase1/anexos/anexo-ia-fase1.md) | Anexo de necesidades de IA: datos que genera la infraestructura, tareas repetitivas e ideas para la Fase 2 |
+| [`docs/fase1/verificacion-final-fase1.md`](docs/fase1/verificacion-final-fase1.md) | Verificación final de todos los servidores frente a los requisitos de la Fase 1 (02/12) |
+| [`docs/fase1/referencias-fase1.md`](docs/fase1/referencias-fase1.md) | Referencias consultadas |
 | [`docs/img/fase1/`](docs/img/fase1/) | Capturas que se enlazan desde la memoria |
-| [`docs/historico/propuesta-inicial.pdf`](docs/historico/propuesta-inicial.pdf) | Propuesta inicial de la Fase 1, superada por el diseño actual (ver [«Propuesta inicial» en la sección 4 de la memoria](docs/memoria-fase1.md#4-desfases-respecto-al-calendario)) |
+| [`docs/historico/propuesta-inicial.pdf`](docs/historico/propuesta-inicial.pdf) | Propuesta inicial de la Fase 1, superada por el diseño actual (ver [«Propuesta inicial» en la sección 4 de la memoria](docs/fase1/memoria-fase1.md#4-desfases-respecto-al-calendario)) |
 | [`ansible/`](ansible/) | Inventario, variables y playbooks de Ansible (secretos cifrados con Ansible Vault) |
 | [`docs/configuracion/proxmox/`](docs/configuracion/proxmox/) | Copia de la configuración de red de proxmoxAB (bridges y VLANs), con la versión anterior en `docs/historico/` |
 | [`scripts/`](scripts/) | Scripts del Anexo I: alta de usuarios desde el CSV (`alta-usuarios.ps1`) y GPO (`gpo-cibernova.ps1`) |
@@ -49,7 +49,7 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | Puesto cliente PC01 (Windows 11) | En el dominio desde el 27/11 |
 | Pruebas del Anexo I | Hechas (01/12): 15 de 15 superadas; la prueba 10 se repitió el 02/12 |
 | Copias de seguridad | Copia manual de FILES01 en BACKUP, restaurada con éxito (30/11); falta programarla y guardar otra fuera del host |
-| Verificación final | Hecha (02/12): todo correcto, ver [`docs/verificacion-final-fase1.md`](docs/verificacion-final-fase1.md) |
+| Verificación final | Hecha (02/12): todo correcto, ver [`docs/fase1/verificacion-final-fase1.md`](docs/fase1/verificacion-final-fase1.md) |
 
 ## Cómo se trabaja en este repositorio
 

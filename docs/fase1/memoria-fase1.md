@@ -86,7 +86,7 @@ Este es el calendario que planteamos el 22/09, organizado por los 5 hitos del en
 
 **WBS (desglose del trabajo).** Cada hito del calendario se divide en las tareas que hacen falta para completarlo:
 
-![WBS de la Fase 1 · 5 hitos y 29 tareas](diagramas/wbs-fase1.png)
+![WBS de la Fase 1 · 5 hitos y 29 tareas](../diagramas/wbs-fase1.png)
 
 ## 3. Diario de trabajo (bitácora)
 
@@ -200,7 +200,7 @@ La primera propuesta de la Fase 1 se conserva en [`historico/propuesta-inicial.p
 
 **Dependencias entre tareas.** El diagrama muestra lo mismo que el cronograma de abajo, pero ordenado por dependencias en lugar de por fechas: cada flecha indica qué tarea tiene que estar hecha antes de empezar la siguiente. En verde, lo que ya está hecho; en blanco, lo pendiente; en rojo, la ruta crítica hasta la presentación final.
 
-![dependencias entre tareas de la Fase 1 · 15 tareas](diagramas/dependencias-fase1.png)
+![dependencias entre tareas de la Fase 1 · 15 tareas](../diagramas/dependencias-fase1.png)
 
 *Figura 4.1.* Dependencias entre las tareas de la Fase 1 y ruta crítica hasta la presentación del 14/12.
 
@@ -314,7 +314,7 @@ Hemos recogido en una tabla las 41 decisiones que tomamos, cada una con lo que e
 
 **Mapa de decisiones por capa.** Las 41 decisiones de la tabla, ordenadas desde el hardware hasta la documentación. En verde, lo elegido; en naranja, las decisiones con un riesgo aceptado que mejoraremos en la Fase 3; debajo de cada una, las alternativas descartadas. El mapa está dibujado en este documento y se edita aquí; la versión anterior en draw.io ([`decisiones-tecnicas-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/decisiones-tecnicas-fase1.drawio)) tiene 32 decisiones y está pendiente de actualizar.
 
-![decisiones técnicas por capa · 41 decisiones, 9 capas](diagramas/decisiones-tecnicas-fase1.png)
+![decisiones técnicas por capa · 41 decisiones, 9 capas](../diagramas/decisiones-tecnicas-fase1.png)
 
 *Figura 5.1.* Mapa de las 41 decisiones técnicas de la Fase 1 por capa, del hardware a la documentación: en verde lo elegido y en naranja las decisiones con un riesgo aceptado. Dibujado en este documento; la versión en diagrams.net ([`docs/diagramas/decisiones-tecnicas-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/decisiones-tecnicas-fase1.drawio)) está pendiente de actualizar.
 
@@ -357,7 +357,7 @@ Dicho de forma sencilla: CARP decide cuál de los dos firewalls tiene la IP en c
 
 **F****uncionamiento lógico de la HA** (CARP, pfsync, XMLRPC)
 
-![Diagrama que junta los conceptos de red de los firewalls: WAN y LAN, VIP, VHID, CARP, SYNC, pfsync, XMLRPC y HA](diagramas/conceptos-ha-firewalls-fase1.png)
+![Diagrama que junta los conceptos de red de los firewalls: WAN y LAN, VIP, VHID, CARP, SYNC, pfsync, XMLRPC y HA](../diagramas/conceptos-ha-firewalls-fase1.png)
 
 *Figura 6.0.1.* Cómo encajan WAN y LAN, CARP, VIP, VHID, pfsync, XMLRPC y HA en FW01 y FW02. El original editable en diagrams.net está en [`docs/diagramas/conceptos-ha-firewalls-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/conceptos-ha-firewalls-fase1.drawio).
 
@@ -369,7 +369,7 @@ red del aula → `vmbr0` → VIP de la WAN → FW01 (activo) o FW02 (relevo) →
 
 `vmbr1` no tiene tarjeta física, así que para salir al aula todo pasa por los firewalls. FW01 y FW02 están uno encima del otro porque hacen lo mismo; la VLAN 99 entre ellos es solo su enlace de sincronización, no un paso del tráfico. Proxmox solo tiene `vmbr1.40` (.4) para gestión.&#32;
 
-![Diagrama de red de la Fase 1: red del aula, vmbr0, firewalls FW01 y FW02 en HA con sus VIP, vmbr1 y las VLAN 40, 50 y 100 con cada VM](diagramas/red-fase1.svg)
+![Diagrama de red de la Fase 1: red del aula, vmbr0, firewalls FW01 y FW02 en HA con sus VIP, vmbr1 y las VLAN 40, 50 y 100 con cada VM](../diagramas/red-fase1.svg)
 
 *Figura 6.0.2.* Diagrama de red de la Fase 1: la red del aula, `vmbr0`, FW01 y FW02 en alta disponibilidad con sus VIP, `vmbr1` y las VLAN 40, 50 y 100 con sus VMs. El original está en [`docs/diagramas/red-fase1.dot`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/red-fase1.dot).
 
@@ -416,7 +416,7 @@ Una tabla y una figura por red: qué IP tiene cada máquina y qué rangos quedan
 
 Libres y reservadas para crecer dentro de cada bloque: de la .6 a la .9, de la .14 a la .19, de la .21 a la .29, de la .32 a la .39, de la .42 a la .49 y de la .51 a la .254. Poner la VIP en la .1 permitió hacer el corte sin tocar ninguna VM, porque todas ya tenían la .1 como puerta de enlace.
 
-![Plan de direccionamiento de la VLAN 40 por bloques de función, con las IPs usadas y las libres](diagramas/direccionamiento-vlan40-fase1.png)
+![Plan de direccionamiento de la VLAN 40 por bloques de función, con las IPs usadas y las libres](../diagramas/direccionamiento-vlan40-fase1.png)
 
 *Figura 6.2.1.* Plan de direccionamiento de la VLAN 40: una decena por función (red y gestión, identidad y DHCP, monitorización, ficheros, bases de datos y copias), con las IPs en uso y las libres de cada bloque. El original editable en diagrams.net está en [`docs/diagramas/direccionamiento-vlan40-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/direccionamiento-vlan40-fase1.drawio).
 
@@ -434,7 +434,7 @@ Libres y reservadas para crecer dentro de cada bloque: de la .6 a la .9, de la .
 
 El ámbito tiene 231 direcciones: cubre a los 89 empleados y deja margen para crecer. El broadcast de DHCP no pasa de la VLAN 50 a los servidores DHCP de la VLAN 40, así que los firewalls llevan un agente de retransmisión (relay) DHCP hacia DHCP01 y DHCP02.
 
-![Plan de direccionamiento de la VLAN 50 con los firewalls, las IPs fijas, el ámbito DHCP y las IPs sin asignar](diagramas/direccionamiento-vlan50-fase1.png)
+![Plan de direccionamiento de la VLAN 50 con los firewalls, las IPs fijas, el ámbito DHCP y las IPs sin asignar](../diagramas/direccionamiento-vlan50-fase1.png)
 
 *Figura 6.2.2.* Plan de direccionamiento de la VLAN 50: firewalls, IPs fijas, ámbito DHCP y el relay. El original editable en diagrams.net está en [`docs/diagramas/direccionamiento-vlan50-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/direccionamiento-vlan50-fase1.drawio).
 
@@ -450,7 +450,7 @@ El ámbito tiene 231 direcciones: cubre a los 89 empleados y deja margen para cr
 
 Libres y reservadas para crecer: de la .4 a la .29, de la .32 a la .39 y de la .40 a la .254. Hasta el 19/11 la .1 era Proxmox (`vmbr1.100`); en el corte pasó a ser la VIP de los firewalls, y WEB01 y WEB02 no se tocaron porque ya usaban la .1 como puerta de enlace.
 
-![Plan de direccionamiento de la VLAN 100 con los firewalls y los servidores web WEB01 y WEB02](diagramas/direccionamiento-vlan100-fase1.png)
+![Plan de direccionamiento de la VLAN 100 con los firewalls y los servidores web WEB01 y WEB02](../diagramas/direccionamiento-vlan100-fase1.png)
 
 *Figura 6.2.3.* Plan de direccionamiento de la VLAN 100 (DMZ): firewalls en la .1 a .3 y servidores web en el bloque .30. El original editable en diagrams.net está en [`docs/diagramas/direccionamiento-vlan100-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/direccionamiento-vlan100-fase1.drawio).
 
@@ -465,7 +465,7 @@ Proxmox tiene dos bridges y, desde que montamos los firewalls, ya no hace de rou
 - **Qué hace Proxmox en `vmbr1`.** Solo tiene una IP, la 192.168.40.4, en `vmbr1.40`, para gestionarlo desde la VM Ansible. Para llegar a las VLAN 50 y 100 usa dos rutas estáticas que pasan por los firewalls (192.168.40.1). El enrutamiento entre VLAN y la salida a Internet los hacen FW01 y FW02.
 - **VLAN 99 (SYNC).** Solo la usan FW01 (.1) y FW02 (.2) para sincronizarse (pfsync y XMLRPC, [apartado 6.4](#64-firewalls-opnsense-en-alta-disponibilidad-1711)). Proxmox no tiene IP en ella.
 
-![bridges de Proxmox, firewalls y VLAN · 2 bridges, 2 firewalls, 4 VLAN](diagramas/bridges-vlan-fase1.png)
+![bridges de Proxmox, firewalls y VLAN · 2 bridges, 2 firewalls, 4 VLAN](../diagramas/bridges-vlan-fase1.png)
 
 *Figura 6.3.1.* Bridges de Proxmox, firewalls y VLAN: la red del aula entra por `vmbr0`, pasa por FW01 y FW02 y llega a `vmbr1`, que reparte el tráfico a las VLAN 40, 50, 99 y 100. El original editable en diagrams.net estará en `docs/diagramas/bridges-proxmox-fase1.drawio` (creado; pendiente de subir al repositorio).
 
@@ -609,7 +609,7 @@ Resultado: las VMs internas estuvieron unos segundos sin red y el acceso a Proxm
 
 FW01 y FW02 dan servicio: HA, VIP CARP y NAT de salida configurados, corte de la red de Proxmox hecho y failover probado sin perder paquetes. Las capturas de la instalación (17/11) están en `docs/img/fase1/17-11/04-firewalls`; las de la HA, el corte de red y el failover (19/11), en `docs/img/fase1/19-11/04-firewalls`. Lo que muestra cada una está en [`docs/img/fase1/README.md`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/README.md), y abajo, en la figura 6.4.16, se ve FW01 como MASTER de la VIP de la WAN, que es el estado normal.
 
-![Firewalls FW01 y FW02: interfaces e IP de cada uno, VIP compartidas y las redes 40, 50 y 100 con sus máquinas](diagramas/firewalls-ha-fase1.png)
+![Firewalls FW01 y FW02: interfaces e IP de cada uno, VIP compartidas y las redes 40, 50 y 100 con sus máquinas](../diagramas/firewalls-ha-fase1.png)
 
 *Figura 6.4.0.* Firewalls FW01 y FW02: la IP de cada interfaz, las VIP que comparten y las tres redes internas que protegen, con sus máquinas. Cómo funcionan CARP, VHID, pfsync y XMLRPC está en la figura 6.0.1. El original editable en diagrams.net está en [`docs/diagramas/firewalls-ha-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/firewalls-ha-fase1.drawio).
 
@@ -637,13 +637,13 @@ La puerta de enlace de la WAN es 192.168.200.254 y la 192.168.202.87 queda de re
 
 **1. Proxmox, antes de empezar.** Con `tcpdump` se escucharon los anuncios CARP de la red del aula para elegir un VHID libre: otros equipos ya usaban el 8 (desde 192.168.202.38) y el 34 (desde 192.168.202.35), así que elegimos el 7. Se guardó una copia de la red de Proxmox (`/root/interfaces.pre-firewall`) por si había que volver atrás, y se descargó la ISO de OPNsense 26.7, comprobando con su SHA256 que no estaba dañada.
 
-![tcpdump en proxmoxAB con anuncios VRRP/CARP de los vrid 8 y 34 en la red del aula](img/fase1/17-11/04-firewalls/01-proxmox-escaneo-vhid-carp-aula.jpg)
+![tcpdump en proxmoxAB con anuncios VRRP/CARP de los vrid 8 y 34 en la red del aula](../img/fase1/17-11/04-firewalls/01-proxmox-escaneo-vhid-carp-aula.jpg)
 
 *Figura 6.4.1.* tcpdump en proxmoxAB: anuncios CARP con VHID 8 y 34 de otros equipos del aula (tcpdump los muestra como «vrid» porque los lee con el formato de VRRP). Archivo: [`01-proxmox-escaneo-vhid-carp-aula.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/17-11/04-firewalls/01-proxmox-escaneo-vhid-carp-aula.jpg)
 
 ---
 
-![Descarga de la ISO de OPNsense 26.7 y comprobación de su SHA256](img/fase1/17-11/04-firewalls/03-proxmox-iso-opnsense-checksum-ok.png)
+![Descarga de la ISO de OPNsense 26.7 y comprobación de su SHA256](../img/fase1/17-11/04-firewalls/03-proxmox-iso-opnsense-checksum-ok.png)
 
 *Figura 6.4.2.* Descarga de `OPNsense-26.7-dvd-amd64.iso.bz2` (471 MB) en Proxmox y su SHA256, que coincide con el publicado. Archivo: [`03-proxmox-iso-opnsense-checksum-ok.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/17-11/04-firewalls/03-proxmox-iso-opnsense-checksum-ok.png)
 
@@ -651,19 +651,19 @@ La puerta de enlace de la WAN es 192.168.200.254 y la 192.168.202.87 queda de re
 
 **2. Proxmox, crear las VMs.** FW01 (VM 113) y FW02 (VM 114), con 5 tarjetas de red cada una (2 vCPU, 4 GB de RAM, disco de 20 GB, arranque automático y etiqueta firewall; figura 6.4.3). Mientras se instalaba OPNsense, la tarjeta de la WAN estuvo desconectada (`link_down=1`). El motivo es que el modo live de OPNsense pone por defecto la LAN en `vtnet0`, que es la tarjeta conectada a la red del aula, y su servidor DHCP podría haber repartido IPs a los equipos de clase ([P17](#12-problemas-encontrados-y-soluciones)).
 
-![Creación de las VMs 113 (FW01) y 114 (FW02) y qm config de FW01 con sus cinco tarjetas VirtIO](img/fase1/17-11/04-firewalls/04-proxmox-vms-fw01-fw02-creadas.png)
+![Creación de las VMs 113 (FW01) y 114 (FW02) y qm config de FW01 con sus cinco tarjetas VirtIO](../img/fase1/17-11/04-firewalls/04-proxmox-vms-fw01-fw02-creadas.png)
 
 *Figura 6.4.3.* Creación de las VMs 113 y 114 y qm config de FW01: 2 núcleos, 4 GB, disco de 20 GB, ISO de OPNsense, arranque automático y cinco tarjetas VirtIO. Archivo: [`04-proxmox-vms-fw01-fw02-creadas.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/17-11/04-firewalls/04-proxmox-vms-fw01-fw02-creadas.png)
 
 ---
 
-![qm set de las VMs 113 y 114 con la WAN en link_down=1](img/fase1/17-11/04-firewalls/06-proxmox-link-down-wan-durante-instalacion.png)
+![qm set de las VMs 113 y 114 con la WAN en link_down=1](../img/fase1/17-11/04-firewalls/06-proxmox-link-down-wan-durante-instalacion.png)
 
 *Figura 6.4.4.* `qm set` de las VMs 113 y 114 con la tarjeta de la WAN (`net0`) desconectada (`link_down=1`) mientras se instala OPNsense. Archivo: [`06-proxmox-link-down-wan-durante-instalacion.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/17-11/04-firewalls/06-proxmox-link-down-wan-durante-instalacion.png)
 
 ---
 
-![Modo live de OPNsense en FW01 asignando WAN a vtnet1 y LAN a vtnet0](img/fase1/17-11/04-firewalls/05-fw01-modo-live-lan-en-vtnet0-riesgo-dhcp.jpg)
+![Modo live de OPNsense en FW01 asignando WAN a vtnet1 y LAN a vtnet0](../img/fase1/17-11/04-firewalls/05-fw01-modo-live-lan-en-vtnet0-riesgo-dhcp.jpg)
 
 *Figura 6.4.5.* Modo live de OPNsense en FW01: por defecto asigna la LAN a `vtnet0`, la red del aula ([P17](#12-problemas-encontrados-y-soluciones)). Archivo: [`05-fw01-modo-live-lan-en-vtnet0-riesgo-dhcp.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/17-11/04-firewalls/05-fw01-modo-live-lan-en-vtnet0-riesgo-dhcp.jpg)
 
@@ -673,7 +673,7 @@ La puerta de enlace de la WAN es 192.168.200.254 y la 192.168.202.87 queda de re
 
 Se instaló con UFS y no con ZFS. Qué es cada uno y por qué elegimos UFS está en las decisiones técnicas ([sección 5](#5-diseño-decisiones-tecnológicas), fila «Sistema de ficheros de OPNsense»).
 
-![Ping a 8.8.8.8 desde la consola de FW01 sin pérdidas](img/fase1/17-11/04-firewalls/14-fw01-ping-internet-ok.jpg)
+![Ping a 8.8.8.8 desde la consola de FW01 sin pérdidas](../img/fase1/17-11/04-firewalls/14-fw01-ping-internet-ok.jpg)
 
 *Figura 6.4.6.* Opción 7 (*Ping host*) de la consola de FW01 a `8.8.8.8`: 3 paquetes y 0 % perdidos. Archivo: [`14-fw01-ping-internet-ok.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/17-11/04-firewalls/14-fw01-ping-internet-ok.jpg)
 
@@ -681,7 +681,7 @@ Se instaló con UFS y no con ZFS. Qué es cada uno y por qué elegimos UFS está
 
 **4. Proxmox, comprobación.** Ping a los dos firewalls y prueba de que su web responde (código HTTP 200, es decir, la página carga bien).
 
-![Desde Proxmox, ping a los dos firewalls y web con HTTP 200](img/fase1/17-11/04-firewalls/19-proxmox-ping-y-web-gui-ambos-fw-ok.png)
+![Desde Proxmox, ping a los dos firewalls y web con HTTP 200](../img/fase1/17-11/04-firewalls/19-proxmox-ping-y-web-gui-ambos-fw-ok.png)
 
 *Figura 6.4.7.* Desde proxmoxAB, ping a 192.168.40.2 (FW01) y 192.168.40.3 (FW02) y web de los dos con respuesta **HTTP 200**. Archivo: [`19-proxmox-ping-y-web-gui-ambos-fw-ok.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/17-11/04-firewalls/19-proxmox-ping-y-web-gui-ambos-fw-ok.png)
 
@@ -695,13 +695,13 @@ Se instaló con UFS y no con ZFS. Qué es cada uno y por qué elegimos UFS está
 - Sin DHCP en la LAN, porque lo dan DHCP01 y DHCP02.
 - Interfaces CLIENTES, DMZ y SYNC activadas con IP fija. FW02 queda con WAN .202.85, LAN .40.3, CLIENTES .50.3, DMZ .100.3 y SYNC .99.2.
 
-![Asistente web de FW01: WAN estática, puerta de enlace y bloqueo RFC1918 desmarcado](img/fase1/17-11/04-firewalls/21-fw01-asistente-wan-gateway.png)
+![Asistente web de FW01: WAN estática, puerta de enlace y bloqueo RFC1918 desmarcado](../img/fase1/17-11/04-firewalls/21-fw01-asistente-wan-gateway.png)
 
 *Figura 6.4.8.* Asistente web de FW01, apartado de la WAN: IP fija `192.168.202.84/22`, puerta de enlace `192.168.200.254` y *Block RFC1918 Private Networks* desmarcado. Archivo: [`21-fw01-asistente-wan-gateway.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/17-11/04-firewalls/21-fw01-asistente-wan-gateway.png)
 
 ---
 
-![Interfaces: Overview de FW02 con WAN, LAN, CLIENTES, DMZ y SYNC configuradas](img/fase1/17-11/04-firewalls/26-fw02-interfaces-configuradas.jpg)
+![Interfaces: Overview de FW02 con WAN, LAN, CLIENTES, DMZ y SYNC configuradas](../img/fase1/17-11/04-firewalls/26-fw02-interfaces-configuradas.jpg)
 
 *Figura 6.4.9.* Interfaces: Overview de FW02 con las cinco interfaces y su IP real. Archivo: [`26-fw02-interfaces-configuradas.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/17-11/04-firewalls/26-fw02-interfaces-configuradas.jpg)
 
@@ -712,13 +712,13 @@ Se instaló con UFS y no con ZFS. Qué es cada uno y por qué elegimos UFS está
 - **TEMPORAL (solo en FW01):** regla flotante (se aplica a varias interfaces a la vez) que permite todo el tráfico desde CLIENTES y DMZ, para no cortar nada mientras se monta la red. Llega a FW02 con la sincronización y en la Fase 3 se cambiará por reglas restrictivas.
 - **SYNC (en los dos):** OPNsense bloquea por defecto todo el tráfico que entra por una interfaz nueva, también por SYNC (VLAN 99). Sin esta regla, FW01 y FW02 no podrían intercambiar ni el estado de las conexiones (pfsync) ni la configuración (XMLRPC), y la alta disponibilidad no funcionaría. Se crea a mano en los dos, porque FW02 la necesita antes de la primera sincronización: el resto de reglas le llegan desde FW01 precisamente por esa red. Ahora permite todo el tráfico entre los dos; la mejora prevista es limitarla a pfsync y HTTPS ([sección 16.3](#163-riesgos-y-mejoras-para-las-fases-2-y-3)).
 
-![Firewall: Rules de FW01 con la regla flotante TEMPORAL, las reglas de la LAN y la regla SYNC](img/fase1/17-11/04-firewalls/23-fw01-reglas-sync-clientes-dmz.jpg)
+![Firewall: Rules de FW01 con la regla flotante TEMPORAL, las reglas de la LAN y la regla SYNC](../img/fase1/17-11/04-firewalls/23-fw01-reglas-sync-clientes-dmz.jpg)
 
 *Figura 6.4.10.* Firewall: Rules de FW01: regla flotante TEMPORAL, reglas por defecto de la LAN y regla SYNC. Archivo: [`23-fw01-reglas-sync-clientes-dmz.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/17-11/04-firewalls/23-fw01-reglas-sync-clientes-dmz.jpg)
 
 ---
 
-![Diagrama de las reglas de los firewalls: LAN, TEMPORAL, SYNC y WAN bloqueada](diagramas/reglas-firewalls-fase1.png)
+![Diagrama de las reglas de los firewalls: LAN, TEMPORAL, SYNC y WAN bloqueada](../diagramas/reglas-firewalls-fase1.png)
 
 *Figura 6.4.11.* Las reglas de los firewalls en la Fase 1: qué tráfico se permite desde cada red (LAN por las reglas por defecto; CLIENTES y DMZ por la regla TEMPORAL), lo que se bloquea desde la red del aula y, abajo, cómo funciona la regla SYNC entre FW01 y FW02. El original editable en diagrams.net está en [`docs/diagramas/reglas-firewalls-fase1.drawio`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/diagramas/reglas-firewalls-fase1.drawio).
 
@@ -738,13 +738,13 @@ Estos son los ajustes de alta disponibilidad que se pusieron en FW01. Con ellos,
 | Remote System Username | root (la contraseña no se documenta) | Usuario con el que FW01 entra en FW02 para copiarle la configuración |
 | Services to synchronize | Todos | Qué partes de la configuración se copian (reglas, NAT, alias, VIP, etc.). Con «Todos», FW02 queda igual que FW01 |
 
-![High Availability Settings de FW01 con la sincronización hacia 192.168.99.2](img/fase1/19-11/04-firewalls/28-fw01-ha-ajustes.jpg)
+![High Availability Settings de FW01 con la sincronización hacia 192.168.99.2](../img/fase1/19-11/04-firewalls/28-fw01-ha-ajustes.jpg)
 
 *Figura 6.4.12.* System: High Availability: Settings en FW01: estados por SYNC, pfsync y XMLRPC hacia 192.168.99.2, usuario root y todos los servicios seleccionados. Archivo: [`28-fw01-ha-ajustes.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/04-firewalls/28-fw01-ha-ajustes.jpg)
 
 Para comprobar que la sincronización funciona, en *System: High Availability: Status* FW01 tiene que poder leer los datos de FW02. Si los muestra, la conexión por XMLRPC está bien. Desde esa misma página se lanza *Synchronize and reconfigure all*, que copia la configuración de FW01 a FW02 (la primera vez no se lanzó bien, [P23](#12-problemas-encontrados-y-soluciones)).
 
-![High Availability Status de FW01 con las versiones de FW02 y la lista de servicios sincronizados](img/fase1/19-11/04-firewalls/29-fw01-ha-conectado-con-fw02.jpg)
+![High Availability Status de FW01 con las versiones de FW02 y la lista de servicios sincronizados](../img/fase1/19-11/04-firewalls/29-fw01-ha-conectado-con-fw02.jpg)
 
 *Figura 6.4.13.* System: High Availability: Status en FW01: arriba, las versiones de FW02 (firmware, base y kernel 26.7), que FW01 consigue leer por XMLRPC; debajo, los servicios que se sincronizan y el botón *Synchronize and reconfigure all*. Archivo: [`29-fw01-ha-conectado-con-fw02.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/04-firewalls/29-fw01-ha-conectado-con-fw02.jpg)
 
@@ -752,7 +752,7 @@ Para comprobar que la sincronización funciona, en *System: High Availability: S
 
 **NAT de salida (PAT).** Firewall → NAT → Source NAT en modo híbrido, con el alias `REDES_INTERNAS` (VLAN 40, 50 y 100) traducido a la VIP `192.168.202.86`. Así, si cae FW01, las conexiones salen por FW02 con la misma IP del aula.
 
-![Source NAT híbrido de FW01 con REDES_INTERNAS traducido a 192.168.202.86](img/fase1/19-11/04-firewalls/32-fw01-nat-salida-vip.jpg)
+![Source NAT híbrido de FW01 con REDES_INTERNAS traducido a 192.168.202.86](../img/fase1/19-11/04-firewalls/32-fw01-nat-salida-vip.jpg)
 
 *Figura 6.4.14.* Firewall: NAT: Source NAT en modo Hybrid: regla en la WAN que traduce `REDES_INTERNAS` a la VIP 192.168.202.86. Archivo: [`32-fw01-nat-salida-vip.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/04-firewalls/32-fw01-nat-salida-vip.jpg)
 
@@ -760,7 +760,7 @@ Para comprobar que la sincronización funciona, en *System: High Availability: S
 
 **Corte de red.** El 19/11 Proxmox dejó de ser el router: la puerta de enlace (.1) y el NAT pasaron a los firewalls, y Proxmox se quedó solo con la 192.168.40.4 para gestión y dos rutas hacia las VLAN 50 y 100. El paso a paso está en el [apartado 6.3.1](#631-corte-de-red-de-proxmox-a-los-firewalls-1911).
 
-![Rutas de proxmoxAB tras el corte y pings correctos a las VLAN 40 y 100](img/fase1/19-11/04-firewalls/35-proxmox-tras-corte-rutas-y-pings-ok.jpg)
+![Rutas de proxmoxAB tras el corte y pings correctos a las VLAN 40 y 100](../img/fase1/19-11/04-firewalls/35-proxmox-tras-corte-rutas-y-pings-ok.jpg)
 
 *Figura 6.4.15.* proxmoxAB tras el corte: rutas a 192.168.50.0/24 y 192.168.100.0/24 por la 192.168.40.1 y ping correcto a .40.1, .40.2, .40.3, Ansible, CMK, WEB01 y DB01. Archivo: [`35-proxmox-tras-corte-rutas-y-pings-ok.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/04-firewalls/35-proxmox-tras-corte-rutas-y-pings-ok.jpg)
 
@@ -773,25 +773,25 @@ Para comprobar que la sincronización funciona, en *System: High Availability: S
 | Failover: `qm shutdown 113` (FW01) con un ping continuo en marcha | FW02 pasa a MASTER en las cuatro VIP sin perder ningún paquete |
 | Failback: `qm start 113` | FW01 recupera el MASTER y FW02 vuelve a BACKUP |
 
-![FW01 como MASTER de la VIP de la WAN 192.168.202.86 con VHID 7](img/fase1/19-11/04-firewalls/30-fw01-carp-wan-master.jpg)
+![FW01 como MASTER de la VIP de la WAN 192.168.202.86 con VHID 7](../img/fase1/19-11/04-firewalls/30-fw01-carp-wan-master.jpg)
 
 *Figura 6.4.16.* Virtual IPs: Status en FW01: la VIP de la WAN 192.168.202.86 con VHID 7 en MASTER (freq. 1/0, la prioridad más alta). Es el estado normal de la pareja, con FW01 activo, antes de la prueba de failover. Archivo: [`30-fw01-carp-wan-master.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/04-firewalls/30-fw01-carp-wan-master.jpg)
 
 ---
 
-![FW02 con las cuatro VIP en BACKUP antes del failover](img/fase1/19-11/04-firewalls/34-fw02-todas-vip-backup.jpg)
+![FW02 con las cuatro VIP en BACKUP antes del failover](../img/fase1/19-11/04-firewalls/34-fw02-todas-vip-backup.jpg)
 
 *Figura 6.4.17.* Virtual IPs: Status en FW02 antes de la prueba: las cuatro VIP (VHID 7, 40, 50 y 100) en BACKUP. Archivo: [`34-fw02-todas-vip-backup.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/04-firewalls/34-fw02-todas-vip-backup.jpg)
 
 ---
 
-![Ping continuo desde la VM Ansible sin cortes mientras se apaga FW01](img/fase1/19-11/04-firewalls/37-failover-ping-sin-cortes-fw01-apagado.jpg)
+![Ping continuo desde la VM Ansible sin cortes mientras se apaga FW01](../img/fase1/19-11/04-firewalls/37-failover-ping-sin-cortes-fw01-apagado.jpg)
 
 *Figura 6.4.18.* Ping continuo a 8.8.8.8 desde la VM Ansible mientras se apaga FW01: las respuestas siguen sin saltos en `icmp_seq`. Archivo: [`37-failover-ping-sin-cortes-fw01-apagado.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/04-firewalls/37-failover-ping-sin-cortes-fw01-apagado.jpg)
 
 ---
 
-![FW02 con las cuatro VIP en MASTER durante el failover](img/fase1/19-11/04-firewalls/38-failover-fw02-master.jpg)
+![FW02 con las cuatro VIP en MASTER durante el failover](../img/fase1/19-11/04-firewalls/38-failover-fw02-master.jpg)
 
 *Figura 6.4.19.* Virtual IPs: Status en FW02 durante el failover, con FW01 apagado: sus cuatro VIP pasan de BACKUP a MASTER y FW02 hace de puerta de enlace y de NAT para todas las redes. Archivo: [`38-failover-fw02-master.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/04-firewalls/38-failover-fw02-master.jpg)
 
@@ -834,7 +834,7 @@ Para que alguien pueda volver a montar proxmoxAB, explicamos abajo cómo lo inst
 
 ISOs disponibles en Proxmox el 12/11:
 
-![ls -lh de las cuatro ISO en /var/lib/vz/template/iso](img/fase1/12-11/07-proxmox-isos.png)
+![ls -lh de las cuatro ISO en /var/lib/vz/template/iso](../img/fase1/12-11/07-proxmox-isos.png)
 
 *Figura 7.1.* Las cuatro ISO de `/var/lib/vz/template/iso` en proxmoxAB el 12/11: la de idiomas y características (LOF), Ubuntu Server 24.04.4, `virtio-win.iso` y `WS2025_eval.iso`. Archivo: [`07-proxmox-isos.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/12-11/07-proxmox-isos.png)
 
@@ -881,7 +881,7 @@ Todas las IP de los servidores son fijas: en las Linux se ponen con cloud-init o
 
 **Notas de la tabla:**
 
-- **Usuarios, grupos y permisos:** el diseño del Anexo I está en un documento aparte, [Anexo I — Usuarios, grupos y permisos](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-i-usuarios-grupos-permisos.md).
+- **Usuarios, grupos y permisos:** el diseño del Anexo I está en un documento aparte, [Anexo I — Usuarios, grupos y permisos](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/fase1/anexos/anexo-i-usuarios-grupos-permisos.md).
 
 ### 8.1 Redimensionado de RAM y CPU (19/11)
 
@@ -898,7 +898,7 @@ El 19/11 ajustamos los recursos de cada VM a lo que de verdad necesita su servic
 | 100/101 DC01-02 | 2 vCPU / 8 GB | Sin cambios | Ya tenían 8 GB; no se reinicia el dominio sin necesidad |
 | 103/105 WEB01-02 y 113/114 FW01-02 | — | Sin cambios | Van sobrados |
 
-![Núcleos y memoria de cada VM y memoria del host tras el cambio](img/fase1/19-11/09-redimensionado/01-proxmox-recursos-vms-tras-cambio.png)
+![Núcleos y memoria de cada VM y memoria del host tras el cambio](../img/fase1/19-11/09-redimensionado/01-proxmox-recursos-vms-tras-cambio.png)
 
 *Figura 8.1.1.* Núcleos, memoria y tipo de CPU de cada VM tras el cambio y memoria del host: 125 GB en total y 43 GB usados. Archivo: [`01-proxmox-recursos-vms-tras-cambio.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/09-redimensionado/01-proxmox-recursos-vms-tras-cambio.png)
 
@@ -959,7 +959,7 @@ Para controlarlo todo desde un único sitio, la VM Ansible (192.168.40.5) hace d
 
 Commit del playbook que crea las VMs Windows (12/11):
 
-![Commit feat(proxmox) 06aff21 en la VM Ansible](img/fase1/12-11/09-git-commit-playbook-proxmox.png)
+![Commit feat(proxmox) 06aff21 en la VM Ansible](../img/fase1/12-11/09-git-commit-playbook-proxmox.png)
 
 *Figura 9.2.1.* Commit `feat(proxmox)` `06aff21` en la VM Ansible, con `inventario.ini` y `playbooks/proxmox-vms-windows.yml`. Archivo: [`09-git-commit-playbook-proxmox.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/12-11/09-git-commit-playbook-proxmox.png)
 
@@ -984,7 +984,7 @@ El inventario de Ansible es la lista de las máquinas que gestiona, agrupadas pa
 
 **Por qué cambió el inventario el 19/11.** Ese día hicimos el corte de red ([sección 6.3.1](#631-corte-de-red-de-proxmox-a-los-firewalls-1911)): la 192.168.40.1, que hasta entonces era Proxmox, pasó a ser la VIP de los firewalls, y Proxmox se quedó con la 192.168.40.4. Ansible entra en Proxmox por SSH con la IP que pone el inventario, así que tuvimos que cambiarla; si no, habría intentado entrar en un firewall. De paso desactivamos el paso 7 de `cibernova-dominio.yml` (`proxmox-vlan50-relay.yml`), que volvía a crear la .50.1 en Proxmox y chocaba con los firewalls. La [figura 9.3.1](#93-inventario) es la captura de esos dos cambios en la VM Ansible.
 
-![VM Ansible: cibernova-dominio.yml con el relay de Proxmox comentado y conexión a proxmoxAB por la 192.168.40.4](img/fase1/19-11/04-firewalls/39-ansible-inventario-proxmox-40-4.png)
+![VM Ansible: cibernova-dominio.yml con el relay de Proxmox comentado y conexión a proxmoxAB por la 192.168.40.4](../img/fase1/19-11/04-firewalls/39-ansible-inventario-proxmox-40-4.png)
 
 *Figura 9.3.1.* VM Ansible el 19/11: [`cibernova-dominio.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/cibernova-dominio.yml) con el paso 7 ([`proxmox-vlan50-relay.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/proxmox-vlan50-relay.yml)) comentado como obsoleto, y conexión a proxmoxAB por la 192.168.40.4 (`vmbr1.40` con 192.168.40.4/24). Desde el 19/11 la .40.1 es la VIP de los firewalls, así que con la IP antigua Ansible intentaría entrar por SSH en un firewall. Archivo: [`39-ansible-inventario-proxmox-40-4.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/04-firewalls/39-ansible-inventario-proxmox-40-4.png)
 
@@ -1025,7 +1025,7 @@ Para que un playbook largo no se quede a medias si se reconecta la consola web d
 
 *Las capturas de este apartado son del 12/11, cuando se creó el playbook. El 19/11 solo cambiaron los valores de CPU y RAM de la lista de VMs ([sección 8.1](#81-redimensionado-de-ram-y-cpu-1911)), donde están los enlaces a las dos versiones; lo que hace el playbook no cambió.*
 
-![09-proxmox-playbook-codigo.png](img/fase1/12-11/09-proxmox-playbook-codigo.png)
+![09-proxmox-playbook-codigo.png](../img/fase1/12-11/09-proxmox-playbook-codigo.png)
 
 *Figura 9.5.1.* Código del playbook en su versión del 12/11. Arriba, en `vars`, la lista de las 7 VMs con su CPU, RAM y disco (todavía con los valores antiguos y el nombre DHCP); debajo, las primeras tareas: comprobar las ISO, parar si falta alguna, ver qué VMs existen y preparar la carpeta `/root/qm-antes`. Archivo: [`09-proxmox-playbook-codigo.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/12-11/09-proxmox-playbook-codigo.png)
 
@@ -1039,13 +1039,13 @@ Para no crear a mano siete VMs Windows iguales, el playbook [`proxmox-vms-window
 
 Primera y segunda ejecución. La segunda no cambia nada, lo que demuestra la idempotencia:
 
-![Lanzamiento de proxmox-vms-windows.yml con --ask-vault-pass](img/fase1/12-11/09-proxmox-playbook-inicio.png)
+![Lanzamiento de proxmox-vms-windows.yml con --ask-vault-pass](../img/fase1/12-11/09-proxmox-playbook-inicio.png)
 
 *Figura 9.5.2.* Lanzamiento del playbook desde la VM Ansible con `--ask-vault-pass` (pide la contraseña del vault porque `vault.yml` se carga para todos los hosts).
 
 ---
 
-![09-proxmox-playbook-recap2-tareas.png](img/fase1/12-11/09-proxmox-playbook-idempotencia.png)
+![09-proxmox-playbook-recap2-tareas.png](../img/fase1/12-11/09-proxmox-playbook-idempotencia.png)
 
 *Figura 9.5.3.* Segunda ejecución: las tareas de borrar y crear salen en `skipping` para las 7 VMs porque ya tienen la etiqueta `ws2025`, así que no cambia nada. Es la prueba de que el playbook es idempotente. Al final, `qm list` muestra las VMs Windows paradas y listas para instalar. Archivo: [`09-proxmox-playbook-idempotencia.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/12-11/09-proxmox-playbook-idempotencia.png)
 
@@ -1094,59 +1094,59 @@ Las capturas están en docs/img/fase1/02-12/10-checkmk y se ven al final de esta
 - **Reglas nuevas.** Las dos reglas de hora del 02/12 se ven en sus carpetas: la de Windows Time service status en Windows Server y la de Systemd timesyncd en Linux (figuras [10.12](#10-monitorización-con-checkmk) y [10.13](#10-monitorización-con-checkmk)).
 - **.NET de DC01.** Había vuelto solo a OK.
 
-![Figura 10.1](img/fase1/02-12/10-checkmk/05-checkmk-registro-tls-proxmoxab.png)
+![Figura 10.1](../img/fase1/02-12/10-checkmk/05-checkmk-registro-tls-proxmoxab.png)
 
 *Figura 10.1.* Segunda ejecución de checkmk-02-registro-tls.yml: los equipos ya registrados se saltan y solo cambia proxmoxab, el que faltaba. Archivo: [`05-checkmk-registro-tls-proxmoxab.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/05-checkmk-registro-tls-proxmoxab.png)
 
-![Figura 10.2](img/fase1/02-12/10-checkmk/06-playbook-checkmk-02-registro-tls.png)
+![Figura 10.2](../img/fase1/02-12/10-checkmk/06-playbook-checkmk-02-registro-tls.png)
 
 *Figura 10.2.* El playbook checkmk-02-registro-tls.yml: primero mira el estado del Agent Controller y solo registra el equipo si todavía no está conectado al sitio. El secreto sale del vault y no se muestra en la salida (no\_log). Archivo: [`06-playbook-checkmk-02-registro-tls.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/06-playbook-checkmk-02-registro-tls.png)
 
-![Figura 10.3](img/fase1/02-12/10-checkmk/08-checkmk-estado-tls-registrado-16-equipos.png)
+![Figura 10.3](../img/fase1/02-12/10-checkmk/08-checkmk-estado-tls-registrado-16-equipos.png)
 
 *Figura 10.3.* Estado tras el registro: los 16 equipos con TLS. En ese momento aún salían BACKUP y DC02 en CRIT por la hora y el .NET de DC01 en WARN. Archivo: [`08-checkmk-estado-tls-registrado-16-equipos.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/08-checkmk-estado-tls-registrado-16-equipos.png)
 
-![Figura 10.4](img/fase1/02-12/10-checkmk/10-windows-resincronizacion-hora-w32tm.png)
+![Figura 10.4](../img/fase1/02-12/10-checkmk/10-windows-resincronizacion-hora-w32tm.png)
 
 *Figura 10.4.* w32tm /resync en los Windows miembros: todos vuelven a tomar la hora de DC01 o DC02. Archivo: [`10-windows-resincronizacion-hora-w32tm.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/10-windows-resincronizacion-hora-w32tm.png)
 
-![Figura 10.5](img/fase1/02-12/10-checkmk/11-checkmk-estado-final-y-commits.png)
+![Figura 10.5](../img/fase1/02-12/10-checkmk/11-checkmk-estado-final-y-commits.png)
 
 *Figura 10.5.* Estado a mitad de la sesión (465 servicios en OK y el CRIT de .NET) y los tres commits del día. Archivo: [`11-checkmk-estado-final-y-commits.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/11-checkmk-estado-final-y-commits.png)
 
-![Figura 10.6](img/fase1/02-12/10-checkmk/15-dc01-procesos-dotnet.png)
+![Figura 10.6](../img/fase1/02-12/10-checkmk/15-dc01-procesos-dotnet.png)
 
 *Figura 10.6.* Procesos .NET de DC01: solo los PowerShell de la sesión de WinRM y ADWS, que es el único permanente. Archivo: [`15-dc01-procesos-dotnet.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/15-dc01-procesos-dotnet.png)
 
-![Figura 10.7](img/fase1/02-12/10-checkmk/16-checkmk-dotnet-dc01-reconocido.png)
+![Figura 10.7](../img/fase1/02-12/10-checkmk/16-checkmk-dotnet-dc01-reconocido.png)
 
 *Figura 10.7.* El servicio DotNet Memory Management de DC01 marcado como visto en Checkmk, con un valor fijo del 15,94 % (la parte del tiempo que dedicaba a limpiar memoria, que nunca variaba). Archivo: [`16-checkmk-dotnet-dc01-reconocido.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/16-checkmk-dotnet-dc01-reconocido.png)
 
-![Figura 10.8](img/fase1/02-12/10-checkmk/24-checkmk-web-dashboard-general.png)
+![Figura 10.8](../img/fase1/02-12/10-checkmk/24-checkmk-web-dashboard-general.png)
 
 *Figura 10.8.* Web de Checkmk, Dashboard General: 16 equipos en UP, 466 servicios y la nota con las IP y el orden de arranque. Archivo: [`24-checkmk-web-dashboard-general.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/24-checkmk-web-dashboard-general.png)
 
-![Figura 10.9](img/fase1/02-12/10-checkmk/25-checkmk-web-main-dashboard.jpg)
+![Figura 10.9](../img/fase1/02-12/10-checkmk/25-checkmk-web-main-dashboard.jpg)
 
 *Figura 10.9.* Main dashboard: el único aviso es la hora de DC01. En los eventos se ve que entra y sale del WARN y que el .NET de DC01 volvió a OK. Archivo: [`25-checkmk-web-main-dashboard.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/25-checkmk-web-main-dashboard.jpg)
 
-![Figura 10.10](img/fase1/02-12/10-checkmk/26-checkmk-web-todos-los-equipos.jpg)
+![Figura 10.10](../img/fase1/02-12/10-checkmk/26-checkmk-web-todos-los-equipos.jpg)
 
 *Figura 10.10.* Todos los equipos: los 16 en UP, con el aviso de la hora en cn-dc01. Archivo: [`26-checkmk-web-todos-los-equipos.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/26-checkmk-web-todos-los-equipos.jpg)
 
-![Figura 10.11](img/fase1/02-12/10-checkmk/27-checkmk-web-check-mk-agent-ok.jpg)
+![Figura 10.11](../img/fase1/02-12/10-checkmk/27-checkmk-web-check-mk-agent-ok.jpg)
 
 *Figura 10.11.* Check\_MK Agent en OK en los equipos con agente, versión 2.5.0p18. Archivo: [`27-checkmk-web-check-mk-agent-ok.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/27-checkmk-web-check-mk-agent-ok.jpg)
 
-![Figura 10.12](img/fase1/02-12/10-checkmk/28-checkmk-web-regla-hora-windows.jpg)
+![Figura 10.12](../img/fase1/02-12/10-checkmk/28-checkmk-web-regla-hora-windows.jpg)
 
 *Figura 10.12.* Regla de Checkmk para el servicio de hora de Windows (Windows Time service status), aplicada a las VMs de la carpeta Windows Server. En la fila 0 se ve el valor Stratum con niveles fijos 7 y 8: aviso (WARN) con estrato 7 y crítico (CRIT) con estrato 8. El estrato es la distancia a la fuente de hora: DC01 tiene 3, DC02 4 y los miembros 4-5. Archivo: [`28-checkmk-web-regla-hora-windows.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/28-checkmk-web-regla-hora-windows.jpg)
 
-![Figura 10.13](img/fase1/02-12/10-checkmk/29-checkmk-web-regla-hora-linux.jpg)
+![Figura 10.13](../img/fase1/02-12/10-checkmk/29-checkmk-web-regla-hora-linux.jpg)
 
 *Figura 10.13.* Regla de Systemd timesyncd en la carpeta Linux: jitter WARN 500 ms y CRIT 1 s. Archivo: [`29-checkmk-web-regla-hora-linux.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/29-checkmk-web-regla-hora-linux.jpg)
 
-![Figura 10.14](img/fase1/02-12/10-checkmk/30-checkmk-web-problemas-dc01-hora.jpg)
+![Figura 10.14](../img/fase1/02-12/10-checkmk/30-checkmk-web-problemas-dc01-hora.jpg)
 
 *Figura 10.14.* El único aviso que queda abierto: el servicio de hora (Windows time service) de DC01, en WARN. DC01 ajusta su reloj con un servidor de hora de Internet (1.es.pool.ntp.org) y en ese momento su hora difería -292 ms (casi tres décimas de segundo) de la del servidor. Checkmk avisa cuando la diferencia pasa de 200 ms y marca crítico a partir de 500 ms; en la captura se ven esos límites en el texto del Summary. Archivo: [`30-checkmk-web-problemas-dc01-hora.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/10-checkmk/30-checkmk-web-problemas-dc01-hora.jpg)
 
@@ -1188,13 +1188,13 @@ Para que el instalador vea el disco hay que cargar el driver VirtIO SCSI. El con
 
 Si no está instalado en la máquina virtual o no se carga durante el arranque, **Windows Server no detectará ningún disco duro para instalar el sistema operativo, o bien sufrirá un pantallazo azul (`INACCESSIBLE_BOOT_DEVICE`)** si ya estaba instalado y se cambia el tipo de controladora en el hipervisor.
 
-![11-ad-instalador-vioscsi-driver.png](img/fase1/12-11/11-ad-instalador-vioscsi.png)
+![11-ad-instalador-vioscsi-driver.png](../img/fase1/12-11/11-ad-instalador-vioscsi.png)
 
 *Figura 11.1.1.* Instalador de Windows Server 2025: «Cargar controlador» desde el CD de VirtIO (`E:\vioscsi\2k25\amd64`), con el driver *Red Hat VirtIO SCSI pass-through controller* encontrado. Sin este paso el instalador no ve ningún disco. Archivo: [`11-ad-instalador-vioscsi.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/12-11/11-ad-instalador-vioscsi.png)
 
 ---
 
-![11-ad-instalador-vioscsi.png](img/fase1/12-11/11-ad-instalador-disco.png)
+![11-ad-instalador-vioscsi.png](../img/fase1/12-11/11-ad-instalador-disco.png)
 
 *Figura 11.1.2.* Con el driver cargado, el instalador ya muestra el disco de 60 GB sin asignar y se puede seguir con la instalación. Archivo: [`11-ad-instalador-disco.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/12-11/11-ad-instalador-disco.png)
 
@@ -1208,55 +1208,55 @@ VirtIO es el tipo de hardware virtual que usa Proxmox para que las VMs vayan rá
 
 Después de instalar Windows, SConfig no mostraba ningún adaptador de red ([P12](#12-problemas-encontrados-y-soluciones)): Windows no trae el driver de la tarjeta VirtIO. Se instaló `virtio-win-guest-tools` desde el CD `virtio-win-0.1.302`, que añade los drivers de red, disco, memoria y el resto de dispositivos VirtIO.
 
-![Consola de Proxmox de DC01 con PowerShell abierto como administrador](img/fase1/16-11/01-dc01-preparacion/01-dc01-powershell-inicial.jpg)
+![Consola de Proxmox de DC01 con PowerShell abierto como administrador](../img/fase1/16-11/01-dc01-preparacion/01-dc01-powershell-inicial.jpg)
 
 *Figura 11.2.1.* Consola noVNC de DC01 con Windows PowerShell abierto como administrador sobre el Administrador del servidor. Archivo: [`01-dc01-powershell-inicial.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/01-dc01-powershell-inicial.jpg)
 
 ---
 
-![Menú de SConfig: grupo de trabajo, nombre provisional y administración remota habilitada](img/fase1/16-11/01-dc01-preparacion/03-dc01-sconfig-menu-winrm-habilitado.png)
+![Menú de SConfig: grupo de trabajo, nombre provisional y administración remota habilitada](../img/fase1/16-11/01-dc01-preparacion/03-dc01-sconfig-menu-winrm-habilitado.png)
 
 *Figura 11.2.2.* Menú de SConfig: grupo de trabajo WORKGROUP, nombre provisional WIN-HNGB913JVHC y administración remota habilitada. Archivo: [`03-dc01-sconfig-menu-winrm-habilitado.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/03-dc01-sconfig-menu-winrm-habilitado.png)
 
 ---
 
-![SConfig sin ningún adaptador de red antes de instalar los drivers VirtIO](img/fase1/16-11/01-dc01-preparacion/04-dc01-sin-adaptadores-de-red.png)
+![SConfig sin ningún adaptador de red antes de instalar los drivers VirtIO](../img/fase1/16-11/01-dc01-preparacion/04-dc01-sin-adaptadores-de-red.png)
 
 *Figura 11.2.3.* SConfig → Configuración de red: la lista de adaptadores sale vacía porque Windows aún no tiene el driver VirtIO ([P12](#12-problemas-encontrados-y-soluciones)). Archivo: [`04-dc01-sin-adaptadores-de-red.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/04-dc01-sin-adaptadores-de-red.png)
 
 ---
 
-![Explorador de DC01 con las dos unidades de CD](img/fase1/16-11/01-dc01-preparacion/05-dc01-explorador-unidades-cd.jpg)
+![Explorador de DC01 con las dos unidades de CD](../img/fase1/16-11/01-dc01-preparacion/05-dc01-explorador-unidades-cd.jpg)
 
 *Figura 11.2.4.* Explorador de archivos con las dos unidades de CD: D: (instalador de WS2025) y E: (virtio-win). Archivo: [`05-dc01-explorador-unidades-cd.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/05-dc01-explorador-unidades-cd.jpg)
 
 ---
 
-![Contenido del CD virtio-win con el instalador virtio-win-guest-tools](img/fase1/16-11/01-dc01-preparacion/06-dc01-cd-virtio-guest-tools.jpg)
+![Contenido del CD virtio-win con el instalador virtio-win-guest-tools](../img/fase1/16-11/01-dc01-preparacion/06-dc01-cd-virtio-guest-tools.jpg)
 
 *Figura 11.2.5.* Contenido de E: (virtio-win-0.1.302): carpetas de drivers y el instalador virtio-win-guest-tools. Archivo: [`06-dc01-cd-virtio-guest-tools.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/06-dc01-cd-virtio-guest-tools.jpg)
 
 ---
 
-![Bienvenida del instalador de los drivers VirtIO](img/fase1/16-11/01-dc01-preparacion/07-dc01-instalador-guest-tools.jpg)
+![Bienvenida del instalador de los drivers VirtIO](../img/fase1/16-11/01-dc01-preparacion/07-dc01-instalador-guest-tools.jpg)
 
 *Figura 11.2.6.* Pantalla de bienvenida del instalador Virtio-win guest tools. Archivo: [`07-dc01-instalador-guest-tools.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/07-dc01-instalador-guest-tools.jpg)
 
 ---
 
-![Selección de los drivers VirtIO que se instalan](img/fase1/16-11/01-dc01-preparacion/08-dc01-componentes-drivers.jpg)
+![Selección de los drivers VirtIO que se instalan](../img/fase1/16-11/01-dc01-preparacion/08-dc01-componentes-drivers.jpg)
 
 *Figura 11.2.7.* Custom Setup: drivers que se instalan (Balloon, Network, Vioscsi, Vioserial, entre otros). Archivo: [`08-dc01-componentes-drivers.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/08-dc01-componentes-drivers.jpg)
 
 ---
 
-![Instalación de los drivers VirtIO en curso](img/fase1/16-11/01-dc01-preparacion/09-dc01-instalando-drivers.jpg)
+![Instalación de los drivers VirtIO en curso](../img/fase1/16-11/01-dc01-preparacion/09-dc01-instalando-drivers.jpg)
 
 *Figura 11.2.8.* Progreso de la instalación de los drivers VirtIO. Archivo: [`09-dc01-instalando-drivers.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/09-dc01-instalando-drivers.jpg)
 
 ---
 
-![Drivers VirtIO instalados correctamente](img/fase1/16-11/01-dc01-preparacion/10-dc01-guest-tools-instaladas.jpg)
+![Drivers VirtIO instalados correctamente](../img/fase1/16-11/01-dc01-preparacion/10-dc01-guest-tools-instaladas.jpg)
 
 *Figura 11.2.9.* Fin del instalador: Installation Successfully. Archivo: [`10-dc01-guest-tools-instaladas.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/10-dc01-guest-tools-instaladas.jpg)
 
@@ -1268,43 +1268,43 @@ SConfig es el menú de texto de Windows Server para la configuración básica (r
 
 Con el driver instalado ya aparece el adaptador *Red Hat VirtIO Ethernet Adapter*, con una IP automática `169.254.80.124` porque en la VLAN 40 no hay DHCP (los servidores llevan IP fija). Se fijó `192.168.40.10/24` con puerta de enlace `192.168.40.1` y, antes de crear el dominio, los DNS `8.8.8.8` y `1.1.1.1`. Se usó SConfig, que solo pide números, porque en la consola noVNC el teclado cambiaba los símbolos ([P13](#12-problemas-encontrados-y-soluciones)).
 
-![Consola noVNC: el teclado cambia el guion y la barra vertical (P13)](img/fase1/16-11/01-dc01-preparacion/02-dc01-incidencia-teclado-novnc.png)
+![Consola noVNC: el teclado cambia el guion y la barra vertical (P13)](../img/fase1/16-11/01-dc01-preparacion/02-dc01-incidencia-teclado-novnc.png)
 
 *Figura 11.2.10.* Problema de teclado en la consola noVNC de Proxmox: al escribir `Get-NetAdapter | Format-Table`, en pantalla sale `get'netadapter ç format'table`. La consola usa otra distribución de teclado y cambia el guion por un apóstrofo y la barra vertical por una ç, así que cualquier comando con símbolos falla. Por eso la IP se puso con SConfig, que solo pide números ([P13](#12-problemas-encontrados-y-soluciones)). Archivo: [`02-dc01-incidencia-teclado-novnc.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/02-dc01-incidencia-teclado-novnc.png)
 
 ---
 
-![SConfig detecta el adaptador Red Hat VirtIO Ethernet Adapter](img/fase1/16-11/01-dc01-preparacion/11-dc01-adaptador-virtio-detectado.png)
+![SConfig detecta el adaptador Red Hat VirtIO Ethernet Adapter](../img/fase1/16-11/01-dc01-preparacion/11-dc01-adaptador-virtio-detectado.png)
 
 *Figura 11.2.11.* SConfig ya muestra el adaptador Red Hat VirtIO Ethernet Adapter, con la IP automática 169.254.80.124. Archivo: [`11-dc01-adaptador-virtio-detectado.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/11-dc01-adaptador-virtio-detectado.png)
 
 ---
 
-![Adaptador antes de configurarlo: IP 169.254.80.124, DHCP activado y sin puerta de enlace](img/fase1/16-11/01-dc01-preparacion/12-dc01-config-adaptador-antes.png)
+![Adaptador antes de configurarlo: IP 169.254.80.124, DHCP activado y sin puerta de enlace](../img/fase1/16-11/01-dc01-preparacion/12-dc01-config-adaptador-antes.png)
 
 *Figura 11.2.12.* Adaptador antes de configurarlo: IP 169.254.80.124/16, DHCP habilitado y sin puerta de enlace ni DNS. Archivo: [`12-dc01-config-adaptador-antes.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/12-dc01-config-adaptador-antes.png)
 
 ---
 
-![Introducción de la IP 192.168.40.10 y la puerta de enlace 192.168.40.1](img/fase1/16-11/01-dc01-preparacion/13-dc01-ip-estatica-datos.png)
+![Introducción de la IP 192.168.40.10 y la puerta de enlace 192.168.40.1](../img/fase1/16-11/01-dc01-preparacion/13-dc01-ip-estatica-datos.png)
 
 *Figura 11.2.13.* Introducción de la IP 192.168.40.10, la máscara 255.255.255.0 y la puerta de enlace 192.168.40.1. Archivo: [`13-dc01-ip-estatica-datos.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/13-dc01-ip-estatica-datos.png)
 
 ---
 
-![Confirmación de la IP fija y la puerta de enlace](img/fase1/16-11/01-dc01-preparacion/14-dc01-ip-estatica-aplicada.png)
+![Confirmación de la IP fija y la puerta de enlace](../img/fase1/16-11/01-dc01-preparacion/14-dc01-ip-estatica-aplicada.png)
 
 *Figura 11.2.14.* Confirmación: DHCP deshabilitado y la IP y la puerta de enlace aplicadas. Archivo: [`14-dc01-ip-estatica-aplicada.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/14-dc01-ip-estatica-aplicada.png)
 
 ---
 
-![Adaptador con la IP fija 192.168.40.10 y puerta de enlace 192.168.40.1](img/fase1/16-11/01-dc01-preparacion/15-dc01-adaptador-con-ip-fija.png)
+![Adaptador con la IP fija 192.168.40.10 y puerta de enlace 192.168.40.1](../img/fase1/16-11/01-dc01-preparacion/15-dc01-adaptador-con-ip-fija.png)
 
 *Figura 11.2.15.* Adaptador después del cambio: 192.168.40.10/24, DHCP False, puerta de enlace 192.168.40.1 y todavía sin DNS. Archivo: [`15-dc01-adaptador-con-ip-fija.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/15-dc01-adaptador-con-ip-fija.png)
 
 ---
 
-![DNS 8.8.8.8 y 1.1.1.1 asignados antes de crear el dominio](img/fase1/16-11/01-dc01-preparacion/16-dc01-dns-asignados.png)
+![DNS 8.8.8.8 y 1.1.1.1 asignados antes de crear el dominio](../img/fase1/16-11/01-dc01-preparacion/16-dc01-dns-asignados.png)
 
 *Figura 11.2.16.* Servidores DNS 8.8.8.8 y 1.1.1.1 asignados antes de crear el dominio. Archivo: [`16-dc01-dns-asignados.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/16-dc01-dns-asignados.png)
 
@@ -1314,13 +1314,13 @@ Con el driver instalado ya aparece el adaptador *Red Hat VirtIO Ethernet Adapter
 
 Con Windows Server 2025 ya instalado en DC01, antes de seguir hay que comprobar dos cosas: que la VM tiene red, y que Ansible puede conectarse a ella para configurarla (en Windows lo hace por WinRM). Si no, habría que hacer todo el resto a mano en la consola de cada servidor. Se comprobó así: El `ping` a la VM Ansible (192.168.40.5) y a Internet (8.8.8.8) responden, lo que confirma la VLAN 40 y el NAT de Proxmox. Después se activó WinRM (el servicio de administración remota de Windows: Ansible lo usa para conectarse a las Windows como usa SSH con las Linux) con `Enable-PSRemoting` y `Test-WSMan localhost` respondió: desde ese momento Ansible puede gestionar DC01.
 
-![Ping desde DC01 a la VM Ansible y a 8.8.8.8](img/fase1/16-11/01-dc01-preparacion/17-dc01-ping-ansible-e-internet.png)
+![Ping desde DC01 a la VM Ansible y a 8.8.8.8](../img/fase1/16-11/01-dc01-preparacion/17-dc01-ping-ansible-e-internet.png)
 
 *Figura 11.2.17.* Ping a la VM Ansible (192.168.40.5) y a 8.8.8.8 sin pérdidas: la VLAN 40 y el NAT de Proxmox funcionan. Archivo: [`17-dc01-ping-ansible-e-internet.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/17-dc01-ping-ansible-e-internet.png)
 
 ---
 
-![Enable-PSRemoting y Test-WSMan correctos en DC01](img/fase1/16-11/01-dc01-preparacion/18-dc01-winrm-test-wsman-ok.png)
+![Enable-PSRemoting y Test-WSMan correctos en DC01](../img/fase1/16-11/01-dc01-preparacion/18-dc01-winrm-test-wsman-ok.png)
 
 *Figura 11.2.18.* Enable-PSRemoting y Test-WSMan localhost con respuesta correcta: WinRM listo para Ansible. Archivo: [`18-dc01-winrm-test-wsman-ok.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/01-dc01-preparacion/18-dc01-winrm-test-wsman-ok.png)
 
@@ -1337,13 +1337,13 @@ Figura 11.2.19.* Shell de proxmoxAB: los caracteres especiales salen bien, pero 
 
 ---
 
-![ad-99-verificar.yml: dominio, roles FSMO y avisos de dcdiag](img/fase1/16-11/02-dc01-dominio/01-dc01-verificacion-dominio-fsmo-dcdiag.jpg)
+![ad-99-verificar.yml: dominio, roles FSMO y avisos de dcdiag](../img/fase1/16-11/02-dc01-dominio/01-dc01-verificacion-dominio-fsmo-dcdiag.jpg)
 
 *Figura 11.2.20.* Resultado de [ad-99-verificar.yml](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-99-verificar.yml) en DC01: el dominio cibernova.local funciona y DC01 es su controlador. Solo quedan dos avisos de dcdiag ([P14](#12-problemas-encontrados-y-soluciones) y [P15](#12-problemas-encontrados-y-soluciones)). Archivo: [`01-dc01-verificacion-dominio-fsmo-dcdiag.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/02-dc01-dominio/01-dc01-verificacion-dominio-fsmo-dcdiag.jpg)
 
 ---
 
-![ad-99-verificar.yml: resolución DNS y PLAY RECAP con failed=0](img/fase1/16-11/02-dc01-dominio/02-dc01-verificacion-dns-recap.jpg)
+![ad-99-verificar.yml: resolución DNS y PLAY RECAP con failed=0](../img/fase1/16-11/02-dc01-dominio/02-dc01-verificacion-dns-recap.jpg)
 
 *Figura 11.2.21.* Continuación: el DNS resuelve dc01, db01, web01 y www.google.com (dc02 todavía no) y el PLAY RECAP da ok=5, changed=0 y failed=0. Archivo: [`02-dc01-verificacion-dns-recap.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/02-dc01-dominio/02-dc01-verificacion-dns-recap.jpg)
 
@@ -1355,13 +1355,13 @@ Al acabar la jornada las VMs se apagan desde Proxmox pidiendo a Windows que cier
 
 Al terminar se apagaron las 13 VMs con `qm shutdown` (300 s de margen cada una). Todas quedaron paradas; la VM Ansible no respondió al agente QEMU ([P16](#12-problemas-encontrados-y-soluciones)).
 
-![qm list con las VMs encendidas antes de apagar](img/fase1/16-11/03-cierre/01-proxmox-vms-antes-de-apagar.png)
+![qm list con las VMs encendidas antes de apagar](../img/fase1/16-11/03-cierre/01-proxmox-vms-antes-de-apagar.png)
 
 *Figura 11.2.22.* qm list antes de apagar: DC01, WEB01, WEB02, DB01, DB02, Ansible y CMK en marcha. Archivo: [`01-proxmox-vms-antes-de-apagar.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/03-cierre/01-proxmox-vms-antes-de-apagar.png)
 
 ---
 
-![Apagado ordenado con qm shutdown: todas las VMs paradas](img/fase1/16-11/03-cierre/02-proxmox-todas-las-vms-apagadas.jpg)
+![Apagado ordenado con qm shutdown: todas las VMs paradas](../img/fase1/16-11/03-cierre/02-proxmox-todas-las-vms-apagadas.jpg)
 
 *Figura 11.2.23.* qm shutdown con 300 s de margen por VM y qm list final con todas paradas; aviso del agente QEMU en la 111 ([P16](#12-problemas-encontrados-y-soluciones)). Archivo: [`02-proxmox-todas-las-vms-apagadas.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/16-11/03-cierre/02-proxmox-todas-las-vms-apagadas.jpg)
 
@@ -1395,7 +1395,7 @@ cibernova.local
 
 En `OU=Servidores` están los servidores Windows unidos al dominio (DHCP01, DHCP02, FILES01, FILES02 y BACKUP) y, desde el 26/11, los Linux DB01, DB02 y CMK. WEB01 y WEB02 quedan fuera del dominio a propósito, porque están en la DMZ. La DMZ es la zona de la red que queda expuesta desde fuera: si un servidor web comprometido estuviera unido al dominio, el atacante tendría un camino hacia los controladores de dominio y los datos internos. Dejándolos fuera, un fallo en la web no arrastra al resto de la infraestructura.
 
-El diseño completo de usuarios y grupos, con el diagrama de OU, está en [docs/anexo-i-usuarios-grupos-permisos.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-i-usuarios-grupos-permisos.md). En esta memoria solo se explica, en la decisión [DT22](#5-diseño-decisiones-tecnológicas) de la [sección 5](#5-diseño-decisiones-tecnológicas), por qué hay una OU raíz (CiberNova) y una OU Servidores aparte. Así se pueden aplicar las GPO (las directivas de grupo, que fijan la configuración de los equipos) solo a los servidores o solo a los puestos de trabajo.
+El diseño completo de usuarios y grupos, con el diagrama de OU, está en [docs/fase1/anexos/anexo-i-usuarios-grupos-permisos.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/fase1/anexos/anexo-i-usuarios-grupos-permisos.md). En esta memoria solo se explica, en la decisión [DT22](#5-diseño-decisiones-tecnológicas) de la [sección 5](#5-diseño-decisiones-tecnológicas), por qué hay una OU raíz (CiberNova) y una OU Servidores aparte. Así se pueden aplicar las GPO (las directivas de grupo, que fijan la configuración de los equipos) solo a los servidores o solo a los puestos de trabajo.
 
 #### 1. DC02 sin teclear en noVNC
 
@@ -1409,13 +1409,13 @@ Para no tener que escribir en la consola noVNC (que cambia los símbolos del tec
 - **SID:** el de DC01 (`S-1-5-21-3903391704-…`) y el de DC02 (`S-1-5-21-654049888-…`) son distintos, lo que cierra [P15](#12-problemas-encontrados-y-soluciones).
 - **Copia antes de promover:** snapshots `pre-promocion` en DC02 y `pre-dc02` en DC01.
 
-![Salida de qm guest exec en DC02: IP, conexión con DC01, SRV y WinRM](img/fase1/19-11/05-dc02/03-dc02-ip-dns-winrm-por-agente.png)
+![Salida de qm guest exec en DC02: IP, conexión con DC01, SRV y WinRM](../img/fase1/19-11/05-dc02/03-dc02-ip-dns-winrm-por-agente.png)
 
 *Figura 11.3.1.* Salida de `qm guest exec` en proxmoxAB: IP 192.168.40.11 manual, conexión con DC01 correcta, SRV que devuelve dc01.cibernova.local en el puerto 389 y WinRM en marcha. Archivo: [`03-dc02-ip-dns-winrm-por-agente.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/05-dc02/03-dc02-ip-dns-winrm-por-agente.png)
 
 ---
 
-![SID de máquina de DC01 y DC02, distintos](img/fase1/19-11/05-dc02/04-dc02-renombrado-sid-distinto.png)
+![SID de máquina de DC01 y DC02, distintos](../img/fase1/19-11/05-dc02/04-dc02-renombrado-sid-distinto.png)
 
 *Figura 11.3.2.* SID de máquina de DC01 (`S-1-5-21-3903391704-…`) y de DC02 (`S-1-5-21-654049888-…`): son distintos ([P15](#12-problemas-encontrados-y-soluciones)). El SID es el identificador único que Windows da a cada equipo. Si los dos tuvieran el mismo (pasa al clonar una VM sin prepararla), Windows no los distinguiría como máquinas diferentes y podría dar fallos de identidad y de replicación entre los controladores. Que sean distintos confirma que cada uno es un equipo propio del dominio. Archivo: [`04-dc02-renombrado-sid-distinto.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/05-dc02/04-dc02-renombrado-sid-distinto.png)
 
@@ -1442,7 +1442,7 @@ Después de la promoción, ya fuera de Ansible, se comprobó a mano en DC02 que 
 | `SYSVOL` | Existe `C:\Windows\SYSVOL\domain\Policies` y están publicados SYSVOL y NETLOGON. SYSVOL es la carpeta compartida donde cada controlador guarda las GPO y los scripts de inicio de sesión (NETLOGON es la de los scripts); si no estuviera publicada, los equipos no podrían leer las directivas del dominio |
 | `DNS` | `_ldap._tcp.dc._msdcs.cibernova.local` devuelve dc01 y dc02. Es el registro SRV de DNS con el que los equipos buscan controladores de dominio; que salgan los dos significa que cualquiera de ellos puede atender un inicio de sesión |
 
-![repadmin replsummary con 0 errores entre DC01 y DC02](img/fase1/19-11/05-dc02/05-dc02-replicacion-ok.jpg)
+![repadmin replsummary con 0 errores entre DC01 y DC02](../img/fase1/19-11/05-dc02/05-dc02-replicacion-ok.jpg)
 
 *Figura 11.3.3.* `repadmin /replsummary` con 0 errores de 5 en los dos sentidos, las 5 particiones replicadas, SYSVOL y NETLOGON publicados y el SRV con dc01 y dc02. Archivo: [`05-dc02-replicacion-ok.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/05-dc02/05-dc02-replicacion-ok.jpg)
 
@@ -1459,13 +1459,13 @@ Se prepararon igual que DC02, desde el shell de Proxmox con `qm guest exec`. La 
 - **SID:** distintos entre sí y del dominio.
 - **Copia antes de unirlos al dominio:** snapshot `pre-dominio` en las dos.
 
-![DHCP01: instalador de las guest tools de VirtIO terminado](img/fase1/19-11/06-dhcp01/01-dhcp01-guest-tools-instaladas.jpg)
+![DHCP01: instalador de las guest tools de VirtIO terminado](../img/fase1/19-11/06-dhcp01/01-dhcp01-guest-tools-instaladas.jpg)
 
 *Figura 11.3.4.* DHCP01 (VM 102) con el CD de `virtio-win` ya montado en lugar de la ISO de Windows y el instalador de las guest tools terminado (*Installation Successfully*). Con esto ya tiene el agente QEMU y se puede configurar desde Proxmox. Archivo: [`01-dhcp01-guest-tools-instaladas.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/06-dhcp01/01-dhcp01-guest-tools-instaladas.jpg)
 
 ---
 
-![DHCP02: instalador de las guest tools de VirtIO terminado](img/fase1/19-11/07-dhcp02/01-dhcp02-guest-tools-instaladas.jpg)
+![DHCP02: instalador de las guest tools de VirtIO terminado](../img/fase1/19-11/07-dhcp02/01-dhcp02-guest-tools-instaladas.jpg)
 
 *Figura 11.3.5.* Lo mismo en DHCP02 (VM 104): guest tools instaladas desde el CD de `virtio-win`. Archivo: [`01-dhcp02-guest-tools-instaladas.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/07-dhcp02/01-dhcp02-guest-tools-instaladas.jpg)
 
@@ -1497,19 +1497,19 @@ Los tres están en la tabla de playbooks de la [sección 9.4](#94-playbooks); aq
   - Configura el failover CN-DHCP01-DHCP02 en LoadBalance 50/50, que queda en estado Normal.
   - La primera vez se cortó a mitad ([P26](#12-problemas-encontrados-y-soluciones)) y lo relanzamos dentro de `tmux`.
 
-![ad-03-estructura.yml: OUs, directiva y redircmp en DC01](img/fase1/19-11/08-ad-estructura-dhcp/01-ad03-ous-directiva.png)
+![ad-03-estructura.yml: OUs, directiva y redircmp en DC01](../img/fase1/19-11/08-ad-estructura-dhcp/01-ad03-ous-directiva.png)
 
 *Figura 11.3.6.* Salida de [`ad-03-estructura.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-03-estructura.yml) en DC01 (cn-dc01). Se ven las OUs creadas, la directiva de contraseñas y bloqueo aplicada y `redircmp` apuntando a OU=Puestos. Termina sin errores (`ok=5 changed=5 failed=0`). Archivo: [`01-ad03-ous-directiva.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/08-ad-estructura-dhcp/01-ad03-ous-directiva.png)
 
 ---
 
-![ad-04-unir-servidores.yml: DHCP01 y DHCP02 unidos al dominio](img/fase1/19-11/08-ad-estructura-dhcp/02-ad04-dhcp-unidas-dominio.png)
+![ad-04-unir-servidores.yml: DHCP01 y DHCP02 unidos al dominio](../img/fase1/19-11/08-ad-estructura-dhcp/02-ad04-dhcp-unidas-dominio.png)
 
 *Figura 11.3.7.* [`ad-04-unir-servidores.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-04-unir-servidores.yml): DNS a DC01 y DC02, unión al dominio en OU=Servidores, canal seguro correcto y `failed=0`. Archivo: [`02-ad04-dhcp-unidas-dominio.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/08-ad-estructura-dhcp/02-ad04-dhcp-unidas-dominio.png)
 
 ---
 
-![dhcp-01-failover.yml: ámbito y failover LoadBalance en estado Normal](img/fase1/19-11/08-ad-estructura-dhcp/03-dhcp-ambito-failover-ok.png)
+![dhcp-01-failover.yml: ámbito y failover LoadBalance en estado Normal](../img/fase1/19-11/08-ad-estructura-dhcp/03-dhcp-ambito-failover-ok.png)
 
 *Figura 11.3.8.* [`dhcp-01-failover.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/dhcp-01-failover.yml): autorización en AD, ámbito y opciones y failover CN-DHCP01-DHCP02 en LoadBalance 50 % con estado Normal. Archivo: [`03-dhcp-ambito-failover-ok.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/19-11/08-ad-estructura-dhcp/03-dhcp-ambito-failover-ok.png)
 
@@ -1520,7 +1520,7 @@ Los tres están en la tabla de playbooks de la [sección 9.4](#94-playbooks); aq
 3. DHCP01 y DHCP02 solo tienen una interfaz, en la VLAN 40.
 4. El broadcast DHCP no cruza routers: solo llegará a la VLAN 50 a través del relay de OPNsense, y en la WAN no hay ni habrá relay.
 
-![aislamiento del DHCP respecto al aula · 2 redes](diagramas/dhcp-aislamiento-aula-fase1.png)
+![aislamiento del DHCP respecto al aula · 2 redes](../diagramas/dhcp-aislamiento-aula-fase1.png)
 
 *Figura 11.3.9.* Por qué este DHCP no puede dar IP en el aula: DHCP01 y DHCP02 solo tienen interfaz en `vmbr1` (VLAN 40); `vmbr0`, el único bridge con tarjeta física, no tiene ningún DHCP ni relay; y el broadcast DHCP no cruza el router. El ámbito solo reparte en la VLAN 40 y, a través del relay de OPNsense, en la VLAN 50. El original editable en diagrams.net está en `docs/diagramas/dhcp-aislamiento-aula-fase1.drawio`.
 
@@ -1535,12 +1535,12 @@ El Anexo I pide dar de alta a los 89 empleados con sus grupos y sus permisos, m�
 - [`scripts/alta-usuarios.ps1`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/alta-usuarios.ps1): el script, en PowerShell, que se ejecuta en DC01.
 - [`scripts/datos/usuarios_cibernova.csv`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/datos/usuarios_cibernova.csv): el CSV del profesorado con los 89 empleados, sin tocar.
 - [`scripts/datos/config-alta.psd1`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/datos/config-alta.psd1): lo que el CSV no trae (departamentos, sedes, caducidad y horario de los becarios, cuentas especiales y la política de contraseñas).
-- [`scripts/datos/grupos-dl.csv`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/datos/grupos-dl.csv): los 62 grupos DL\_ con su carpeta, su nivel y sus miembros, sacados de la [sección 5 del anexo de permisos](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-i-usuarios-grupos-permisos.md).
+- [`scripts/datos/grupos-dl.csv`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/datos/grupos-dl.csv): los 62 grupos DL\_ con su carpeta, su nivel y sus miembros, sacados de la [sección 5 del anexo de permisos](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/fase1/anexos/anexo-i-usuarios-grupos-permisos.md).
 - [`ansible/playbooks/ad-05-usuarios.yml`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/ansible/playbooks/ad-05-usuarios.yml): copia el script y los datos a DC01 y lo ejecuta; con `-e simular=true` solo simula.
 
 **Qué hace, en orden.**
 
-![pasos del script de alta, en orden · 10 pasos](diagramas/alta-usuarios-pasos-fase1.png)
+![pasos del script de alta, en orden · 10 pasos](../diagramas/alta-usuarios-pasos-fase1.png)
 
 *Figura 11.4.0.1.* Los 10 pasos del script `alta-usuarios.ps1`, en orden: desde leer y validar el CSV hasta crear los grupos DL\_ que llevan los permisos.
 
@@ -1553,7 +1553,7 @@ El esquema resume el orden; el detalle de cada paso está debajo. Los permisos s
 5. Cuentas `adm.<usuario>` para las seis personas de Sistemas, en `OU=Cuentas_Admin` y dentro de `G_Adm_Sistemas`, que es el único grupo que está en Admins. del dominio.
 6. Cuentas especiales: `recepcion.bcn`, `auditor.ext` (creada deshabilitada), `svc_backup`, `svc_web`, `svc_bbdd` y `svc_ia` (deshabilitada hasta la Fase 2).
 7. Mete a cada uno en sus G\_ y anida los diez G\_ de departamento y `G_Becarios` dentro de `G_Empleados`.
-8. Crea los 62 grupos DL\_ y mete dentro los G\_ que correspondan, que es el AGDLP de la [sección 5](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-i-usuarios-grupos-permisos.md).
+8. Crea los 62 grupos DL\_ y mete dentro los G\_ que correspondan, que es el AGDLP de la [sección 5](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/fase1/anexos/anexo-i-usuarios-grupos-permisos.md).
 9. Crea la PSO `PSO_15_Caracteres` (15 caracteres, el resto igual que la directiva del dominio) y la aplica a `G_Direccion`, `G_Sistemas` y `G_Adm_Sistemas`.
 10. Con `-RutaPersonales`, crea las carpetas personales con la herencia cortada. Eso se usará en [S4](#14-plan-para-lo-que-queda-de-trimestre), cuando esté FILES01.
 
@@ -1561,7 +1561,7 @@ El esquema resume el orden; el detalle de cada paso está debajo. Los permisos s
 
 Es idempotente: lo que ya está bien no se toca, y una segunda pasada no cambia nada. Las contraseñas solo se generan al crear la cuenta, con 16 caracteres aleatorios y cambio obligatorio en el primer inicio; se guardan en `C:\CiberNova\credenciales\`, con la herencia cortada y acceso solo para Administradores y SYSTEM, y no salen por pantalla, ni en el log, ni en Git. No borra cuentas, no toca las de `OU=Bajas` y, si encuentra en un grupo a alguien que no gestiona, avisa en vez de sacarlo. Terminadas las pruebas, el 02/12 borramos el CSV de contraseñas iniciales; desde entonces, si hace falta la contraseña de una cuenta adm. o svc\_, se restablece en AD (la de svc\_backup está en el vault). Cada ejecución deja su log en `C:\CiberNova\logs\`.
 
-![Carpeta scripts del repositorio con alta-usuarios.ps1 y la carpeta datos](img/fase1/24-11/11-alta-usuarios/10-github-scripts-alta-usuarios.jpg)
+![Carpeta scripts del repositorio con alta-usuarios.ps1 y la carpeta datos](../img/fase1/24-11/11-alta-usuarios/10-github-scripts-alta-usuarios.jpg)
 
 *Figura 11.4.1.* Carpeta `scripts/` del repositorio, con el script y sus datos. Archivo: `10-github-scripts-alta-usuarios.jpg`.
 
@@ -1581,11 +1581,11 @@ Con la prueba superada, se lanzó en el dominio real. Para poder comprobar despu
 
 Los dos avisos al final del log en la imagen de abajo son datos que faltan por decidir en `config-alta.psd1`: el nombre del equipo de recepción, para limitar a `recepcion.bcn` a ese ordenador, y la fecha de fin de la Fase 3, que es la caducidad de `auditor.ext`. Los dos  avisos de la tabla quedaron resueltos el 02/12: recepcion.bcn solo puede iniciar sesión en CN-PC01 y auditor.ext caduca el 01/07/2027. La primera pasada hizo exactamente esos 2 cambios y la segunda terminó con 0 cambios, 0 avisos y 0 errores.
 
-![Final del log de la ejecucion real con 363 cambios, 101 cuentas creadas, 2 avisos y 0 errores](img/fase1/24-11/11-alta-usuarios/09a-ad-log-alta.png)
+![Final del log de la ejecucion real con 363 cambios, 101 cuentas creadas, 2 avisos y 0 errores](../img/fase1/24-11/11-alta-usuarios/09a-ad-log-alta.png)
 
 *Figura 11.4.2.* Final del log de la ejecución real: creación de los últimos DL\_, la PSO y el resumen `Cambios: 363 · cuentas creadas: 101 · avisos: 2 · errores: 0`. Archivo: `09a-ad-log-alta.png`.
 
-![Log de la segunda pasada con 0 cambios y 0 cuentas creadas](img/fase1/24-11/11-alta-usuarios/09b-ad-log-segunda-pasada.png)
+![Log de la segunda pasada con 0 cambios y 0 cuentas creadas](../img/fase1/24-11/11-alta-usuarios/09b-ad-log-segunda-pasada.png)
 
 *Figura 11.4.3.* Segunda pasada: `Cambios: 0 · cuentas creadas: 0 · avisos: 2 · errores: 0`. Es la prueba de que el script es idempotente. Archivo: `09b-ad-log-segunda-pasada.png`.
 
@@ -1603,39 +1603,39 @@ Que el script diga que ha ido bien no demuestra nada, así que las comprobacione
 
 Las pruebas 7 a 10, 12 y 15 dependen de las carpetas, ABE (Access-Based Enumeration, que oculta las carpetas a quien no puede abrirlas), los perfiles, las cuotas y la auditoría, así que las hicimos después, junto con las demás ([apartado 11.7](#117-pruebas-del-anexo-i-0112)).
 
-![Arbol de OU de CiberNova con los usuarios de Desarrollo](img/fase1/24-11/11-alta-usuarios/01-ad-ou-usuarios.png)
+![Arbol de OU de CiberNova con los usuarios de Desarrollo](../img/fase1/24-11/11-alta-usuarios/01-ad-ou-usuarios.png)
 
 *Figura 11.4.4.* Árbol de OU de `CiberNova` en DC01, con los 16 usuarios de Desarrollo en su OU. Archivo: `01-ad-ou-usuarios.png`.
 
-![Pestana Cuenta de la becaria con caducidad el 30 de junio de 2027](img/fase1/24-11/11-alta-usuarios/02-ad-becaria-caducidad.png)
+![Pestana Cuenta de la becaria con caducidad el 30 de junio de 2027](../img/fase1/24-11/11-alta-usuarios/02-ad-becaria-caducidad.png)
 
 *Figura 11.4.5.* Pestaña Cuenta de una becaria: cambio de contraseña en el siguiente inicio y caducidad el 30/06/2027. Archivo: `02-ad-becaria-caducidad.png`.
 
-![Horas de inicio de sesion de la becaria de lunes a viernes de 8 a 15](img/fase1/24-11/11-alta-usuarios/03-ad-becaria-horario.png)
+![Horas de inicio de sesion de la becaria de lunes a viernes de 8 a 15](../img/fase1/24-11/11-alta-usuarios/03-ad-becaria-horario.png)
 
 *Figura 11.4.6.* Sus horas de inicio de sesión: de lunes a viernes, de 8:00 a 15:00. Archivo: `03-ad-becaria-horario.png`.
 
-![Pestana Miembro de de la becaria con G_Becarios_Desarrollo y G_Sede_Barcelona](img/fase1/24-11/11-alta-usuarios/04-ad-becaria-grupos.png)
+![Pestana Miembro de de la becaria con G_Becarios_Desarrollo y G_Sede_Barcelona](../img/fase1/24-11/11-alta-usuarios/04-ad-becaria-grupos.png)
 
 *Figura 11.4.7.* Sus grupos: `G_Becarios_Desarrollo` y `G_Sede_Barcelona`, y ni rastro de `G_Desarrollo`, que es justo lo que pide la prueba 1. Archivo: `04-ad-becaria-grupos.png`.
 
-![OU DominioLocal con los grupos DL y su descripcion](img/fase1/24-11/11-alta-usuarios/05-ad-grupos-dl.png)
+![OU DominioLocal con los grupos DL y su descripcion](../img/fase1/24-11/11-alta-usuarios/05-ad-grupos-dl.png)
 
 *Figura 11.4.8.* OU `DominioLocal` con los grupos DL\_; en la descripción de cada uno, la carpeta y el nivel de acceso que representa. Archivo: `05-ad-grupos-dl.png`.
 
-![Grupo DL_Administracion_Presupuestos_M con G_Comercial dentro](img/fase1/24-11/11-alta-usuarios/06-ad-agdlp-presupuestos.png)
+![Grupo DL_Administracion_Presupuestos_M con G_Comercial dentro](../img/fase1/24-11/11-alta-usuarios/06-ad-agdlp-presupuestos.png)
 
 *Figura 11.4.9.* AGDLP en una imagen: `DL_Administracion_Presupuestos_M` no tiene usuarios dentro, tiene al grupo `G_Comercial`. El permiso se da al DL\_ y la gente entra por su G\_. Archivo: `06-ad-agdlp-presupuestos.png`.
 
-![Admins del dominio con el Administrador y G_Adm_Sistemas](img/fase1/24-11/11-alta-usuarios/07-ad-admins-dominio.png)
+![Admins del dominio con el Administrador y G_Adm_Sistemas](../img/fase1/24-11/11-alta-usuarios/07-ad-admins-dominio.png)
 
 *Figura 11.4.10.* Admins. del dominio: solo el Administrador y `G_Adm_Sistemas`, que es donde están las seis cuentas `adm.` Ningún usuario del día a día es administrador del dominio. Archivo: `07-ad-admins-dominio.png`.
 
-![PSO de 15 caracteres aplicada a tres grupos](img/fase1/24-11/11-alta-usuarios/08-ad-pso-15.png)
+![PSO de 15 caracteres aplicada a tres grupos](../img/fase1/24-11/11-alta-usuarios/08-ad-pso-15.png)
 
 *Figura 11.4.11.* La PSO `PSO_15_Caracteres` y a quién se aplica: `G_Adm_Sistemas`, `G_Direccion` y `G_Sistemas`. Una PSO es una directiva de contraseñas que se aplica a unos grupos concretos en lugar de a todo el dominio. Archivo: `08-ad-pso-15.png`.
 
-![Usuarios y equipos de AD conectado a DC02 con los usuarios replicados](img/fase1/24-11/11-alta-usuarios/12-ad-dc02-replica.png)
+![Usuarios y equipos de AD conectado a DC02 con los usuarios replicados](../img/fase1/24-11/11-alta-usuarios/12-ad-dc02-replica.png)
 
 *Figura 11.4.12.* La misma consola, pero conectada a DC02: los usuarios de Consultoría ya están ahí. Lo creó el script en DC01 y lo ha replicado el dominio. Archivo: `12-ad-dc02-replica.png`.
 
@@ -1643,7 +1643,7 @@ Las pruebas 7 a 10, 12 y 15 dependen de las carpetas, ABE (Access-Based Enumerat
 
 Hasta ese día la VM Ansible trabajaba en `~/cibernova/ansible`, sin remoto y con el último commit del 12/11, mientras GitHub tenía otra estructura: no se podía ni hacer `git pull` ([P37](#12-problemas-encontrados-y-soluciones)). Se hizo copia de seguridad (\~/backup-ansible-20261124-1648.tgz; la carpeta antigua queda como \~/cibernova/ansible-viejo-2411), se clonó GitHub en `~/cibernova/repo`, se compararon las dos carpetas con `diff -rq` y se pasó al repositorio lo que solo estaba en la VM o era más nuevo allí: los playbooks de MariaDB, web y DFS, el vault cifrado, `group_vars/dhcp.yml` y el inventario con Proxmox en la .40.4. A partir de ahora se trabaja en el clon, con `git pull` antes de empezar y `git push` al acabar.
 
-![Historial de commits del 24 de noviembre en GitHub](img/fase1/24-11/11-alta-usuarios/11-github-commits-2411.jpg)
+![Historial de commits del 24 de noviembre en GitHub](../img/fase1/24-11/11-alta-usuarios/11-github-commits-2411.jpg)
 
 *Figura 11.4.13.* Los cuatro commits del día en GitHub, con el alta de usuarios y el repositorio ya ordenado. Archivo: `11-github-commits-2411.jpg`.
 
@@ -1667,35 +1667,35 @@ Cada usuario dispone de carpeta personal asignada como unidad H: y de perfil de 
 
 &#32;Preparamos PC01 (Windows 11) instalando los controladores VirtIO (controladores para dispositivos virtuales de Proxmox) y el agente QEMU (QEMU Guest Agent, que permite a Proxmox comunicarse con la máquina), actualizamos Windows y lo unimos al dominio cibernova.local. Recursos asignados: vCPU \[CONFIRMAR: qm config\] y RAM \[CONFIRMAR: qm config\].
 
-![Instalación de controladores VirtIO en PC01 (1)](img/fase1/27-11/pc01/01-pc01-este-equipo-cd-virtio.jpg)
+![Instalación de controladores VirtIO en PC01 (1)](../img/fase1/27-11/pc01/01-pc01-este-equipo-cd-virtio.jpg)
 
 *Figura 11.5.1. Instalación de controladores VirtIO en PC01 (1/6).*
 
-![Instalación de controladores VirtIO en PC01 (2)](img/fase1/27-11/pc01/02-pc01-iso-virtio-guest-tools.jpg)
+![Instalación de controladores VirtIO en PC01 (2)](../img/fase1/27-11/pc01/02-pc01-iso-virtio-guest-tools.jpg)
 
 *Figura 11.5.2. Instalación de controladores VirtIO en PC01 (2/6).*
 
-![Instalación de controladores VirtIO en PC01 (3)](img/fase1/27-11/pc01/03-pc01-instalador-guest-tools.jpg)
+![Instalación de controladores VirtIO en PC01 (3)](../img/fase1/27-11/pc01/03-pc01-instalador-guest-tools.jpg)
 
 *Figura 11.5.3. Instalación de controladores VirtIO en PC01 (3/6).*
 
-![Instalación de controladores VirtIO en PC01 (4)](img/fase1/27-11/pc01/04-pc01-drivers-virtio-componentes.jpg)
+![Instalación de controladores VirtIO en PC01 (4)](../img/fase1/27-11/pc01/04-pc01-drivers-virtio-componentes.jpg)
 
 *Figura 11.5.4. Instalación de controladores VirtIO en PC01 (4/6).*
 
-![Instalación de controladores VirtIO en PC01 (5)](img/fase1/27-11/pc01/05-pc01-drivers-virtio-completado.jpg)
+![Instalación de controladores VirtIO en PC01 (5)](../img/fase1/27-11/pc01/05-pc01-drivers-virtio-completado.jpg)
 
 *Figura 11.5.5. Instalación de controladores VirtIO y agente QEMU en PC01 (5/6).*
 
-![Instalación del agente QEMU en PC01 (6)](img/fase1/27-11/pc01/06-pc01-guest-tools-instalado.jpg)
+![Instalación del agente QEMU en PC01 (6)](../img/fase1/27-11/pc01/06-pc01-guest-tools-instalado.jpg)
 
 *Figura 11.5.6. Instalación del agente QEMU en PC01 (6/6).*
 
-![Actualización de Windows en PC01](img/fase1/27-11/pc01/07-pc01-actualizacion-windows.jpg)
+![Actualización de Windows en PC01](../img/fase1/27-11/pc01/07-pc01-actualizacion-windows.jpg)
 
 *Figura 11.5.7. Actualización de Windows en PC01.*
 
-![PC01 tras unirse al dominio](img/fase1/27-11/pc01/08-pc01-tras-union-dominio.jpg)
+![PC01 tras unirse al dominio](../img/fase1/27-11/pc01/08-pc01-tras-union-dominio.jpg)
 
 *Figura 11.5.8. PC01 tras unirse al dominio cibernova.local.*
 
@@ -1713,11 +1713,11 @@ Para poder recuperar los datos de FILES01 si se borran o se dañan, hicimos una 
 
 Como la copia no debe ocupar el disco de sistema de BACKUP, el destino es un disco nuevo de 100 GB (letra F:, etiqueta copias) publicado como `\\BACKUP\copias`. El origen es FILES01 (192.168.40.30), cuyo volumen DATOS (F:) contiene las carpetas Empresa y Perfiles, y el destino es BACKUP (192.168.40.50).
 
-![dónde está cada cosa: F: de FILES01, BACKUP y \\BACKUP\copias](diagramas/copias-files01-backup-fase1.png)
+![dónde está cada cosa: F: de FILES01, BACKUP y \\BACKUP\copias](../diagramas/copias-files01-backup-fase1.png)
 
 *Figura 11.6.0.1.* Qué hay en cada máquina y en cada disco: el volumen DATOS (F:) de FILES01 es el origen; el disco nuevo de BACKUP, con su propio F:, aloja la carpeta compartida \\BACKUP\\copias que recibe la copia.
 
-![volúmenes y carpetas compartidas a 02/12 · FILES01, FILES02 y BACKUP](diagramas/volumenes-ficheros-fase1.png)
+![volúmenes y carpetas compartidas a 02/12 · FILES01, FILES02 y BACKUP](../diagramas/volumenes-ficheros-fase1.png)
 
 *Figura 11.6.0.2.* Volúmenes y rutas compartidas a 02/12: los usuarios entran por \\cibernova.local\\empresa (DFS), que está en el F: de FILES01 y FILES02 y se replica entre ambos; Perfiles$ está solo en FILES01; y el F: de 100 GB de BACKUP, publicado como \\BACKUP\\copias, recibe la copia de FILES01.
 
@@ -1725,15 +1725,15 @@ Como la copia no debe ocupar el disco de sistema de BACKUP, el destino es un dis
 
 La VM 110 solo tenía el disco de sistema de 60 GB, así que desde su apartado Hardware le añadimos en caliente (sin apagarla) un disco SCSI 1 de 100 GiB en local-lvm, con Discard (opción que devuelve al almacenamiento el espacio liberado).
 
-![Figura 11.6.1](img/fase1/30-11/11-copias/01-backup-hardware-antes.jpg)
+![Figura 11.6.1](../img/fase1/30-11/11-copias/01-backup-hardware-antes.jpg)
 
 *Figura 11.6.1. Hardware de la VM 110 (BACKUP) en Proxmox, con un único disco de sistema de 60 GB.*
 
-![Figura 11.6.2](img/fase1/30-11/11-copias/02-backup-agregar-disco-100G.jpg)
+![Figura 11.6.2](../img/fase1/30-11/11-copias/02-backup-agregar-disco-100G.jpg)
 
 *Figura 11.6.2. Alta del segundo disco en Proxmox: SCSI 1, almacenamiento local-lvm, 100 GiB y la opción Discard.*
 
-![Figura 11.6.3](img/fase1/30-11/11-copias/03-backup-hardware-scsi1.jpg)
+![Figura 11.6.3](../img/fase1/30-11/11-copias/03-backup-hardware-scsi1.jpg)
 
 *Figura 11.6.3. El disco scsi1 de 100 GB añadido en caliente a la VM.*
 
@@ -1741,23 +1741,23 @@ La VM 110 solo tenía el disco de sistema de 60 GB, así que desde su apartado H
 
 Como Windows muestra el disco nuevo sin conexión, en Administración de discos lo pusimos en línea, lo inicializamos con GPT (el formato actual de tabla de particiones) y creamos un volumen simple con todo el espacio, en NTFS, con formato rápido, letra F: y etiqueta copias.
 
-![Figura 11.6.4](img/fase1/30-11/11-copias/04-backup-disco1-desactivado.jpg)
+![Figura 11.6.4](../img/fase1/30-11/11-copias/04-backup-disco1-desactivado.jpg)
 
 *Figura 11.6.4. Administración de discos de BACKUP con el Disco 1 sin conexión.*
 
-![Figura 11.6.5](img/fase1/30-11/11-copias/05-backup-inicializar-gpt.jpg)
+![Figura 11.6.5](../img/fase1/30-11/11-copias/05-backup-inicializar-gpt.jpg)
 
 *Figura 11.6.5. Inicialización del Disco 1 con tabla de particiones GPT.*
 
-![Figura 11.6.6](img/fase1/30-11/11-copias/06-backup-formato-ntfs-copias.jpg)
+![Figura 11.6.6](../img/fase1/30-11/11-copias/06-backup-formato-ntfs-copias.jpg)
 
 *Figura 11.6.6. Formato rápido NTFS con la letra F: y la etiqueta copias.*
 
-![Figura 11.6.7](img/fase1/30-11/11-copias/07-backup-resumen-volumen.jpg)
+![Figura 11.6.7](../img/fase1/30-11/11-copias/07-backup-resumen-volumen.jpg)
 
 *Figura 11.6.7. Resumen del asistente de nuevo volumen simple.*
 
-![Figura 11.6.8](img/fase1/30-11/11-copias/08-backup-volumen-F-creado.jpg)
+![Figura 11.6.8](../img/fase1/30-11/11-copias/08-backup-volumen-F-creado.jpg)
 
 *Figura 11.6.8. Volumen copias (F:) disponible, con 99,98 GB.*
 
@@ -1774,43 +1774,43 @@ Para que al destino solo accedan las cuentas que lo necesitan, creamos `F:\copia
 | SYSTEM y Administradores (de BACKUP) | — | Control total |
 | CREATOR OWNER (quien crea cada elemento) | — | Control total, solo en subcarpetas y archivos |
 
-![Figura 11.6.9](img/fase1/30-11/11-copias/09-backup-carpeta-copias.jpg)
+![Figura 11.6.9](../img/fase1/30-11/11-copias/09-backup-carpeta-copias.jpg)
 
 *Figura 11.6.9. Carpeta F:\\copias creada.*
 
-![Figura 11.6.10](img/fase1/30-11/11-copias/10-backup-compartir-copias.jpg)
+![Figura 11.6.10](../img/fase1/30-11/11-copias/10-backup-compartir-copias.jpg)
 
 *Figura 11.6.10. Uso compartido avanzado de la carpeta con el nombre copias.*
 
-![Figura 11.6.11](img/fase1/30-11/11-copias/11-backup-seleccionar-grupos.jpg)
+![Figura 11.6.11](../img/fase1/30-11/11-copias/11-backup-seleccionar-grupos.jpg)
 
 *Figura 11.6.11. Selección de los grupos que van a tener permisos.*
 
-![Figura 11.6.12](img/fase1/30-11/11-copias/12-backup-recurso-permiso-adm-sistemas.jpg)
+![Figura 11.6.12](../img/fase1/30-11/11-copias/12-backup-recurso-permiso-adm-sistemas.jpg)
 
 *Figura 11.6.12. Permiso de recurso compartido de G\_Adm\_Sistemas: control total.*
 
-![Figura 11.6.13](img/fase1/30-11/11-copias/13-backup-recurso-permiso-svc-backup.jpg)
+![Figura 11.6.13](../img/fase1/30-11/11-copias/13-backup-recurso-permiso-svc-backup.jpg)
 
 *Figura 11.6.13. Permiso de recurso compartido de G\_Svc\_Backup: cambiar.*
 
-![Figura 11.6.14](img/fase1/30-11/11-copias/14-backup-recurso-copias-compartido.jpg)
+![Figura 11.6.14](../img/fase1/30-11/11-copias/14-backup-recurso-copias-compartido.jpg)
 
 *Figura 11.6.14. Recurso publicado como \\\\BACKUP\\copias, ya sin el grupo Todos.*
 
-![Figura 11.6.15](img/fase1/30-11/11-copias/15-backup-ntfs-adm-sistemas-control-total.jpg)
+![Figura 11.6.15](../img/fase1/30-11/11-copias/15-backup-ntfs-adm-sistemas-control-total.jpg)
 
 *Figura 11.6.15. Permisos NTFS sin herencia y sin las entradas de Usuarios, con control total para G\_Adm\_Sistemas.*
 
-![Figura 11.6.16](img/fase1/30-11/11-copias/16-backup-ntfs-svc-backup-modificar.jpg)
+![Figura 11.6.16](../img/fase1/30-11/11-copias/16-backup-ntfs-svc-backup-modificar.jpg)
 
 *Figura 11.6.16. Permiso NTFS de G\_Svc\_Backup: modificar.*
 
-![Figura 11.6.17](img/fase1/30-11/11-copias/17-backup-ntfs-permisos-finales.jpg)
+![Figura 11.6.17](../img/fase1/30-11/11-copias/17-backup-ntfs-permisos-finales.jpg)
 
 *Figura 11.6.17. Lista final de permisos NTFS de F:\\copias.*
 
-![Figura 11.6.18](img/fase1/30-11/11-copias/18-backup-seguridad-copias-final.jpg)
+![Figura 11.6.18](../img/fase1/30-11/11-copias/18-backup-seguridad-copias-final.jpg)
 
 *Figura 11.6.18. Pestaña Seguridad de la carpeta al terminar.*
 
@@ -1820,19 +1820,19 @@ Para que la copia no dependa de la cuenta personal de un administrador, usamos l
 
 Después, como FILES01 no puede copiar sin la herramienta, le instalamos con el asistente de roles y características la característica Copias de seguridad de Windows Server.
 
-![Figura 11.6.19](img/fase1/30-11/11-copias/19-files01-asistente-servidor-destino.jpg)
+![Figura 11.6.19](../img/fase1/30-11/11-copias/19-files01-asistente-servidor-destino.jpg)
 
 *Figura 11.6.19. Selección del servidor FILES01.cibernova.local en el asistente de roles y características.*
 
-![Figura 11.6.20](img/fase1/30-11/11-copias/20-files01-caracteristica-copias-windows-server.jpg)
+![Figura 11.6.20](../img/fase1/30-11/11-copias/20-files01-caracteristica-copias-windows-server.jpg)
 
 *Figura 11.6.20. Característica Copias de seguridad de Windows Server marcada.*
 
-![Figura 11.6.21](img/fase1/30-11/11-copias/21-files01-confirmar-instalacion.jpg)
+![Figura 11.6.21](../img/fase1/30-11/11-copias/21-files01-confirmar-instalacion.jpg)
 
 *Figura 11.6.21. Confirmación de la instalación.*
 
-![Figura 11.6.22](img/fase1/30-11/11-copias/22-files01-instalacion-correcta.png)
+![Figura 11.6.22](../img/fase1/30-11/11-copias/22-files01-instalacion-correcta.png)
 
 *Figura 11.6.22. Instalación de la característica completada.*
 
@@ -1846,43 +1846,43 @@ Para disponer de una primera copia válida, la lanzamos a mano desde la consola 
 
 La copia usa VSS (instantáneas de volumen, que permiten copiar ficheros aunque estén en uso) y termina correctamente con 123,75 MB. El resultado es un fichero .vhdx (disco virtual) dentro de `F:\copias\WindowsImageBackup\FILES01\Backup 2026-11-30 175426`.
 
-![Figura 11.6.23](img/fase1/30-11/11-copias/23-files01-consola-wbadmin.png)
+![Figura 11.6.23](../img/fase1/30-11/11-copias/23-files01-consola-wbadmin.png)
 
 *Figura 11.6.23. Consola de Copias de seguridad de Windows Server, en Copia de seguridad local.*
 
-![Figura 11.6.24](img/fase1/30-11/11-copias/24-files01-copia-unica-opciones.png)
+![Figura 11.6.24](../img/fase1/30-11/11-copias/24-files01-copia-unica-opciones.png)
 
 *Figura 11.6.24. Hacer copia de seguridad una vez, con la opción de opciones diferentes.*
 
-![Figura 11.6.25](img/fase1/30-11/11-copias/25-files01-configuracion-personalizada.png)
+![Figura 11.6.25](../img/fase1/30-11/11-copias/25-files01-configuracion-personalizada.png)
 
 *Figura 11.6.25. Tipo de copia personalizada.*
 
-![Figura 11.6.26](img/fase1/30-11/11-copias/26-files01-elemento-datos-F.png)
+![Figura 11.6.26](../img/fase1/30-11/11-copias/26-files01-elemento-datos-F.png)
 
 *Figura 11.6.26. Selección del volumen DATOS (F:).*
 
-![Figura 11.6.27](img/fase1/30-11/11-copias/27-files01-elementos-seleccionados.png)
+![Figura 11.6.27](../img/fase1/30-11/11-copias/27-files01-elementos-seleccionados.png)
 
 *Figura 11.6.27. Elementos incluidos en la copia.*
 
-![Figura 11.6.28](img/fase1/30-11/11-copias/28-files01-destino-carpeta-remota.png)
+![Figura 11.6.28](../img/fase1/30-11/11-copias/28-files01-destino-carpeta-remota.png)
 
 *Figura 11.6.28. Destino en carpeta compartida remota.*
 
-![Figura 11.6.29](img/fase1/30-11/11-copias/29-files01-confirmacion-copia.jpg)
+![Figura 11.6.29](../img/fase1/30-11/11-copias/29-files01-confirmacion-copia.jpg)
 
 *Figura 11.6.29. Confirmación de la copia antes de lanzarla.*
 
-![Figura 11.6.30](img/fase1/30-11/11-copias/30-files01-progreso-copia.png)
+![Figura 11.6.30](../img/fase1/30-11/11-copias/30-files01-progreso-copia.png)
 
 *Figura 11.6.30. Progreso de la copia.*
 
-![Figura 11.6.31](img/fase1/30-11/11-copias/31-files01-copia-completada.png)
+![Figura 11.6.31](../img/fase1/30-11/11-copias/31-files01-copia-completada.png)
 
 *Figura 11.6.31. Copia completada, con 123,75 MB transferidos.*
 
-![Figura 11.6.32](img/fase1/30-11/11-copias/32-files01-ultima-copia-correcta.png)
+![Figura 11.6.32](../img/fase1/30-11/11-copias/32-files01-ultima-copia-correcta.png)
 
 *Figura 11.6.32. Última copia correcta el 30/11/2026 a las 18:54.*
 
@@ -1890,27 +1890,27 @@ La copia usa VSS (instantáneas de volumen, que permiten copiar ficheros aunque 
 
 Una copia solo sirve si se puede recuperar, así que borramos `Empresa\Comun\Intercambio\prueba-restauracion.txt` y abrimos el asistente de recuperación. En él indicamos este servidor, la fecha de la copia, las credenciales de svc\_backup y la recuperación de archivos y carpetas. El fichero borrado pasó por la papelera de reciclaje de F:, pero lo recuperamos desde la copia.
 
-![Figura 11.6.33](img/fase1/30-11/11-copias/33-files01-fichero-prueba-antes.png)
+![Figura 11.6.33](../img/fase1/30-11/11-copias/33-files01-fichero-prueba-antes.png)
 
 *Figura 11.6.33. Fichero prueba-restauracion.txt en la carpeta Intercambio antes de borrarlo.*
 
-![Figura 11.6.34](img/fase1/30-11/11-copias/34-files01-fichero-borrado.png)
+![Figura 11.6.34](../img/fase1/30-11/11-copias/34-files01-fichero-borrado.png)
 
 *Figura 11.6.34. La carpeta Intercambio vacía después de borrar el fichero.*
 
-![Figura 11.6.35](img/fase1/30-11/11-copias/35-files01-recuperar-introduccion.png)
+![Figura 11.6.35](../img/fase1/30-11/11-copias/35-files01-recuperar-introduccion.png)
 
 *Figura 11.6.35. Asistente de recuperación, con la copia guardada en este servidor.*
 
-![Figura 11.6.36](img/fase1/30-11/11-copias/36-files01-recuperar-fecha.png)
+![Figura 11.6.36](../img/fase1/30-11/11-copias/36-files01-recuperar-fecha.png)
 
 *Figura 11.6.36. Selección de la fecha de la copia.*
 
-![Figura 11.6.37](img/fase1/30-11/11-copias/37-files01-recuperar-credenciales.png)
+![Figura 11.6.37](../img/fase1/30-11/11-copias/37-files01-recuperar-credenciales.png)
 
 *Figura 11.6.37. Petición de credenciales para acceder a la carpeta compartida.*
 
-![Figura 11.6.38](img/fase1/30-11/11-copias/38-files01-recuperar-archivos-carpetas.png)
+![Figura 11.6.38](../img/fase1/30-11/11-copias/38-files01-recuperar-archivos-carpetas.png)
 
 *Figura 11.6.38. Tipo de recuperación: archivos y carpetas.*
 
@@ -1918,29 +1918,29 @@ Una copia solo sirve si se puede recuperar, así que borramos `Empresa\Comun\Int
 
 Al ir a elegir el fichero, el asistente respondió que no podía examinar DATOS (F:) por acceso denegado. La causa es que, para leer la copia, Windows monta el .vhdx desde el recurso compartido con la cuenta de equipo FILES01$ y con la del administrador que ha iniciado sesión, no con svc\_backup. Por eso dimos lectura, en el recurso compartido y en NTFS, a CIBERNOVA\\FILES01$ y a Admins. del dominio, y volvimos a abrir el asistente. Esa corrección solo añade permisos de lectura.
 
-![Figura 11.6.39](img/fase1/30-11/11-copias/39-files01-problema-acceso-denegado.png)
+![Figura 11.6.39](../img/fase1/30-11/11-copias/39-files01-problema-acceso-denegado.png)
 
 *Figura 11.6.39. Error al examinar la copia: acceso denegado en DATOS (F:).*
 
 Con ese acceso ya pudimos examinar la copia, así que seleccionamos el fichero y lo restauramos en su ubicación original, con la opción de crear copias si ya existe y restaurando las ACL (las listas que indican quién puede acceder). La recuperación terminó correctamente, con 1 KB de 1 KB.
 
-![Figura 11.6.40](img/fase1/30-11/11-copias/40-files01-recuperar-seleccion-fichero.png)
+![Figura 11.6.40](../img/fase1/30-11/11-copias/40-files01-recuperar-seleccion-fichero.png)
 
 *Figura 11.6.40. Selección del fichero que se va a recuperar.*
 
-![Figura 11.6.41](img/fase1/30-11/11-copias/41-files01-recuperar-opciones.png)
+![Figura 11.6.41](../img/fase1/30-11/11-copias/41-files01-recuperar-opciones.png)
 
 *Figura 11.6.41. Opciones de recuperación: ubicación original, crear copias y restaurar los permisos (ACL).*
 
-![Figura 11.6.42](img/fase1/30-11/11-copias/42-files01-recuperar-confirmacion.png)
+![Figura 11.6.42](../img/fase1/30-11/11-copias/42-files01-recuperar-confirmacion.png)
 
 *Figura 11.6.42. Confirmación de la recuperación.*
 
-![Figura 11.6.43](img/fase1/30-11/11-copias/43-files01-recuperacion-completada.png)
+![Figura 11.6.43](../img/fase1/30-11/11-copias/43-files01-recuperacion-completada.png)
 
 *Figura 11.6.43. Recuperación completada, con 1 KB de 1 KB.*
 
-![Figura 11.6.44](img/fase1/30-11/11-copias/44-files01-fichero-restaurado.png)
+![Figura 11.6.44](../img/fase1/30-11/11-copias/44-files01-fichero-restaurado.png)
 
 *Figura 11.6.44. El fichero de nuevo en la carpeta Intercambio.*
 
@@ -1976,13 +1976,13 @@ Con este método no se ve ABE (Access-Based Enumeration, que oculta las carpetas
 
 Son 15 comprobaciones de que, una vez montado, el sistema se comporta como se diseñó: que cada usuario puede hacer en las carpetas lo que le corresponde por sus grupos y nada más, que funcionan los perfiles, el horario de los becarios y la cuota, y que los accesos a información sensible quedan registrados. Cada prueba se hace con un usuario concreto y se compara lo que puede hacer con lo que pide el Anexo I.
 
-![las 15 pruebas del Anexo I agrupadas por lo que comprueban](diagramas/pruebas-anexo-i-grupos-fase1.png)
+![las 15 pruebas del Anexo I agrupadas por lo que comprueban](../diagramas/pruebas-anexo-i-grupos-fase1.png)
 
 *Figura 11.7.0.1.* Las 15 pruebas agrupadas por lo que comprueban, con el usuario y el resultado de cada una. Es una versión más gráfica de la [tabla Resultados](#117-pruebas-del-anexo-i-0112), que tiene el mismo contenido con todo el detalle.
 
 Cada bloque del esquema es un tipo de prueba. Las de permisos (1 a 8, 13 y 14) miran qué puede hacer cada usuario en una carpeta: crear, escribir, borrar o ni siquiera entrar. Las de perfiles (9 y 10) y la de horario (11) obligan a iniciar sesión de verdad en un equipo. La de cuota (12) comprueba el límite de espacio de una carpeta personal, y la de auditoría (15), que un acceso a información sensible queda registrado. Las 15 dieron el resultado esperado; el detalle y las figuras de cada una están en la tabla «Resultados».
 
-![tres ejemplos de las pruebas del Anexo I: usuario, G_, DL_ y carpeta](diagramas/pruebas-anexo-i-agdlp-fase1.png)
+![tres ejemplos de las pruebas del Anexo I: usuario, G_, DL_ y carpeta](../diagramas/pruebas-anexo-i-agdlp-fase1.png)
 
 *Figura 11.7.0.2.* Cómo llega el permiso al usuario en las pruebas 2, 1 y 4 (AGDLP). La fila de abajo del esquema recuerda la prueba 3: eva.marquez no está en esos G\_ y no ve Sanitario.
 
@@ -2044,99 +2044,99 @@ Las figuras siguientes son las capturas de cada prueba, en el mismo orden que la
 
 Están en `docs/img/fase1/01-12/pruebas-anexo-i` y el script, en `scripts/pruebas-permisos.ps1`. Cada fichero lleva en el nombre el número de la prueba.
 
-![Figura 11.7.1](img/fase1/01-12/pruebas-anexo-i/01-nerea-ruiz-primer-inicio-cambio-contrasena.png)
+![Figura 11.7.1](../img/fase1/01-12/pruebas-anexo-i/01-nerea-ruiz-primer-inicio-cambio-contrasena.png)
 
 *Figura 11.7.1. Primer inicio de sesión de nerea.ruiz en CN-PC01: Windows obliga a poner una contraseña nueva.*
 
-![Figura 11.7.2](img/fase1/01-12/pruebas-anexo-i/02-prueba01-nerea-ruiz-codigo-lectura.png)
+![Figura 11.7.2](../img/fase1/01-12/pruebas-anexo-i/02-prueba01-nerea-ruiz-codigo-lectura.png)
 
 *Figura 11.7.2. Prueba 1. Acceso efectivo de nerea.ruiz en Desarrollo\\Codigo: solo lectura; crear, escribir y eliminar, denegados.*
 
-![Figura 11.7.3](img/fase1/01-12/pruebas-anexo-i/03-prueba01-nerea-ruiz-becarios-modificar.png)
+![Figura 11.7.3](../img/fase1/01-12/pruebas-anexo-i/03-prueba01-nerea-ruiz-becarios-modificar.png)
 
 *Figura 11.7.3. Prueba 1. Acceso efectivo de nerea.ruiz en Desarrollo\\Becarios: crear, escribir y eliminar permitidos (Modificar).*
 
-![Figura 11.7.4](img/fase1/01-12/pruebas-anexo-i/04-prueba02-adrian-campos-facturacion-denegado.png)
+![Figura 11.7.4](../img/fase1/01-12/pruebas-anexo-i/04-prueba02-adrian-campos-facturacion-denegado.png)
 
 *Figura 11.7.4. Prueba 2. Acceso efectivo de adrian.campos en Administracion\\Facturacion: todo denegado.*
 
-![Figura 11.7.5](img/fase1/01-12/pruebas-anexo-i/05-prueba02-adrian-campos-presupuestos-modificar.png)
+![Figura 11.7.5](../img/fase1/01-12/pruebas-anexo-i/05-prueba02-adrian-campos-presupuestos-modificar.png)
 
 *Figura 11.7.5. Prueba 2. Acceso efectivo de adrian.campos en Administracion\\Presupuestos: lectura y escritura permitidas.*
 
-![Figura 11.7.6](img/fase1/01-12/pruebas-anexo-i/06-prueba03-eva-marquez-sanitario-denegado.png)
+![Figura 11.7.6](../img/fase1/01-12/pruebas-anexo-i/06-prueba03-eva-marquez-sanitario-denegado.png)
 
 *Figura 11.7.6. Prueba 3. Acceso efectivo de eva.marquez en Proyectos\\Sanitario: todo denegado.*
 
-![Figura 11.7.7](img/fase1/01-12/pruebas-anexo-i/07-prueba04-daniel-carrasco-sanitario.png)
+![Figura 11.7.7](../img/fase1/01-12/pruebas-anexo-i/07-prueba04-daniel-carrasco-sanitario.png)
 
 *Figura 11.7.7. Prueba 4. Acceso efectivo de daniel.carrasco en Sanitario: crear y escribir permitidos.*
 
-![Figura 11.7.8](img/fase1/01-12/pruebas-anexo-i/08-prueba04-daniel-carrasco-financiero.png)
+![Figura 11.7.8](../img/fase1/01-12/pruebas-anexo-i/08-prueba04-daniel-carrasco-financiero.png)
 
 *Figura 11.7.8. Prueba 4. Acceso efectivo de daniel.carrasco en Financiero: crear y escribir permitidos.*
 
-![Figura 11.7.9](img/fase1/01-12/pruebas-anexo-i/09-prueba05-irene-moreno-nominas-denegado.png)
+![Figura 11.7.9](../img/fase1/01-12/pruebas-anexo-i/09-prueba05-irene-moreno-nominas-denegado.png)
 
 *Figura 11.7.9. Prueba 5. Acceso efectivo de irene.moreno en RRHH\\Nominas: todo denegado.*
 
-![Figura 11.7.10](img/fase1/01-12/pruebas-anexo-i/10-prueba06-rosa-martinez-nominas-lectura.png)
+![Figura 11.7.10](../img/fase1/01-12/pruebas-anexo-i/10-prueba06-rosa-martinez-nominas-lectura.png)
 
 *Figura 11.7.10. Prueba 6. Acceso efectivo de rosa.martinez en Nominas: leer permitido; escribir y eliminar, denegados.*
 
-![Figura 11.7.11](img/fase1/01-12/pruebas-anexo-i/11-prueba07-eva-marquez-buzon-denegado.png)
+![Figura 11.7.11](../img/fase1/01-12/pruebas-anexo-i/11-prueba07-eva-marquez-buzon-denegado.png)
 
 *Figura 11.7.11. Prueba 7. Acceso efectivo de eva.marquez sobre buzon-adrian.txt, cuyo propietario es Adrián Campos: todo denegado, incluida la lectura.*
 
-![Figura 11.7.12](img/fase1/01-12/pruebas-anexo-i/12-prueba08-eva-marquez-intercambio-lectura.png)
+![Figura 11.7.12](../img/fase1/01-12/pruebas-anexo-i/12-prueba08-eva-marquez-intercambio-lectura.png)
 
 *Figura 11.7.12. Prueba 8. Acceso efectivo de eva.marquez sobre intercambio-adrian.txt: leer permitido; escribir y eliminar, denegados.*
 
-![Figura 11.7.13](img/fase1/01-12/pruebas-anexo-i/13-prueba09-javier-lozano-primer-inicio.png)
+![Figura 11.7.13](../img/fase1/01-12/pruebas-anexo-i/13-prueba09-javier-lozano-primer-inicio.png)
 
 *Figura 11.7.13. Prueba 9. Primer inicio de sesión de javier.lozano en CN-PC01: «Se cambió su contraseña».*
 
-![Figura 11.7.14](img/fase1/01-12/pruebas-anexo-i/14-prueba09-javier-lozano-escritorio.png)
+![Figura 11.7.14](../img/fase1/01-12/pruebas-anexo-i/14-prueba09-javier-lozano-escritorio.png)
 
 *Figura 11.7.14. Prueba 9. Escritorio de javier.lozano con prueba9.txt antes de cerrar sesión.*
 
-![Figura 11.7.15](img/fase1/01-12/pruebas-anexo-i/15-prueba10-recepcion-fondo-original.png)
+![Figura 11.7.15](../img/fase1/01-12/pruebas-anexo-i/15-prueba10-recepcion-fondo-original.png)
 
 *Figura 11.7.15. Prueba 10. Primer inicio de sesión de recepcion.bcn con el fondo original.*
 
-![Figura 11.7.16](img/fase1/01-12/pruebas-anexo-i/16-prueba10-recepcion-fondo-rojo.png)
+![Figura 11.7.16](../img/fase1/01-12/pruebas-anexo-i/16-prueba10-recepcion-fondo-rojo.png)
 
 *Figura 11.7.16. Prueba 10. Fondo cambiado a rojo liso antes de cerrar sesión.*
 
-![Figura 11.7.17](img/fase1/01-12/pruebas-anexo-i/17-prueba10-recepcion-fondo-no-conservado.png)
+![Figura 11.7.17](../img/fase1/01-12/pruebas-anexo-i/17-prueba10-recepcion-fondo-no-conservado.png)
 
 *Figura 11.7.17. Prueba 10. Segundo inicio de sesión: vuelve el fondo original y el cambio no se ha guardado.*
 
-![Figura 11.7.18](img/fase1/01-12/pruebas-anexo-i/18-prueba11-izan-moreno-fuera-de-horario.png)
+![Figura 11.7.18](../img/fase1/01-12/pruebas-anexo-i/18-prueba11-izan-moreno-fuera-de-horario.png)
 
 *Figura 11.7.18. Prueba 11. izan.moreno fuera de horario: «Tu cuenta tiene restricciones de tiempo que no te dejan iniciar la sesión ahora».*
 
-![Figura 11.7.19](img/fase1/01-12/pruebas-anexo-i/19-prueba11-izan-moreno-consola-proxmox.jpg)
+![Figura 11.7.19](../img/fase1/01-12/pruebas-anexo-i/19-prueba11-izan-moreno-consola-proxmox.jpg)
 
 *Figura 11.7.19. Prueba 11. El mismo aviso visto en la consola de la VM 115 (PC01) en Proxmox.*
 
-![Figura 11.7.20](img/fase1/01-12/pruebas-anexo-i/20-prueba12-cuota-nerea-ruiz-500mb.png)
+![Figura 11.7.20](../img/fase1/01-12/pruebas-anexo-i/20-prueba12-cuota-nerea-ruiz-500mb.png)
 
 *Figura 11.7.20. Prueba 12. Cuota de F:\\Empresa\\Personales\\nerea.ruiz en FSRM: límite de 500 MB con la plantilla CN-Personal-500MB.*
 
-![Figura 11.7.21](img/fase1/01-12/pruebas-anexo-i/21-prueba13-hugo-pascual-comercial-lectura.png)
+![Figura 11.7.21](../img/fase1/01-12/pruebas-anexo-i/21-prueba13-hugo-pascual-comercial-lectura.png)
 
 *Figura 11.7.21. Prueba 13. Acceso efectivo de hugo.pascual en Departamentos\\Comercial: leer permitido; crear y escribir, denegados.*
 
-![Figura 11.7.22](img/fase1/01-12/pruebas-anexo-i/22-prueba14-marta-vidal-personal-denegado.png)
+![Figura 11.7.22](../img/fase1/01-12/pruebas-anexo-i/22-prueba14-marta-vidal-personal-denegado.png)
 
 *Figura 11.7.22. Prueba 14. Acceso efectivo de marta.vidalr (Marta Vidal Rey) en Personales\\marta.vidal: todo denegado.*
 
-![Figura 11.7.23](img/fase1/01-12/pruebas-anexo-i/23-prueba15-evento-4663-cuenta.png)
+![Figura 11.7.23](../img/fase1/01-12/pruebas-anexo-i/23-prueba15-evento-4663-cuenta.png)
 
 *Figura 11.7.23. Prueba 15. Evento 4663 del 01/12/2026 a las 17:07:32 con la cuenta CIBERNOVA\\daniel.carrasco.*
 
-![Figura 11.7.24](img/fase1/01-12/pruebas-anexo-i/24-prueba15-evento-4663-objeto.png)
+![Figura 11.7.24](../img/fase1/01-12/pruebas-anexo-i/24-prueba15-evento-4663-objeto.png)
 
 *Figura 11.7.24. Prueba 15. El mismo evento: objeto F:\\Empresa\\Proyectos\\Sanitario\\prueba-p15-sanitario.txt.*
 
@@ -2203,87 +2203,87 @@ Los dos avisos menores de dcdiag:
 - **DC01, prueba DFSREvent.** Esta prueba de dcdiag revisa si el registro de eventos de Windows tiene errores de replicación (la copia automática de la carpeta SYSVOL entre los dos controladores de dominio). En DC01 salieron dos avisos, los eventos 5008 y 5014, que significan que DC01 no conseguía comunicarse con DC02. Pasó al arrancar: DC02 se enciende un poco después que DC01 y, durante ese rato, DC01 no lo encuentra. No es un problema real: una vez encendidos los dos, SYSVOL está en estado normal en ambos.
 - **DC02, prueba SystemLog.** Esta prueba de dcdiag busca errores recientes en el registro de eventos del sistema. En DC02 salió un aviso, el evento 19 del KDC (el componente del controlador que gestiona las contraseñas y los inicios de sesión con Kerberos): alguien intentó iniciar sesión con una tarjeta inteligente (una tarjeta física con certificado) y el servidor no tenía el certificado necesario para ese tipo de inicio de sesión (PKINIT). Como en CiberNova no usamos tarjetas inteligentes, el aviso no afecta al funcionamiento.
 
-![Figura 11.8.1](img/fase1/02-12/11-revision-servicios/01-web01-web02-nginx-sftp-rsync.png)
+![Figura 11.8.1](../img/fase1/02-12/11-revision-servicios/01-web01-web02-nginx-sftp-rsync.png)
 
 *Figura 11.8.1.* WEB01 y WEB02: Nginx activo y HTTP 200, el usuario deploy con /usr/sbin/nologin y el cron de rsync de WEB01 a WEB02. Archivo: [`01-web01-web02-nginx-sftp-rsync.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/01-web01-web02-nginx-sftp-rsync.png)
 
-![Figura 11.8.2](img/fase1/02-12/11-revision-servicios/02-mariadb-replica-db01-db02.png)
+![Figura 11.8.2](../img/fase1/02-12/11-revision-servicios/02-mariadb-replica-db01-db02.png)
 
 *Figura 11.8.2.* Réplica de MariaDB: DB01 principal (read\_only 0) y DB02 réplica (read\_only 1), la misma posición GTID y 0 s de retraso. Archivo: [`02-mariadb-replica-db01-db02.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/02-mariadb-replica-db01-db02.png)
 
-![Figura 11.8.3](img/fase1/02-12/11-revision-servicios/03-linux-hora-sincronizada-dc.png)
+![Figura 11.8.3](../img/fase1/02-12/11-revision-servicios/03-linux-hora-sincronizada-dc.png)
 
 *Figura 11.8.3.* DB01, DB02 y CMK sincronizados con dc01.cibernova.local, con RootDistanceMaxSec=30. Archivo: [`03-linux-hora-sincronizada-dc.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/03-linux-hora-sincronizada-dc.png)
 
-![Figura 11.8.4](img/fase1/02-12/11-revision-servicios/04-linux-sssd-sin-sockets-fallidos.png)
+![Figura 11.8.4](../img/fase1/02-12/11-revision-servicios/04-linux-sssd-sin-sockets-fallidos.png)
 
 *Figura 11.8.4.* SSSD activo, los tres sockets desactivados y ninguna unidad fallida; el grupo g\_adm\_sistemas sigue resolviendo sus 6 cuentas. Archivo: [`04-linux-sssd-sin-sockets-fallidos.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/04-linux-sssd-sin-sockets-fallidos.png)
 
-![Figura 11.8.5](img/fase1/02-12/11-revision-servicios/07-diff-linux-01-dominio-y-config-alta.png)
+![Figura 11.8.5](../img/fase1/02-12/11-revision-servicios/07-diff-linux-01-dominio-y-config-alta.png)
 
 *Figura 11.8.5.* Cambios en linux-01-dominio.yml (tarea de los sockets de SSSD) y en config-alta.psd1 (CN-PC01 para recepción y caducidad de auditor.ext). Archivo: [`07-diff-linux-01-dominio-y-config-alta.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/07-diff-linux-01-dominio-y-config-alta.png)
 
-![Figura 11.8.6](img/fase1/02-12/11-revision-servicios/09-dc01-alta-segunda-pasada-recepcion-auditor-credenciales.png)
+![Figura 11.8.6](../img/fase1/02-12/11-revision-servicios/09-dc01-alta-segunda-pasada-recepcion-auditor-credenciales.png)
 
 *Figura 11.8.6.* Segunda pasada del alta: 0 cambios, 0 avisos y 0 errores; recepcion.bcn limitada a CN-PC01, auditor.ext deshabilitada y ningún fichero en la carpeta de credenciales de DC01. Las fechas salen como mes/día/año. Archivo: [`09-dc01-alta-segunda-pasada-recepcion-auditor-credenciales.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-revision-servicios/09-dc01-alta-segunda-pasada-recepcion-auditor-credenciales.png)
 
-![Figura 11.8.7](img/fase1/02-12/11-prueba-10/18-prueba10-recepcion-escritorio-inicial.jpg)
+![Figura 11.8.7](../img/fase1/02-12/11-prueba-10/18-prueba10-recepcion-escritorio-inicial.jpg)
 
 *Figura 11.8.7.* Prueba 10: recepcion.bcn entra en CN-PC01 con la contraseña nueva. Archivo: [`18-prueba10-recepcion-escritorio-inicial.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/18-prueba10-recepcion-escritorio-inicial.jpg)
 
-![Figura 11.8.8](img/fase1/02-12/11-prueba-10/19-prueba10-sesion-recepcion-bcn.png)
+![Figura 11.8.8](../img/fase1/02-12/11-prueba-10/19-prueba10-sesion-recepcion-bcn.png)
 
 *Figura 11.8.8.* Prueba 10: Configuración muestra la sesión de Recepción Barcelona. Archivo: [`19-prueba10-sesion-recepcion-bcn.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/19-prueba10-sesion-recepcion-bcn.png)
 
-![Figura 11.8.9](img/fase1/02-12/11-prueba-10/20-prueba10-cambio-de-tema.png)
+![Figura 11.8.9](../img/fase1/02-12/11-prueba-10/20-prueba10-cambio-de-tema.png)
 
 *Figura 11.8.9.* Prueba 10: cambiamos el tema de Windows. Archivo: [`20-prueba10-cambio-de-tema.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/20-prueba10-cambio-de-tema.png)
 
-![Figura 11.8.10](img/fase1/02-12/11-prueba-10/21-prueba10-tema-aplicado-antes-de-cerrar-sesion.png)
+![Figura 11.8.10](../img/fase1/02-12/11-prueba-10/21-prueba10-tema-aplicado-antes-de-cerrar-sesion.png)
 
 *Figura 11.8.10.* Prueba 10: el tema oscuro aplicado, antes de cerrar sesión. Archivo: [`21-prueba10-tema-aplicado-antes-de-cerrar-sesion.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/21-prueba10-tema-aplicado-antes-de-cerrar-sesion.png)
 
-![Figura 11.8.11](img/fase1/02-12/11-prueba-10/22-prueba10-segundo-inicio-preparando-perfil.jpg)
+![Figura 11.8.11](../img/fase1/02-12/11-prueba-10/22-prueba10-segundo-inicio-preparando-perfil.jpg)
 
 *Figura 11.8.11.* Prueba 10: al volver a entrar, Windows prepara otra vez el perfil, porque el obligatorio se carga de nuevo desde el servidor. Archivo: [`22-prueba10-segundo-inicio-preparando-perfil.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/22-prueba10-segundo-inicio-preparando-perfil.jpg)
 
-![Figura 11.8.12](img/fase1/02-12/11-prueba-10/23-prueba10-tema-no-conservado.png)
+![Figura 11.8.12](../img/fase1/02-12/11-prueba-10/23-prueba10-tema-no-conservado.png)
 
 *Figura 11.8.12.* Prueba 10: vuelve el tema claro por defecto; el cambio no se ha guardado. Archivo: [`23-prueba10-tema-no-conservado.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-prueba-10/23-prueba10-tema-no-conservado.png)
 
-![Figura 11.8.13](img/fase1/02-12/11-verificacion-final/14-proxmox-vms-almacenamiento-snapshots.jpg)
+![Figura 11.8.13](../img/fase1/02-12/11-verificacion-final/14-proxmox-vms-almacenamiento-snapshots.jpg)
 
 *Figura 11.8.13.* Estado de proxmoxAB: 16 VMs en marcha, local-lvm al 18,5 %, local al 33,9 % y los 22 snapshots pre-\* que quedan. Archivo: [`14-proxmox-vms-almacenamiento-snapshots.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/14-proxmox-vms-almacenamiento-snapshots.jpg)
 
-![Figura 11.8.14](img/fase1/02-12/11-verificacion-final/31-verificacion-linux-red-proxmox.jpg)
+![Figura 11.8.14](../img/fase1/02-12/11-verificacion-final/31-verificacion-linux-red-proxmox.jpg)
 
 *Figura 11.8.14.* Verificación de las Linux, la web, las bases de datos, Checkmk, la red y Proxmox (incluye pveversion y el orden de arranque). Archivo: [`31-verificacion-linux-red-proxmox.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/31-verificacion-linux-red-proxmox.jpg)
 
-![Figura 11.8.15](img/fase1/02-12/11-verificacion-final/32-verificacion-rsync-bd-hora-proxmox-dns.png)
+![Figura 11.8.15](../img/fase1/02-12/11-verificacion-final/32-verificacion-rsync-bd-hora-proxmox-dns.png)
 
 *Figura 11.8.15.* Verificación del rsync, el acceso de WEB01 al 3306 de las bases de datos, la hora de Proxmox y el DNS de las Linux. Archivo: [`32-verificacion-rsync-bd-hora-proxmox-dns.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/32-verificacion-rsync-bd-hora-proxmox-dns.png)
 
-![Figura 11.8.16](img/fase1/02-12/11-verificacion-final/33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg)
+![Figura 11.8.16](../img/fase1/02-12/11-verificacion-final/33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg)
 
 *Figura 11.8.16.* Verificación de Active Directory desde DC01: dominio, OU, usuarios, grupos, directivas, becarios, cuentas especiales y GPO. Archivo: [`33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg)
 
-![Figura 11.8.17](img/fase1/02-12/11-verificacion-final/34-verificacion-dc02-dhcp01-dhcp02.png)
+![Figura 11.8.17](../img/fase1/02-12/11-verificacion-final/34-verificacion-dc02-dhcp01-dhcp02.png)
 
 *Figura 11.8.17.* Verificación de DC02 y de DHCP01 y DHCP02: ámbito, opciones, concesión de CN-PC01 y conmutación por error en estado Normal. Archivo: [`34-verificacion-dc02-dhcp01-dhcp02.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/34-verificacion-dc02-dhcp01-dhcp02.png)
 
-![Figura 11.8.18](img/fase1/02-12/11-verificacion-final/35-verificacion-dcdiag-sysvol-replicacion.png)
+![Figura 11.8.18](../img/fase1/02-12/11-verificacion-final/35-verificacion-dcdiag-sysvol-replicacion.png)
 
 *Figura 11.8.18.* dcdiag, SYSVOL y repadmin en los dos DC, con los dos avisos menores. Archivo: [`35-verificacion-dcdiag-sysvol-replicacion.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/35-verificacion-dcdiag-sysvol-replicacion.png)
 
-![Figura 11.8.19](img/fase1/02-12/11-verificacion-final/36-verificacion-files-estructura-auditoria-herencia.png)
+![Figura 11.8.19](../img/fase1/02-12/11-verificacion-final/36-verificacion-files-estructura-auditoria-herencia.png)
 
 *Figura 11.8.19.* FILES01: estructura de Empresa, auditoría en Nominas, Expedientes y Sanitario, herencia cortada y eventos de la copia. Archivo: [`36-verificacion-files-estructura-auditoria-herencia.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/36-verificacion-files-estructura-auditoria-herencia.png)
 
-![Figura 11.8.20](img/fase1/02-12/11-verificacion-final/37-verificacion-backup-y-estado-windows.png)
+![Figura 11.8.20](../img/fase1/02-12/11-verificacion-final/37-verificacion-backup-y-estado-windows.png)
 
 *Figura 11.8.20.* BACKUP (contenido y permisos de la carpeta copias) y estado común de los 7 Windows Server, con los días de licencia de evaluación. Archivo: [`37-verificacion-backup-y-estado-windows.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/37-verificacion-backup-y-estado-windows.png)
 
-![Figura 11.8.21](img/fase1/02-12/11-verificacion-final/38-verificacion-files-recursos-dfs-fsrm-dc02.png)
+![Figura 11.8.21](../img/fase1/02-12/11-verificacion-final/38-verificacion-files-recursos-dfs-fsrm-dc02.png)
 
 *Figura 11.8.21.* FILES01 y FILES02: recursos con ABE, espacio libre, DFS-R, cuotas FSRM y último evento 4663; y el evento 19 del KDC en DC02. Archivo: [`38-verificacion-files-recursos-dfs-fsrm-dc02.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/02-12/11-verificacion-final/38-verificacion-files-recursos-dfs-fsrm-dc02.png)
 
@@ -2359,13 +2359,13 @@ Hemos anotado 51 problemas ([P1](#12-problemas-encontrados-y-soluciones) a P51),
 
 **P2 — antes del cambio (12/11/2026).** `qm list` en proxmoxAB muestra el problema: DHCP (102) y FILES02 (109) tienen el disco de arranque a 0 GB porque `scsi0` no está en el orden de arranque. Además, en `/var/lib/vz/template/iso/` falta la ISO de instalación de Windows Server 2025; solo están la de idiomas y características (LOF) y la de Ubuntu 24.04.
 
-![qm list y ISOs disponibles antes de corregir P2](img/fase1/12-11/12-p2-qm-list-antes.png)
+![qm list y ISOs disponibles antes de corregir P2](../img/fase1/12-11/12-p2-qm-list-antes.png)
 
 *Figura 12.1.* `qm list` antes del cambio: BOOTDISK a 0.00 GB en DHCP y FILES02, y solo las ISO de LOF y Ubuntu disponibles en el datastore. Archivo: [`12-p2-qm-list-antes.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/12-11/12-p2-qm-list-antes.png)
 
 La ISO de idiomas y características (LOF) es una imagen de disco oficial de Microsoft que junta todos los paquetes de idioma y funciones adicionales de Windows en un solo archivo, para instalarlos sin conexión a internet. [\[1\]](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-v2--capabilities?view=windows-11) [\[2\]](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/languages-overview?view=windows-11) [\[3\]](https://www.youtube.com/watch?v=svF4lrOVKt8)
 
-![12-p2-qm-config-antes.png](img/fase1/12-11/12-p2-qm-config-antes.png)
+![12-p2-qm-config-antes.png](../img/fase1/12-11/12-p2-qm-config-antes.png)
 
 *Figura 12.2.* `qm config` de DHCP y FILES02 antes del cambio: `scsi0` existe (discos de 40 y 60 GB), pero no aparece en `boot: order=...`. Archivo: [`12-p2-qm-config-antes.png`](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/img/fase1/12-11/12-p2-qm-config-antes.png)
 
@@ -2481,14 +2481,14 @@ Además de la memoria, el enunciado pide una guía de instalación reproducible 
 
 **Qué hicimos**
 
-El manual de operación y las referencias tienen su propia pestaña en este documento y su fichero en el repositorio; el diseño de usuarios y grupos y el script de alta están también en el repositorio. La guía de instalación reproducible del hipervisor, paso a paso, está en la sección 7. Del anexo de necesidades de IA, el documento está en el repositorio: [docs/anexo-ia-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-ia-fase1.md).
+El manual de operación y las referencias tienen su propia pestaña en este documento y su fichero en el repositorio; el diseño de usuarios y grupos y el script de alta están también en el repositorio. La guía de instalación reproducible del hipervisor, paso a paso, está en la sección 7. Del anexo de necesidades de IA, el documento está en el repositorio: [docs/fase1/anexos/anexo-ia-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/fase1/anexos/anexo-ia-fase1.md).
 
 Documentos que el enunciado pide como entregables propios:
 
-- **Manual de operación y plan de recuperación:** cómo arrancar y parar la infraestructura en orden (DC antes que el resto), y cómo restaurar una VM desde backup. Más información en la pestaña Manual de operación. En GitHub: [docs/manual-operacion-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/manual-operacion-fase1.md).
-- **Inventario de usuarios y grupos (Anexo I):** diagrama de OU y de anidamiento AGDLP, matriz de permisos (carpetas en filas, grupos en columnas), script de alta y movimientos de personal, evidencias de las 15 pruebas. En GitHub: [docs/anexo-i-usuarios-grupos-permisos.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-i-usuarios-grupos-permisos.md) (diseño) y [scripts/alta-usuarios.ps1](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/alta-usuarios.ps1) (script de alta).
-- **Anexo de necesidades de IA:** métricas que genera Checkmk, tareas repetitivas detectadas e ideas para la Fase 2. En GitHub: [docs/anexo-ia-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/anexo-ia-fase1.md).
-- **Referencias:** documentación oficial consultada (Proxmox, Ansible, Checkmk, Microsoft). Más información en Referencias. En GitHub: [docs/referencias-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/referencias-fase1.md).
+- **Manual de operación y plan de recuperación:** cómo arrancar y parar la infraestructura en orden (DC antes que el resto), y cómo restaurar una VM desde backup. Más información en la pestaña Manual de operación. En GitHub: [docs/fase1/manual-operacion-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/fase1/manual-operacion-fase1.md).
+- **Inventario de usuarios y grupos (Anexo I):** diagrama de OU y de anidamiento AGDLP, matriz de permisos (carpetas en filas, grupos en columnas), script de alta y movimientos de personal, evidencias de las 15 pruebas. En GitHub: [docs/fase1/anexos/anexo-i-usuarios-grupos-permisos.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/fase1/anexos/anexo-i-usuarios-grupos-permisos.md) (diseño) y [scripts/alta-usuarios.ps1](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/scripts/alta-usuarios.ps1) (script de alta).
+- **Anexo de necesidades de IA:** métricas que genera Checkmk, tareas repetitivas detectadas e ideas para la Fase 2. En GitHub: [docs/fase1/anexos/anexo-ia-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/fase1/anexos/anexo-ia-fase1.md).
+- **Referencias:** documentación oficial consultada (Proxmox, Ansible, Checkmk, Microsoft). Más información en Referencias. En GitHub: [docs/fase1/referencias-fase1.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/fase1/referencias-fase1.md).
 
 ## 16. Aprendizajes, pendientes y riesgos
 

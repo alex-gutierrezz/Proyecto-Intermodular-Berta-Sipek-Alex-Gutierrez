@@ -94,7 +94,7 @@ Conceptos que se usan en este documento:
 | `ad-99-verificar.yml` | 16/11 | `dc`, `dhcp` | Comprobación final sin cambios (dcdiag, repadmin, DNS y DHCP). |
 | `cibernova-dominio.yml` | 16/11 | todos | Lanza todos los anteriores en orden, incluido `proxmox-vlan50-relay.yml`. |
 
-Orden de ejecución, medidas de seguridad y problemas típicos de los playbooks de Windows: [`docs/fase1-ad-dns-dhcp.md`](../docs/fase1-ad-dns-dhcp.md).
+Orden de ejecución, medidas de seguridad y problemas típicos de los playbooks de Windows: [`docs/fase1/guia-ad-dns-dhcp.md`](../docs/fase1/guia-ad-dns-dhcp.md).
 
 ## 5. Cómo ejecutarlo
 
