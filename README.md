@@ -9,6 +9,7 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 
 | Ruta | Contenido |
 | --- | --- |
+| [`Fase 1 — Infraestructura CiberNova (Documentación).pdf`](<Fase 1 — Infraestructura CiberNova (Documentación).pdf>) | La memoria de la Fase 1 en PDF, para leerla o imprimirla sin GitHub |
 | [`docs/memoria-fase1.md`](docs/memoria-fase1.md) | Memoria de la Fase 1: calendario, bitácora, desfases, decisiones técnicas, inventario, problemas y soluciones |
 | [`docs/fase1-ad-dns-dhcp.md`](docs/fase1-ad-dns-dhcp.md) | Guía de Active Directory, DNS y DHCP con Ansible: orden de ejecución, seguridad y problemas típicos |
 | [`docs/anexo-i-usuarios-grupos-permisos.md`](docs/anexo-i-usuarios-grupos-permisos.md) | Diseño del Anexo I: OUs, grupos AGDLP y matriz de permisos |
@@ -16,7 +17,7 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | [`docs/verificacion-final-fase1.md`](docs/verificacion-final-fase1.md) | Verificación final de todos los servidores frente a los requisitos de la Fase 1 (02/12) |
 | [`docs/referencias-fase1.md`](docs/referencias-fase1.md) | Referencias consultadas |
 | [`docs/img/fase1/`](docs/img/fase1/) | Capturas que se enlazan desde la memoria |
-| [`docs/historico/propuesta-inicial.pdf`](docs/historico/propuesta-inicial.pdf) | Propuesta inicial de la Fase 1, superada por el diseño actual (ver sección 4 de la memoria) |
+| [`docs/historico/propuesta-inicial.pdf`](docs/historico/propuesta-inicial.pdf) | Propuesta inicial de la Fase 1, superada por el diseño actual (ver [«Propuesta inicial» en la sección 4 de la memoria](docs/memoria-fase1.md#4-desfases-respecto-al-calendario)) |
 | [`ansible/`](ansible/) | Inventario, variables y playbooks de Ansible (secretos cifrados con Ansible Vault) |
 | [`docs/configuracion/proxmox/`](docs/configuracion/proxmox/) | Copia de la configuración de red de proxmoxAB (bridges y VLANs), con la versión anterior en `docs/historico/` |
 | [`scripts/`](scripts/) | Scripts del Anexo I: alta de usuarios desde el CSV (`alta-usuarios.ps1`) y GPO (`gpo-cibernova.ps1`) |
@@ -53,5 +54,5 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 
 - Commit al final de cada sesión de clase, con [Conventional Commits](https://www.conventionalcommits.org/es/) (`feat:`, `fix:`, `docs:`, `chore:`).
 - Ningún secreto en claro: las contraseñas van en `ansible/inventory/group_vars/all/vault.yml`, cifrado con Ansible Vault.
-- Las capturas se guardan en `docs/img/fase1/` con el número de la sección de la memoria delante (`06-…`, `09-…`, `12-…`).
+- Las capturas se guardan en `docs/img/fase1/`, en una carpeta por sesión (`dd-mm/`) y dentro, una subcarpeta por tema.
 
