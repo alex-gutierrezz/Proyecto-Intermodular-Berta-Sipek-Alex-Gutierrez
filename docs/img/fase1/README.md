@@ -1,6 +1,6 @@
 # Capturas de la Fase 1
 
-Capturas de la Fase 1 (Infraestructura) que sirven de evidencia para la [`memoria`](../../memoria-fase1.md). Están ordenadas por **día de trabajo** (una carpeta por fecha, `DD-MM`) y, dentro de cada día, por bloque de tareas. El número del nombre indica el orden en que se hicieron. Las capturas de la Fase 2 van en [`../fase2/`](../fase2/).
+Capturas de la Fase 1 (Infraestructura) que sirven de evidencia para la [`memoria`](../../fase1/memoria-fase1.md). Están ordenadas por **día de trabajo** (una carpeta por fecha, `DD-MM`) y, dentro de cada día, por bloque de tareas. El número del nombre indica el orden en que se hicieron. Las capturas de la Fase 2 van en [`../fase2/`](../fase2/).
 
 ## Estructura
 
@@ -256,7 +256,7 @@ Carpeta [`23-11/`](23-11/). Son las seis capturas de la sesión que se citan en 
 
 ## 27/11/2026 — Puesto cliente PC01
 
-**De qué trata:** PC01 es el Windows 11 de pruebas de la VLAN 50. Se instalaron los drivers VirtIO y el agente de QEMU desde la ISO `virtio-win`, se actualizó Windows y se unió al dominio `cibernova.local`. Se enlazan desde la sección 11.5 de la [`memoria`](../../memoria-fase1.md).
+**De qué trata:** PC01 es el Windows 11 de pruebas de la VLAN 50. Se instalaron los drivers VirtIO y el agente de QEMU desde la ISO `virtio-win`, se actualizó Windows y se unió al dominio `cibernova.local`. Se enlazan desde la sección 11.5 de la [`memoria`](../../fase1/memoria-fase1.md).
 
 | Archivo | Qué muestra |
 | --- | --- |
@@ -353,7 +353,7 @@ Carpeta [`01-12/pruebas-anexo-i/`](01-12/pruebas-anexo-i/). Capturas de las 15 p
 
 ## 02/12/2026 — Revisión final y verificación de la Fase 1
 
-**De qué trata:** última sesión práctica antes de la entrega del 04/12. Comprobamos que los servicios mínimos responden, corregimos la hora y SSSD de las Linux del dominio, registramos los agentes de Checkmk con TLS, cerramos los pendientes del alta de usuarios (recepcion.bcn limitada a CN-PC01 y caducidad de auditor.ext) y repetimos la prueba 10. Al final repasamos todos los servidores frente a los requisitos de la Fase 1, solo leyendo y sin cambiar nada. Se enlazan desde la sección 10 y el apartado 11.8 de la [`memoria`](../../memoria-fase1.md); el resultado de la verificación está también en [`verificacion-final-fase1.md`](../../verificacion-final-fase1.md).
+**De qué trata:** última sesión práctica antes de la entrega del 04/12. Comprobamos que los servicios mínimos responden, corregimos la hora y SSSD de las Linux del dominio, registramos los agentes de Checkmk con TLS, cerramos los pendientes del alta de usuarios (recepcion.bcn limitada a CN-PC01 y caducidad de auditor.ext) y repetimos la prueba 10. Al final repasamos todos los servidores frente a los requisitos de la Fase 1, solo leyendo y sin cambiar nada. Se enlazan desde la sección 10 y el apartado 11.8 de la [`memoria`](../../fase1/memoria-fase1.md); el resultado de la verificación está también en [`verificacion-final-fase1.md`](../../fase1/verificacion-final-fase1.md).
 
 Carpeta [`02-12/`](02-12/). El número del nombre es el orden en que se hicieron las capturas durante la sesión.
 

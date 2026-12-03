@@ -1,6 +1,6 @@
 # Verificación final de la infraestructura · Fase 1
 
-Revisión de todos los servidores frente a los requisitos de la Fase 1, hecha el 02/12/2026 antes de la entrega. La hicimos desde la VM Ansible (CN-ANSIBLE01) con playbooks que solo consultan, sin cambiar nada, y desde Checkmk. Las capturas están en [`img/fase1/02-12/11-verificacion-final/`](img/fase1/02-12/11-verificacion-final/) y son las figuras 11.8.13 a 11.8.21 de la [memoria](memoria-fase1.md) (apartado 11.8).
+Revisión de todos los servidores frente a los requisitos de la Fase 1, hecha el 02/12/2026 antes de la entrega. La hicimos desde la VM Ansible (CN-ANSIBLE01) con playbooks que solo consultan, sin cambiar nada, y desde Checkmk. Las capturas están en [`img/fase1/02-12/11-verificacion-final/`](../img/fase1/02-12/11-verificacion-final/) y son las figuras 11.8.13 a 11.8.21 de la [memoria](memoria-fase1.md) (apartado 11.8).
 
 ## Resumen
 
@@ -18,7 +18,7 @@ Revisión de todos los servidores frente a los requisitos de la Fase 1, hecha el
 
 ## 1. Red y Proxmox
 
-Capturas: [`31-verificacion-linux-red-proxmox.jpg`](img/fase1/02-12/11-verificacion-final/31-verificacion-linux-red-proxmox.jpg) y [`32-verificacion-rsync-bd-hora-proxmox-dns.png`](img/fase1/02-12/11-verificacion-final/32-verificacion-rsync-bd-hora-proxmox-dns.png).
+Capturas: [`31-verificacion-linux-red-proxmox.jpg`](../img/fase1/02-12/11-verificacion-final/31-verificacion-linux-red-proxmox.jpg) y [`32-verificacion-rsync-bd-hora-proxmox-dns.png`](../img/fase1/02-12/11-verificacion-final/32-verificacion-rsync-bd-hora-proxmox-dns.png).
 
 - Todas las IP responden. La puerta de enlace 192.168.40.1 contesta con la MAC virtual de CARP (`00:00:5e:00:01:28`), es decir, por la VIP de FW01 y FW02. La salida a internet funciona.
 - Proxmox VE 9.2.2 (`pve-manager/9.2.2/b9984c6d90a4bd80`, núcleo 7.0.2-6-pve). Orden de arranque FW → DC01 → DC02 → DHCP → FILES y BACKUP → Ansible y CMK → WEB y DB. RAM: 73 de 125 GB. Hora sincronizada con chrony (estrato 2).
@@ -41,7 +41,7 @@ Capturas: [`31-verificacion-linux-red-proxmox.jpg`](img/fase1/02-12/11-verificac
 
 ## 5. Active Directory
 
-Capturas: [`33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg`](img/fase1/02-12/11-verificacion-final/33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg), [`34-verificacion-dc02-dhcp01-dhcp02.png`](img/fase1/02-12/11-verificacion-final/34-verificacion-dc02-dhcp01-dhcp02.png) y [`35-verificacion-dcdiag-sysvol-replicacion.png`](img/fase1/02-12/11-verificacion-final/35-verificacion-dcdiag-sysvol-replicacion.png).
+Capturas: [`33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg`](../img/fase1/02-12/11-verificacion-final/33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg), [`34-verificacion-dc02-dhcp01-dhcp02.png`](../img/fase1/02-12/11-verificacion-final/34-verificacion-dc02-dhcp01-dhcp02.png) y [`35-verificacion-dcdiag-sysvol-replicacion.png`](../img/fase1/02-12/11-verificacion-final/35-verificacion-dcdiag-sysvol-replicacion.png).
 
 - Nivel funcional Windows Server 2025; DC01 tiene los roles FSMO y los dos DC son catálogo global.
 - 89 usuarios activos, todos con H:; 16 con perfil móvil; por sede, Barcelona 65, Madrid 13 y Valencia 11.
@@ -65,7 +65,7 @@ Capturas: [`33-verificacion-dc01-ad-usuarios-politicas-gpo.jpg`](img/fase1/02-12
 
 ## 7. Servidores de ficheros
 
-Capturas: [`36-verificacion-files-estructura-auditoria-herencia.png`](img/fase1/02-12/11-verificacion-final/36-verificacion-files-estructura-auditoria-herencia.png) y [`38-verificacion-files-recursos-dfs-fsrm-dc02.png`](img/fase1/02-12/11-verificacion-final/38-verificacion-files-recursos-dfs-fsrm-dc02.png).
+Capturas: [`36-verificacion-files-estructura-auditoria-herencia.png`](../img/fase1/02-12/11-verificacion-final/36-verificacion-files-estructura-auditoria-herencia.png) y [`38-verificacion-files-recursos-dfs-fsrm-dc02.png`](../img/fase1/02-12/11-verificacion-final/38-verificacion-files-recursos-dfs-fsrm-dc02.png).
 
 - Recurso `empresa` (espacio de nombres DFS) en los dos servidores, con enumeración basada en acceso; `Perfiles$` en FILES01, también con ABE.
 - F: con 99,4 GB libres de 100 GB.
@@ -77,7 +77,7 @@ Capturas: [`36-verificacion-files-estructura-auditoria-herencia.png`](img/fase1/
 
 ## 8. Copias
 
-Captura: [`37-verificacion-backup-y-estado-windows.png`](img/fase1/02-12/11-verificacion-final/37-verificacion-backup-y-estado-windows.png).
+Captura: [`37-verificacion-backup-y-estado-windows.png`](../img/fase1/02-12/11-verificacion-final/37-verificacion-backup-y-estado-windows.png).
 
 - Última copia correcta de FILES01 el 30/11 a las 18:56 (eventos 4 y 14).
 - `F:\copias` en BACKUP: 19 ficheros, 111,2 MB; herencia cortada; Modificar para G_Svc_Backup y Control total para G_Adm_Sistemas, además de SYSTEM y Administradores, y lectura para Admins. del dominio y la cuenta de equipo de FILES01.
