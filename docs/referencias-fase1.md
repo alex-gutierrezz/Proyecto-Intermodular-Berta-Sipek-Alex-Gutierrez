@@ -49,5 +49,3 @@ Fuentes consultadas durante la Fase 1 de CiberNova Solutions. Cada entrada indic
 - **virtio-win 0.1.302** — ISO de controladores VirtIO publicada por el proyecto virtio-win. [github.com/virtio-win](https://github.com/virtio-win/virtio-win-pkg-scripts)
 - **OPNsense 26.7** — página de descarga oficial, con los ficheros de firma y los SHA256 para comprobar la imagen. [opnsense.org/download](https://opnsense.org/download/)
 - **Ubuntu Server 24.04 LTS** — descarga oficial. [ubuntu.com/download/server](https://ubuntu.com/download/server)
-
----

@@ -1,6 +1,6 @@
-# Anexo de necesidades de IA — Fase 1 (borrador)
+# Anexo de necesidades de IA — Fase 1
 
-Grupo 7: Berta Sipek y Alex Gutierrez · CiberNova Solutions · Borrador a 03/12/2026
+Grupo 7: Berta Sipek y Alex Gutierrez · CiberNova Solutions · Actualizado a 03/12/2026
 
 En este anexo contamos qué información genera nuestra infraestructura, qué tareas hacemos una y otra vez y qué ideas de automatización o de IA nos gustaría probar en la Fase 2.
 
