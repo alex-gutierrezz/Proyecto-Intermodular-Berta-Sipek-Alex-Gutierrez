@@ -20,10 +20,14 @@ fase1/
 │   ├── 07-dhcp02/              Drivers VirtIO en DHCP02
 │   ├── 08-ad-estructura-dhcp/  OUs, unión al dominio y DHCP con failover
 │   └── 09-redimensionado/      RAM y CPU de las VMs tras el cambio
-├── 24-11/
-│   └── 11-alta-usuarios/       Alta de usuarios, grupos, PSO y permisos desde el CSV del Anexo I
+├── 23-11/                      Red del nodo, arranque de DC01, relay DHCP de la VLAN 50 y dashboards de Checkmk
+├── 24-11/│   └── 11-alta-usuarios/       Alta de usuarios, grupos, PSO y permisos desde el CSV del Anexo I
 ├── 27-11/
 │   └── pc01/                   Puesto cliente PC01: drivers VirtIO, agente de QEMU, actualización y unión al dominio
+├── 30-11/
+│   └── 11-copias/              Disco y carpeta de copias en BACKUP, copia de FILES01 y restauración de un fichero
+├── 01-12/
+│   └── pruebas-anexo-i/        Las 15 pruebas del Anexo I: acceso efectivo, perfiles, horario, cuota y auditoría
 └── 02-12/
     ├── 09-repositorio/         Subida de los commits del día a GitHub
     ├── 10-checkmk/             Agentes con TLS, reglas de hora, .NET de DC01 y revisión desde la web
@@ -45,6 +49,7 @@ Carpeta [`12-11/`](12-11/). La columna *Sección* indica dónde se enlaza en la 
 | `12-11/06-dc01-hardware-vlan40.png` | 3 (bitácora del 12/11) | Web de Proxmox, pestaña *Hardware* de la VM 100 (DC01) con la etiqueta `ws2025`: 4 GiB de RAM, 2 núcleos tipo `host`, SeaBIOS, máquina `pc-i440fx-11.0`, controlador VirtIO SCSI single, `WS2025_eval.iso` en ide2 y `virtio-win.iso` en ide3, disco `scsi0` de 60 GB en `local-lvm` (discard e iothread) y tarjeta `virtio` en `vmbr1` con `firewall=1` y **`tag=40`** |
 | `12-11/07-proxmox-isos.png` | 7 | Shell de proxmoxAB: `ls -lh` en `/var/lib/vz/template/iso` con las cuatro ISO (18 GB en total): la de idiomas y características LOF (6,4 GB), Ubuntu Server 24.04.4 (3,2 GB), `virtio-win.iso` (837 MB) y `WS2025_eval.iso` (7,7 GB) |
 | `12-11/09-git-commit-playbook-proxmox.png` | 9 | VM Ansible, en `~/cibernova/ansible`: `git add` de `inventario.ini` y `playbooks/proxmox-vms-windows.yml` y commit `06aff21` `feat(proxmox)` (2 ficheros, 107 líneas añadidas) |
+| `12-11/09-proxmox-playbook-inicio.png` | 9.5 | VM Ansible, en `~/cibernova/ansible`: lanzamiento de `ansible-playbook playbooks/proxmox-vms-windows.yml --ask-vault-pass`; pide la contraseña del vault y empieza el play *Crear VMs Windows Server 2025 en Proxmox* con la tarea *Comprobar que las ISO están descargadas* |
 | `12-11/09-proxmox-playbook-codigo.png` | 9.5 | Primera parte de `proxmox-vms-windows.yml`: se ejecuta sobre el grupo `proxmox`; variables (`local-lvm`, `vmbr1`, VLAN 40, las dos ISO, etiqueta `ws2025`) y la lista de las 7 VMs con su id, núcleos, RAM y disco; primeras tareas: comprobar que existen las ISO, **parar si falta alguna antes de borrar nada**, leer el `qm config` de cada VM y crear `/root/qm-antes` para guardar la configuración antigua |
 | `12-11/09-proxmox-playbook-idempotencia.png` | 3 y 9.5 | Segunda ejecución del playbook: las tareas *Borrar las VMs antiguas* y *Crear las VMs nuevas* salen en **skipping** para las 7 VMs (no cambia nada) y la tarea final muestra el `qm list` con las Windows paradas, cada una con su disco |
 | `12-11/11-ad-instalador-vioscsi.png` | 11.1 | Instalador de Windows Server 2025, pantalla *Instalar el controlador*: ruta `E:\vioscsi\2k25\amd64` y el controlador **Red Hat VirtIO SCSI pass-through controller** (`vioscsi.inf`) listo para instalar |
@@ -212,6 +217,19 @@ La numeración sigue la de [`17-11/04-firewalls/`](17-11/04-firewalls/).
 | `01-proxmox-recursos-vms-tras-cambio.png` | Resultado del redimensionado: núcleos, memoria y tipo de CPU de cada VM después de ajustarlos a lo que necesita su servicio, y la memoria del servidor (125 GB en total, 43 GB en uso en ese momento). FILES01, FILES02 y BACKUP estaban apagadas. El reparto final es de 36 vCPU y 78 GB asignados de 128 GB |
 
 
+## 23/11/2026 — Comprobaciones, relay DHCP y Checkmk
+
+Carpeta [`23-11/`](23-11/). Son las seis capturas de la sesión que se citan en la bitácora (B20).
+
+| Fichero | Sección | Qué se ve |
+| --- | --- | --- |
+| `23-11/01-proxmox-red-nodo.jpg` | 3 (bitácora del 23/11) | Red de proxmoxAB antes de tocar nada en la sesión |
+| `23-11/02-proxmox-dc01-opciones-arranque.jpg` | 3 (bitácora del 23/11) | Opciones de la VM 100 (DC01) en Proxmox: *Iniciar al arranque* en Sí, orden `order=2,up=120` y agente QEMU activado |
+| `23-11/03-fw01-dhcrelay-configuracion.jpg` | 3 (bitácora del 23/11) | Configuración del relay DHCP de la VLAN 50 en FW01 |
+| `23-11/04-fw01-dhcrelay-log-cliente-vlan50.jpg` | 3 (bitácora del 23/11) | *Services: DHCRelay: Log File* en FW01: peticiones BOOTREQUEST del cliente de la VLAN 50 reenviadas a DHCP01 (192.168.40.12) |
+| `23-11/05-checkmk-dashboard-general.jpg` | 3 (bitácora del 23/11) | Dashboard general de Checkmk |
+| `23-11/06-checkmk-dashboard-virtualizadores.jpg` | 3 (bitácora del 23/11) | Dashboard de virtualizadores de Checkmk |
+
 ## 24/11/2026 — Alta de usuarios, grupos y permisos
 
 **De qué trata:** dar de alta a los 89 empleados del Anexo I con sus grupos, sus permisos y las cuentas especiales, con un script de PowerShell que lee el CSV (`scripts/alta-usuarios.ps1`) y que se lanza desde Ansible (`ad-05-usuarios.yml`). Antes de tocar el dominio real se probó entero en un dominio aislado (una VM clonada de DC01 en una VLAN sin nadie más), y después se ejecutó en `cibernova.local` con snapshots previos en los dos controladores. El detalle está en el apartado 11.4 de la memoria.
@@ -250,6 +268,88 @@ La numeración sigue la de [`17-11/04-firewalls/`](17-11/04-firewalls/).
 | `pc01/06-pc01-guest-tools-instalado.jpg` | Guest tools instaladas |
 | `pc01/07-pc01-actualizacion-windows.jpg` | Actualización de Windows |
 | `pc01/08-pc01-tras-union-dominio.jpg` | PC01 tras unirse al dominio |
+
+## 30/11/2026 — Copias de seguridad de FILES01 en BACKUP
+
+Carpeta [`30-11/11-copias/`](30-11/11-copias/). Las 44 capturas del procedimiento, en el mismo orden que las figuras 11.6.1 a 11.6.44 de la memoria: disco nuevo y carpeta compartida en BACKUP, característica de copias en FILES01, copia del volumen de datos y restauración de un fichero borrado.
+
+| Fichero | Sección | Qué se ve |
+| --- | --- | --- |
+| `30-11/11-copias/01-backup-hardware-antes.jpg` | 11.6 | Hardware de la VM 110 (BACKUP) en Proxmox, con un único disco de sistema de 60 GB. |
+| `30-11/11-copias/02-backup-agregar-disco-100G.jpg` | 11.6 | Alta del segundo disco en Proxmox: SCSI 1, almacenamiento local-lvm, 100 GiB y la opción Discard. |
+| `30-11/11-copias/03-backup-hardware-scsi1.jpg` | 11.6 | El disco scsi1 de 100 GB añadido en caliente a la VM. |
+| `30-11/11-copias/04-backup-disco1-desactivado.jpg` | 11.6 | Administración de discos de BACKUP con el Disco 1 sin conexión. |
+| `30-11/11-copias/05-backup-inicializar-gpt.jpg` | 11.6 | Inicialización del Disco 1 con tabla de particiones GPT. |
+| `30-11/11-copias/06-backup-formato-ntfs-copias.jpg` | 11.6 | Formato rápido NTFS con la letra F: y la etiqueta copias. |
+| `30-11/11-copias/07-backup-resumen-volumen.jpg` | 11.6 | Resumen del asistente de nuevo volumen simple. |
+| `30-11/11-copias/08-backup-volumen-F-creado.jpg` | 11.6 | Volumen copias (F:) disponible, con 99,98 GB. |
+| `30-11/11-copias/09-backup-carpeta-copias.jpg` | 11.6 | Carpeta F:\\copias creada. |
+| `30-11/11-copias/10-backup-compartir-copias.jpg` | 11.6 | Uso compartido avanzado de la carpeta con el nombre copias. |
+| `30-11/11-copias/11-backup-seleccionar-grupos.jpg` | 11.6 | Selección de los grupos que van a tener permisos. |
+| `30-11/11-copias/12-backup-recurso-permiso-adm-sistemas.jpg` | 11.6 | Permiso de recurso compartido de G\_Adm\_Sistemas: control total. |
+| `30-11/11-copias/13-backup-recurso-permiso-svc-backup.jpg` | 11.6 | Permiso de recurso compartido de G\_Svc\_Backup: cambiar. |
+| `30-11/11-copias/14-backup-recurso-copias-compartido.jpg` | 11.6 | Recurso publicado como \\\\BACKUP\\copias, ya sin el grupo Todos. |
+| `30-11/11-copias/15-backup-ntfs-adm-sistemas-control-total.jpg` | 11.6 | Permisos NTFS sin herencia y sin las entradas de Usuarios, con control total para G\_Adm\_Sistemas. |
+| `30-11/11-copias/16-backup-ntfs-svc-backup-modificar.jpg` | 11.6 | Permiso NTFS de G\_Svc\_Backup: modificar. |
+| `30-11/11-copias/17-backup-ntfs-permisos-finales.jpg` | 11.6 | Lista final de permisos NTFS de F:\\copias. |
+| `30-11/11-copias/18-backup-seguridad-copias-final.jpg` | 11.6 | Pestaña Seguridad de la carpeta al terminar. |
+| `30-11/11-copias/19-files01-asistente-servidor-destino.jpg` | 11.6 | Selección del servidor FILES01.cibernova.local en el asistente de roles y características. |
+| `30-11/11-copias/20-files01-caracteristica-copias-windows-server.jpg` | 11.6 | Característica Copias de seguridad de Windows Server marcada. |
+| `30-11/11-copias/21-files01-confirmar-instalacion.jpg` | 11.6 | Confirmación de la instalación. |
+| `30-11/11-copias/22-files01-instalacion-correcta.png` | 11.6 | Instalación de la característica completada. |
+| `30-11/11-copias/23-files01-consola-wbadmin.png` | 11.6 | Consola de Copias de seguridad de Windows Server, en Copia de seguridad local. |
+| `30-11/11-copias/24-files01-copia-unica-opciones.png` | 11.6 | Hacer copia de seguridad una vez, con la opción de opciones diferentes. |
+| `30-11/11-copias/25-files01-configuracion-personalizada.png` | 11.6 | Tipo de copia personalizada. |
+| `30-11/11-copias/26-files01-elemento-datos-F.png` | 11.6 | Selección del volumen DATOS (F:). |
+| `30-11/11-copias/27-files01-elementos-seleccionados.png` | 11.6 | Elementos incluidos en la copia. |
+| `30-11/11-copias/28-files01-destino-carpeta-remota.png` | 11.6 | Destino en carpeta compartida remota. |
+| `30-11/11-copias/29-files01-confirmacion-copia.jpg` | 11.6 | Confirmación de la copia antes de lanzarla. |
+| `30-11/11-copias/30-files01-progreso-copia.png` | 11.6 | Progreso de la copia. |
+| `30-11/11-copias/31-files01-copia-completada.png` | 11.6 | Copia completada, con 123,75 MB transferidos. |
+| `30-11/11-copias/32-files01-ultima-copia-correcta.png` | 11.6 | Última copia correcta el 30/11/2026 a las 18:54. |
+| `30-11/11-copias/33-files01-fichero-prueba-antes.png` | 11.6 | Fichero prueba-restauracion.txt en la carpeta Intercambio antes de borrarlo. |
+| `30-11/11-copias/34-files01-fichero-borrado.png` | 11.6 | La carpeta Intercambio vacía después de borrar el fichero. |
+| `30-11/11-copias/35-files01-recuperar-introduccion.png` | 11.6 | Asistente de recuperación, con la copia guardada en este servidor. |
+| `30-11/11-copias/36-files01-recuperar-fecha.png` | 11.6 | Selección de la fecha de la copia. |
+| `30-11/11-copias/37-files01-recuperar-credenciales.png` | 11.6 | Petición de credenciales para acceder a la carpeta compartida. |
+| `30-11/11-copias/38-files01-recuperar-archivos-carpetas.png` | 11.6 | Tipo de recuperación: archivos y carpetas. |
+| `30-11/11-copias/39-files01-problema-acceso-denegado.png` | 11.6 | Error al examinar la copia: acceso denegado en DATOS (F:). |
+| `30-11/11-copias/40-files01-recuperar-seleccion-fichero.png` | 11.6 | Selección del fichero que se va a recuperar. |
+| `30-11/11-copias/41-files01-recuperar-opciones.png` | 11.6 | Opciones de recuperación: ubicación original, crear copias y restaurar los permisos (ACL). |
+| `30-11/11-copias/42-files01-recuperar-confirmacion.png` | 11.6 | Confirmación de la recuperación. |
+| `30-11/11-copias/43-files01-recuperacion-completada.png` | 11.6 | Recuperación completada, con 1 KB de 1 KB. |
+| `30-11/11-copias/44-files01-fichero-restaurado.png` | 11.6 | El fichero de nuevo en la carpeta Intercambio. |
+
+## 01/12/2026 — Pruebas del Anexo I
+
+Carpeta [`01-12/pruebas-anexo-i/`](01-12/pruebas-anexo-i/). Capturas de las 15 pruebas, en el mismo orden que las figuras 11.7.1 a 11.7.24 de la memoria; el nombre lleva el número de figura y el de la prueba.
+
+| Fichero | Sección | Qué se ve |
+| --- | --- | --- |
+| `01-12/pruebas-anexo-i/01-nerea-ruiz-primer-inicio-cambio-contrasena.png` | 11.7 | Primer inicio de sesión de nerea.ruiz en CN-PC01: Windows obliga a poner una contraseña nueva. |
+| `01-12/pruebas-anexo-i/02-prueba01-nerea-ruiz-codigo-lectura.png` | 11.7 | Prueba 1. Acceso efectivo de nerea.ruiz en Desarrollo\\Codigo: solo lectura; crear, escribir y eliminar, denegados. |
+| `01-12/pruebas-anexo-i/03-prueba01-nerea-ruiz-becarios-modificar.png` | 11.7 | Prueba 1. Acceso efectivo de nerea.ruiz en Desarrollo\\Becarios: crear, escribir y eliminar permitidos (Modificar). |
+| `01-12/pruebas-anexo-i/04-prueba02-adrian-campos-facturacion-denegado.png` | 11.7 | Prueba 2. Acceso efectivo de adrian.campos en Administracion\\Facturacion: todo denegado. |
+| `01-12/pruebas-anexo-i/05-prueba02-adrian-campos-presupuestos-modificar.png` | 11.7 | Prueba 2. Acceso efectivo de adrian.campos en Administracion\\Presupuestos: lectura y escritura permitidas. |
+| `01-12/pruebas-anexo-i/06-prueba03-eva-marquez-sanitario-denegado.png` | 11.7 | Prueba 3. Acceso efectivo de eva.marquez en Proyectos\\Sanitario: todo denegado. |
+| `01-12/pruebas-anexo-i/07-prueba04-daniel-carrasco-sanitario.png` | 11.7 | Prueba 4. Acceso efectivo de daniel.carrasco en Sanitario: crear y escribir permitidos. |
+| `01-12/pruebas-anexo-i/08-prueba04-daniel-carrasco-financiero.png` | 11.7 | Prueba 4. Acceso efectivo de daniel.carrasco en Financiero: crear y escribir permitidos. |
+| `01-12/pruebas-anexo-i/09-prueba05-irene-moreno-nominas-denegado.png` | 11.7 | Prueba 5. Acceso efectivo de irene.moreno en RRHH\\Nominas: todo denegado. |
+| `01-12/pruebas-anexo-i/10-prueba06-rosa-martinez-nominas-lectura.png` | 11.7 | Prueba 6. Acceso efectivo de rosa.martinez en Nominas: leer permitido; escribir y eliminar, denegados. |
+| `01-12/pruebas-anexo-i/11-prueba07-eva-marquez-buzon-denegado.png` | 11.7 | Prueba 7. Acceso efectivo de eva.marquez sobre buzon-adrian.txt, cuyo propietario es Adrián Campos: todo denegado, incluida la lectura. |
+| `01-12/pruebas-anexo-i/12-prueba08-eva-marquez-intercambio-lectura.png` | 11.7 | Prueba 8. Acceso efectivo de eva.marquez sobre intercambio-adrian.txt: leer permitido; escribir y eliminar, denegados. |
+| `01-12/pruebas-anexo-i/13-prueba09-javier-lozano-primer-inicio.png` | 11.7 | Prueba 9. Primer inicio de sesión de javier.lozano en CN-PC01: «Se cambió su contraseña». |
+| `01-12/pruebas-anexo-i/14-prueba09-javier-lozano-escritorio.png` | 11.7 | Prueba 9. Escritorio de javier.lozano con prueba9.txt antes de cerrar sesión. |
+| `01-12/pruebas-anexo-i/15-prueba10-recepcion-fondo-original.png` | 11.7 | Prueba 10. Primer inicio de sesión de recepcion.bcn con el fondo original. |
+| `01-12/pruebas-anexo-i/16-prueba10-recepcion-fondo-rojo.png` | 11.7 | Prueba 10. Fondo cambiado a rojo liso antes de cerrar sesión. |
+| `01-12/pruebas-anexo-i/17-prueba10-recepcion-fondo-no-conservado.png` | 11.7 | Prueba 10. Segundo inicio de sesión: vuelve el fondo original y el cambio no se ha guardado. |
+| `01-12/pruebas-anexo-i/18-prueba11-izan-moreno-fuera-de-horario.png` | 11.7 | Prueba 11. izan.moreno fuera de horario: «Tu cuenta tiene restricciones de tiempo que no te dejan iniciar la sesión ahora». |
+| `01-12/pruebas-anexo-i/19-prueba11-izan-moreno-consola-proxmox.jpg` | 11.7 | Prueba 11. El mismo aviso visto en la consola de la VM 115 (PC01) en Proxmox. |
+| `01-12/pruebas-anexo-i/20-prueba12-cuota-nerea-ruiz-500mb.png` | 11.7 | Prueba 12. Cuota de F:\\Empresa\\Personales\\nerea.ruiz en FSRM: límite de 500 MB con la plantilla CN-Personal-500MB. |
+| `01-12/pruebas-anexo-i/21-prueba13-hugo-pascual-comercial-lectura.png` | 11.7 | Prueba 13. Acceso efectivo de hugo.pascual en Departamentos\\Comercial: leer permitido; crear y escribir, denegados. |
+| `01-12/pruebas-anexo-i/22-prueba14-marta-vidal-personal-denegado.png` | 11.7 | Prueba 14. Acceso efectivo de marta.vidalr (Marta Vidal Rey) en Personales\\marta.vidal: todo denegado. |
+| `01-12/pruebas-anexo-i/23-prueba15-evento-4663-cuenta.png` | 11.7 | Prueba 15. Evento 4663 del 01/12/2026 a las 17:07:32 con la cuenta CIBERNOVA\\daniel.carrasco. |
+| `01-12/pruebas-anexo-i/24-prueba15-evento-4663-objeto.png` | 11.7 | Prueba 15. El mismo evento: objeto F:\\Empresa\\Proyectos\\Sanitario\\prueba-p15-sanitario.txt. |
 
 ## 02/12/2026 — Revisión final y verificación de la Fase 1
 
