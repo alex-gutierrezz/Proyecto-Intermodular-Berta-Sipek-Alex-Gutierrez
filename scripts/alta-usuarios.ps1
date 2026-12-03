@@ -9,6 +9,7 @@
     scripts/datos; lo que ya está bien no se toca y nunca se crean duplicados.
 
     Qué hace, en este orden:
+      0. Aplica los movimientos de personal ya hechos (datos\movimientos.csv).
       1. Lee y valida el CSV (departamento, sede, grupos y nombre de usuario esperado).
       2. Crea los grupos globales G_ (departamento, sede, transversales, becarios...).
       3. Crea o actualiza los 89 usuarios en la OU de su departamento.
@@ -48,6 +49,8 @@ param(
     [string]$RutaCsv             = (Join-Path $PSScriptRoot 'datos\usuarios_cibernova.csv'),
     [string]$RutaConfig          = (Join-Path $PSScriptRoot 'datos\config-alta.psd1'),
     [string]$RutaGruposDL        = (Join-Path $PSScriptRoot 'datos\grupos-dl.csv'),
+    [string]$RutaMovimientos     = (Join-Path $PSScriptRoot 'datos\movimientos.csv'),
+    [string[]]$IncluirMovimientos = @(),
     [string]$CarpetaCredenciales = 'C:\CiberNova\credenciales',
     [string]$CarpetaLogs         = 'C:\CiberNova\logs',
     [string]$RutaPersonales,
@@ -175,6 +178,57 @@ $columnas = 'Nombre', 'Apellido1', 'Apellido2', 'Usuario', 'Departamento', 'Pues
             'Responsable', 'GruposAdicionales', 'Perfil', 'CuotaPersonal', 'Observaciones'
 $faltan = $columnas | Where-Object { $filas[0].PSObject.Properties.Name -notcontains $_ }
 if ($faltan) { throw "Al CSV le faltan las columnas: $($faltan -join ', ')" }
+
+# Movimientos de personal ya aplicados (marca [Id] en el atributo info)
+$IncluirMovimientos = @($IncluirMovimientos | Where-Object { $_ } | ForEach-Object { $_.Trim().ToUpperInvariant() })
+if (Test-Path -LiteralPath $RutaMovimientos) {
+    $movimientos = @(Import-Csv -Path $RutaMovimientos -Delimiter ';' -Encoding UTF8 | Where-Object { $_.Id -and $_.Id.Trim() })
+    $idsFichero = @($movimientos | ForEach-Object { $_.Id.Trim().ToUpperInvariant() })
+    foreach ($idPedido in $IncluirMovimientos) {
+        if ($idsFichero -notcontains $idPedido) { throw "El movimiento $idPedido no está en $RutaMovimientos" }
+    }
+    foreach ($mov in $movimientos) {
+        $idMov   = $mov.Id.Trim().ToUpperInvariant()
+        $tipoMov = "$($mov.Tipo)".Trim()
+        $samMov  = "$($mov.Usuario)".Trim().ToLowerInvariant()
+        $cuentaMov = Get-ADUser -Filter "SamAccountName -eq '$samMov'" -Properties info
+        $yaHecho = [bool]($cuentaMov -and ("$($cuentaMov.info)" -match ('\[' + [regex]::Escape($idMov) + '\]')))
+        if (-not $yaHecho -and ($IncluirMovimientos -notcontains $idMov)) { continue }
+
+        $posicion = -1
+        for ($k = 0; $k -lt $filas.Count; $k++) {
+            if ("$($filas[$k].Usuario)".Trim().ToLowerInvariant() -eq $samMov) { $posicion = $k; break }
+        }
+        $filaMov = [ordered]@{}
+        foreach ($col in $columnas) { $filaMov[$col] = if ($null -ne $mov.$col) { "$($mov.$col)".Trim() } else { '' } }
+
+        switch ($tipoMov) {
+            'Baja' {
+                if ($posicion -ge 0) {
+                    $filas = @($filas | Where-Object { "$($_.Usuario)".Trim().ToLowerInvariant() -ne $samMov })
+                }
+            }
+            'Alta' {
+                if ($posicion -ge 0) { throw "Movimiento ${idMov}: $samMov ya está en la plantilla" }
+                $filas += [pscustomobject]$filaMov
+            }
+            'CambioDepartamento' {
+                if ($posicion -lt 0) { throw "Movimiento ${idMov}: $samMov no está en la plantilla" }
+                $filas[$posicion] = [pscustomobject]$filaMov
+            }
+            'FinBecario' {
+                if ($posicion -lt 0) { throw "Movimiento ${idMov}: $samMov no está en la plantilla" }
+                $filas[$posicion] = [pscustomobject]$filaMov
+            }
+            default { throw "Movimiento ${idMov}: tipo desconocido '$tipoMov'" }
+        }
+        Registrar ("Movimiento {0} ({1} de {2}) aplicado a la plantilla{3}" -f $idMov, $tipoMov, $samMov,
+                   $(if ($yaHecho) { '' } else { ' en esta ejecución' }))
+    }
+} elseif ($IncluirMovimientos.Count -gt 0) {
+    throw "Se han pedido movimientos ($($IncluirMovimientos -join ', ')) pero no existe $RutaMovimientos"
+}
+
 Registrar "Filas leídas: $($filas.Count); grupos DL_ en la tabla: $($tablaDL.Count)"
 
 $dominio = Get-ADDomain
