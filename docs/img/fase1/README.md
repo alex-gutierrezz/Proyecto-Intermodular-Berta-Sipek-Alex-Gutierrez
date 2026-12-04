@@ -21,7 +21,8 @@ fase1/
 │   ├── 08-ad-estructura-dhcp/  OUs, unión al dominio y DHCP con failover
 │   └── 09-redimensionado/      RAM y CPU de las VMs tras el cambio
 ├── 23-11/                      Red del nodo, arranque de DC01, relay DHCP de la VLAN 50 y dashboards de Checkmk
-├── 24-11/│   └── 11-alta-usuarios/       Alta de usuarios, grupos, PSO y permisos desde el CSV del Anexo I
+├── 24-11/
+│   └── 11-alta-usuarios/       Alta de usuarios, grupos, PSO y permisos desde el CSV del Anexo I
 ├── 27-11/
 │   └── pc01/                   Puesto cliente PC01: drivers VirtIO, agente de QEMU, actualización y unión al dominio
 ├── 30-11/
@@ -34,7 +35,14 @@ fase1/
 │   ├── 11-revision-servicios/  Web, réplica de MariaDB, hora y SSSD de las Linux y segunda pasada del alta
 │   ├── 11-prueba-10/           Prueba 10 repetida con recepcion.bcn limitada a CN-PC01
 │   └── 11-verificacion-final/  Verificación completa de solo lectura de todos los servidores
+├── 03-12/
+│   ├── anexo-i/                Cambio obligatorio de contraseña de los becarios y pruebas 7 y 12
+│   ├── bbdd/                   Copia diaria de MariaDB desde DB02 y comprobación de la restauración
+│   ├── gpo/                    GPO de inicio de sesión de las cuentas adm. y de servicio
+│   └── movimientos/            Script de movimientos de personal: estado inicial y simulación
 └── 04-12/
+    ├── web/                    Publicación de la web por SFTP en WEB01 y comprobación en WEB02
+    ├── cierre/                 Credenciales iniciales, DSRM, vault y estado de Proxmox
     └── 12-matriz-permisos/     Recursos, DFS, ACL NTFS, herencia, denegar de Proyectos y AGDLP para la matriz P-01 a P-44
 ```
 
@@ -423,6 +431,81 @@ Carpeta [`02-12/`](02-12/). El número del nombre es el orden en que se hicieron
 | `09-repositorio/12-github-push-commits-0212.png` | Subida a GitHub de los tres commits del día (`263cd7c..ca1c9f0`) |
 | `09-repositorio/13-readme-ruta-vault-y-alertas-pendientes.png` | Commit `d88ce2e` con la ruta del vault en el README y los dos avisos que quedaban en ese momento (.NET de DC01 y temperatura de proxmoxAB) |
 | `09-repositorio/17-github-push-readme.png` | Subida del commit `d88ce2e` |
+
+## 03/12/2026 — GPO de inicio de sesión, pruebas 7 y 12, copia de MariaDB y movimientos de personal
+
+### `gpo/` — GPO de las cuentas adm. y de servicio
+
+| Fichero | Qué se ve |
+| --- | --- |
+| `gpo/gpo-01-grupo-cuentas-servicio.png` | Grupo `G_Cuentas_Servicio` |
+| `gpo/gpo-01a-seleccion-cuentas-servicio.png` | Selección de las cuentas de servicio que forman el grupo |
+| `gpo/gpo-02a-nuevo-gpo-puestos.png` | Creación de la GPO `CN-C-Puestos-Sin-Admin` |
+| `gpo/gpo-02-puestos-derechos.png` | Derechos de inicio de sesión denegados en los puestos |
+| `gpo/gpo-03-servidores-ambito.png` | Ámbito de la GPO `CN-C-Servicio-Sin-Inicio` (OU Servidores) |
+| `gpo/gpo-03a-servidores-denegar-local.png` | *Denegar el inicio de sesión local* en servidores |
+| `gpo/gpo-03b-servidores-denegar-rdp.png` | *Denegar inicio de sesión a través de Servicios de Escritorio remoto* en servidores |
+| `gpo/gpo-03c-domain-controllers-vinculos.png` | Vínculos de la GPO en Domain Controllers |
+| `gpo/gpo-03d-domain-controllers-orden.png` | Orden de los vínculos en Domain Controllers |
+| `gpo/gpo-03e-servidores-derechos.png` | Derechos aplicados en los servidores |
+| `gpo/gpo-04-pc01-gpupdate.png` | `gpupdate /force` en PC01 |
+| `gpo/gpo-05-pc01-adm-denegado.png` | Una cuenta `adm.` no puede iniciar sesión en PC01 |
+| `gpo/gpo-06-pc01-usuario-normal-ok.png` | Un usuario normal inicia sesión en PC01 sin problema |
+| `gpo/gpo-07-dc01-gpupdate.png` | `gpupdate /force` en DC01 |
+| `gpo/gpo-08-dc01-secpol-derechos.png` | `secpol.msc` en DC01 con las directivas aplicadas |
+
+### `movimientos/` — Movimientos de personal (Anexo I, apartado 11)
+
+| Fichero | Qué se ve |
+| --- | --- |
+| `movimientos/02-movimientos-estado-inicial.png` | Los cuatro movimientos (M1 a M4) en estado *Pendiente* |
+| `movimientos/03-movimientos-simulacion.png` | Simulación con `-WhatIf`: 16 cambios simulados, 0 avisos y 0 errores |
+
+### `anexo-i/` — Becarios y pruebas 7 y 12
+
+| Fichero | Qué se ve |
+| --- | --- |
+| `anexo-i/01-izan-moreno-cambio-contrasena-reactivado.png` | `izan.moreno` vuelve a tener el cambio obligatorio de contraseña |
+| `anexo-i/02-nerea-ruiz-cambio-contrasena-reactivado.png` | `nerea.ruiz` vuelve a tener el cambio obligatorio de contraseña |
+| `anexo-i/p07-01-luis-buzon-solo-su-fichero.png` | Prueba 7: el buzón de `luis.alvarez` solo muestra su fichero |
+| `anexo-i/p07-02-ester-abrir-fichero-luis-denegado.png` | Prueba 7: `ester.guillen` no puede abrir el fichero de Luis |
+| `anexo-i/p07-03-ester-buzon-solo-su-fichero.png` | Prueba 7: el buzón de `ester.guillen` solo muestra su fichero |
+| `anexo-i/p12-01-fsrm-cuota-500mb-nerea-92-por-ciento.png` | Prueba 12: la carpeta de `nerea.ruiz` al 92 % de su cuota de 500 MB |
+| `anexo-i/p12-02-visor-eventos-12325-aviso-90-por-ciento.png` | Prueba 12: evento 12325 de FSRM (aviso al 90 %) en FILES01 |
+| `anexo-i/p12-03-nerea-cuota-tras-limpieza.png` | Prueba 12: la cuota de `nerea.ruiz` vuelve al 0 % tras borrar el fichero de prueba |
+
+### `bbdd/` — Copia de MariaDB
+
+| Fichero | Qué se ve |
+| --- | --- |
+| `bbdd/bbdd-01-mariadb-dump-db02.png` | Volcado de la base `cibernova` desde DB02 |
+| `bbdd/bbdd-02-cron-copia-mariadb-db02.png` | Tarea programada diaria a las 02:30 con retención de 7 días |
+| `bbdd/bbdd-03-comprobacion-copia-restaurada.png` | Tabla original y tabla restaurada con la misma fila |
+
+## 04/12/2026 — Web, credenciales, vault y cierre
+
+### `web/` — Publicación de la web corporativa
+
+| Fichero | Qué se ve |
+| --- | --- |
+| `web/web-01-sftp-subida-index-estilos.png` | Subida de `index.html` y `estilos.css` por SFTP con el usuario `deploy` |
+| `web/web-02-web01-pagina.png` | La página en WEB01 (`localhost:8081`) |
+| `web/web-03-web02-sincronizada.png` | La misma página en WEB02 (`localhost:8082`) tras la sincronización |
+| `web/web-04-sftp-jaula-ls.png` | El usuario `deploy` solo ve el contenido de `/var/www` (jaula SFTP) |
+| `web/web-04b-sftp-jaula-winscp.png` | La misma jaula vista desde WinSCP |
+| `web/web-05-deploy-sin-shell.png` | `deploy` no tiene shell: «This service allows sftp connections only» |
+| `web/web-06-md5-web01-web02.png` | Los md5 de `index.html` y `estilos.css` coinciden en WEB01 y WEB02 |
+
+### `cierre/` — Credenciales, DSRM, vault y Proxmox
+
+| Fichero | Qué se ve |
+| --- | --- |
+| `cierre/cierre-01-dc01-credenciales-borradas.png` | `Test-Path C:\CiberNova\credenciales` → `False` en DC01 |
+| `cierre/cierre-02a-dsrm-dc01.png` | Contraseña de DSRM establecida con `ntdsutil` en DC01 |
+| `cierre/cierre-02b-dsrm-dc02.png` | Contraseña de DSRM establecida con `ntdsutil` en DC02 |
+| `cierre/cierre-02-vault-cifrado.png` | Cabecera cifrada del vault y lista de nombres de variables, sin valores |
+| `cierre/cierre-02c-vault-commit.png` | Último commit del vault: una sola contraseña DSRM |
+| `cierre/cierre-03-proxmox-vms.png` | Las VMs de servidores en marcha en proxmoxAB |
 
 ## 04/12/2026 — Matriz de permisos P-01 a P-44
 

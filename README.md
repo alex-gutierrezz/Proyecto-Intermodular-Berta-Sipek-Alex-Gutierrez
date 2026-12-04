@@ -21,6 +21,8 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | [`docs/historico/propuesta-inicial.pdf`](docs/historico/propuesta-inicial.pdf) | Propuesta inicial de la Fase 1, superada por el diseño actual (ver [«Propuesta inicial» en la sección 4 de la memoria](docs/fase1/memoria-fase1.md#4-desfases-respecto-al-calendario)) |
 | [`ansible/`](ansible/) | Inventario, variables y playbooks de Ansible (secretos cifrados con Ansible Vault) |
 | [`docs/configuracion/proxmox/`](docs/configuracion/proxmox/) | Copia de la configuración de red de proxmoxAB (bridges y VLANs), con la versión anterior en `docs/historico/` |
+| [`web/`](web/) | Página corporativa estática que sirven WEB01 y WEB02, y cómo se publica |
+| [`docs/configuracion/gpo/`](docs/configuracion/gpo/) | Informes HTML de las dos GPO de inicio de sesión (`CN-C-Puestos-Sin-Admin` y `CN-C-Servicio-Sin-Inicio`) |
 | [`scripts/`](scripts/) | Scripts del Anexo I: alta de usuarios desde el CSV (`alta-usuarios.ps1`) y GPO (`gpo-cibernova.ps1`) |
 
 ## Diagrama de red
@@ -38,17 +40,20 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | Red: VLAN 40, 50, 99 y DMZ (VLAN 100) y NAT | Hecho |
 | Firewalls OPNsense FW01 y FW02 en alta disponibilidad (CARP) | Hecho (19/11), con failover probado |
 | Plantilla Ubuntu 24.04 con cloud-init | Hecho |
-| Ansible + Vault | Hecho |
+| Ansible + Vault | Hecho: el vault (AES256) guarda las contraseñas de los firewalls, CARP, DSRM, SFTP, MariaDB, Checkmk, DHCP y svc_backup |
 | Monitorización con Checkmk (alta automática) | Hecho: 16 equipos, agentes registrados con TLS (02/12) |
 | VMs Windows Server 2025 | Hecho; licencia de evaluación hasta mediados de mayo de 2027 |
-| Active Directory + DNS | Hecho: DC01 y DC02 replican, estructura de OU, usuarios del Anexo I, grupos AGDLP, PSO, GPO y perfiles |
-| DHCP con failover | Hecho (19/11), con relay para la VLAN 50 |
+| Active Directory + DNS | Hecho: DC01 y DC02 replican, estructura de OU, usuarios del Anexo I, grupos AGDLP, PSO, GPO y perfiles; GPO de inicio de sesión de las cuentas `adm.` y de servicio (03/12) |
+| DHCP con failover | Hecho (19/11), con relay para la VLAN 50; probado con DHCP01 parado (03/12) |
 | Ficheros con DFS | Hecho (27/11): DFS-N y DFS-R entre FILES01 y FILES02, permisos NTFS y cuotas FSRM |
-| Web (Nginx y SFTP) y base de datos (réplica MariaDB DB01 → DB02) | Desplegadas con Ansible |
+| Web (Nginx y SFTP) | Hecho: página corporativa publicada por SFTP en WEB01 y sincronizada con WEB02 por rsync (04/12); ver [`web/`](web/) |
+| Base de datos (réplica MariaDB DB01 → DB02) | Hecho, con copia diaria desde DB02 (02:30, retención de 7 días) y restauración comprobada (03/12) |
 | Servidores Linux en el dominio (DB01, DB02 y CMK) | Hecho (26/11) con realmd y SSSD |
 | Puesto cliente PC01 (Windows 11) | En el dominio desde el 27/11 |
-| Pruebas del Anexo I | Hechas (01/12): 15 de 15 superadas; la prueba 10 se repitió el 02/12 |
-| Copias de seguridad | Copia manual de FILES01 en BACKUP, restaurada con éxito (30/11); falta programarla y guardar otra fuera del host |
+| Pruebas del Anexo I | Hechas (01/12): 15 de 15 superadas; la prueba 10 se repitió el 02/12 y las pruebas 7 y 12 se repitieron con nueva evidencia el 03/12 |
+| Pruebas de redundancia | Hechas (03/12): con WEB01, DB01 y FILES01 apagadas de una en una, WEB02, DB02 (solo lectura) y FILES02 siguen dando servicio |
+| Movimientos de personal (Anexo I, apartado 11) | Script preparado y simulado (16 cambios, 0 errores); sin aplicar hasta que lo indique el profesorado |
+| Copias de seguridad | Copia manual de FILES01 en BACKUP, restaurada con éxito (30/11), y copia diaria de MariaDB (03/12); falta programar la copia de ficheros y guardar otra fuera del host |
 | Verificación final | Hecha (02/12): todo correcto, ver [`docs/fase1/verificacion-final-fase1.md`](docs/fase1/verificacion-final-fase1.md) |
 
 ## Cómo se trabaja en este repositorio
