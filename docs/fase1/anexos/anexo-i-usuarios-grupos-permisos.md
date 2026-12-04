@@ -1,6 +1,6 @@
 # Anexo I — Usuarios, grupos y permisos
 
-**Grupo 7:** Berta Sipek y Alex Gutiérrez · **Dominio:** `cibernova.local` · **Actualizado:** 12/11/2026 · **Estado:** diseño, pendiente de implementar con el script de alta
+**Grupo 7:** Berta Sipek y Alex Gutiérrez · **Dominio:** `cibernova.local` · **Actualizado:** 04/12/2026 · **Estado:** implementado en `cibernova.local` con el script de alta; permisos comprobados el 04/12 (ver [matriz-permisos-p01-p44.md](matriz-permisos-p01-p44.md))
 
 Diseño de OU, grupos AGDLP y matriz de permisos de CiberNova a partir del Anexo I del enunciado.
 
@@ -81,7 +81,7 @@ Prueba 1 del Anexo: borrar en Desarrollo\Codigo da Denegado (solo consulta) y cr
 
 ## 4. Matriz de permisos (P-01 a P-44)
 
-Cada celda es el nivel efectivo de ese grupo en esa carpeta, ya sumada la herencia. Lo que no aparece es «sin acceso» y, con ABE, la carpeta no se ve. Además, en toda la estructura G_Adm_Sistemas tiene control total (ap. 8) y G_Svc_Backup, consulta para las copias (ap. 5).
+Cada celda es el nivel efectivo de ese grupo en esa carpeta, ya sumada la herencia. Lo que no aparece es «sin acceso» y, con ABE, la carpeta no se ve. Además, en toda la estructura G_Adm_Sistemas tiene control total (ap. 8). G_Svc_Backup no necesita permisos en esta estructura: la copia de Windows Server se hace a nivel de volumen (VSS) y su permiso está en el destino, `F:\copias` de BACKUP (ap. 6).
 
 **Niveles:** CT control total · M modificación · C consulta · D depósito (crea y solo ve lo suyo) · I Intercambio (crea; modifica y borra solo lo suyo; consulta lo demás) · L listar solo esta carpeta, para llegar a una subcarpeta · X denegar · — sin acceso.
 
@@ -148,9 +148,9 @@ Cada celda es el nivel efectivo de ese grupo en esa carpeta, ya sumada la herenc
 
 **Herencia cortada** en RRHH\Nominas (el resto de RRHH no debe verla), Legal\Comite_Seguridad (el resto de Legal tampoco) y Comun\Intercambio (recepcion.bcn no tiene acceso). **Auditoría de acceso** (SACL) en RRHH\Nominas, RRHH\Expedientes y Proyectos\Sanitario (P-11, P-39), también para Sistemas.
 
-**Comprobación en el servidor (04/12):** los permisos reales de FILES01 comparados con esta matriz permiso a permiso están en [matriz-permisos-p01-p44.md](matriz-permisos-p01-p44.md). Allí se recogen también cinco carpetas de esta tabla que no existen en el servidor (Actas, Contabilidad, Clientes, Diseno y Privado).
-
 **Comprobación con las pruebas del Anexo:** 1 nerea.ruiz no borra en Codigo y sí crea en Becarios · 2 adrian.campos entra en Administracion y solo ve Presupuestos · 3 eva.marquez no ve Proyectos\Sanitario · 5 irene.moreno no ve Nominas · 6 rosa.martinez abre Nominas pero no guarda · 13 hugo.pascual no puede modificar Comercial.
+
+**Comprobación en el servidor (04/12):** los permisos reales de FILES01 comparados con esta matriz permiso a permiso están en [matriz-permisos-p01-p44.md](matriz-permisos-p01-p44.md). Allí se recogen también cinco carpetas de esta tabla que no existen en el servidor (Actas, Contabilidad, Clientes, Diseno y Privado).
 
 ## 5. Grupos de dominio local (DL_)
 
@@ -228,13 +228,22 @@ Ejemplo de AGDLP: adrian.campos → G_Comercial → DL_Administracion_Presupuest
 | Permisos de recurso compartido frente a NTFS | Recurso compartido: Usuarios autentificados con Cambiar y Administradores con Control total; el control fino, en NTFS | Repetir las restricciones en el recurso compartido | Un solo sitio donde revisar y depurar los permisos |
 | Buzon_Documentacion (P-10) e Intercambio (P-41) | Crear archivos en la carpeta + CREATOR OWNER con Modificar; ABE oculta lo que no es propio | Una carpeta por usuario | Patrón de «depósito» que propone el Anexo; cada uno solo ve lo suyo (prueba 7) |
 | Carpetas personales | Solo el propietario con Modificar y G_Adm_Sistemas con Control total; cuotas FSRM de 2 GB, 5 GB y 500 MB con aviso al 90 % | Dar Control total al usuario | El Anexo pide que el usuario no pueda cambiar los permisos (ap. 7) |
-| svc_backup | PENDIENTE: G_Svc_Backup con consulta en toda la estructura, o el grupo integrado Operadores de copia de seguridad | — | Se decide al montar BACKUP |
+| svc_backup | Miembro de G_Svc_Backup, con Modificar en `F:\copias` de BACKUP (herencia cortada; G_Adm_Sistemas con Control total). La copia la lanza FILES01 con Copias de seguridad de Windows Server contra `\\BACKUP\copias` | Operadores de copia de seguridad, o consulta de G_Svc_Backup en toda la estructura | La copia trabaja a nivel de volumen (VSS), así que no hace falta dar lectura carpeta a carpeta, y la cuenta solo puede escribir en el destino (mínimo privilegio). La contraseña está en Ansible Vault, nunca en el repositorio |
 
 Dirección no tiene acceso a Desarrollo, Sistemas ni Soporte porque el Anexo no lo menciona, y lo no mencionado es «sin acceso». Las cuentas personales de Sistemas son usuarios estándar (ap. 5); el control total técnico es de G_Adm_Sistemas.
 
-## 7. Pendiente
+## 7. Estado a 04/12/2026
 
-- Diagrama de OU y de anidamiento de grupos (entregable del ap. 12).
-- Script de alta idempotente que lea el CSV y cree OU, grupos, usuarios y carpetas personales.
-- Evidencias de las 15 pruebas de verificación.
-- Crear las carpetas Direccion\Actas, Administracion\Contabilidad, Comercial\Clientes, Marketing\Diseno y Sistemas\Privado, que faltan en `files-01-dfs.yml` (ver [matriz de verificación](matriz-permisos-p01-p44.md#hallazgos)).
+| Punto | Estado | Evidencia |
+| --- | --- | --- |
+| Script de alta idempotente (OU, grupos, usuarios y carpetas personales desde el CSV) | Hecho | `scripts/alta-usuarios.ps1` |
+| Evidencias de las 15 pruebas de verificación | Hechas (01/12) | `docs/img/fase1/01-12/pruebas-anexo-i/` (24 capturas, pruebas 1 a 15) |
+| Comprobación de la matriz P-01 a P-44 contra las ACL reales de FILES01 | Hecha (04/12): 14 comprobados, 22 comprobados solo en NTFS (falta ver la pertenencia completa de los DL_), 7 parciales y 1 pendiente, porque faltan cinco carpetas del diseño | [matriz-permisos-p01-p44.md](matriz-permisos-p01-p44.md) |
+| DFS: espacio de nombres en FILES01 y FILES02 y replicación en los dos sentidos | Hecho | `docs/img/fase1/04-12/dfs-backup/dfs-01` a `dfs-03` |
+| Copias: cifrado SMB del recurso `copias` y restauración de prueba (37,8 s) | Hecho (04/12) | [rto-rpo.md](../operacion/rto-rpo.md) |
+| Diagrama de OU y de anidamiento de grupos (entregable del ap. 12) | Pendiente de subir a `docs/diagramas/` | — |
+
+**Mejoras previstas:**
+1. La raíz `Personales` da lectura a G_Empleados directamente, sin un grupo DL_. Se creará `DL_Personales_L` para seguir AGDLP.
+2. Comprobar la pertenencia de los G_ a cada DL_ (comando en la matriz) y programar la copia de ficheros, que ahora es manual.
+3. Crear en `files-01-dfs.yml` las cinco carpetas del diseño que faltan: Direccion\Actas, Administracion\Contabilidad, Comercial\Clientes, Marketing\Diseno y Sistemas\Privado (matriz, hallazgo 1).

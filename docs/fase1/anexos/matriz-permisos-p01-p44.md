@@ -44,7 +44,7 @@ Import-Csv C:\Temp\agdlp-miembros-dl.csv -Delimiter ';' | Where-Object objectCla
 | Comprobación | Resultado | Evidencia |
 | --- | --- | --- |
 | Grupos DL\_ del diseño con su permiso en la carpeta | Los 62 DL\_ del [Anexo I, apartado 5](anexo-i-usuarios-grupos-permisos.md#5-grupos-de-dominio-local-dl_) aparecen en su carpeta con el nivel previsto (M = Modify, C = ReadAndExecute, CT = FullControl, X = Deny) | Figura 05 |
-| Niveles L (listar) | Todos los DL\_..\_L tienen `InheritanceFlags = None`: se aplican solo a esa carpeta y no dan acceso a lo que hay dentro | Figura 05 |
+| Niveles L (listar) | Todos los DL\_..\_L tienen `InheritanceFlags = None`: se aplican solo a esa carpeta y no dan acceso a lo que hay dentro. Lo mismo `DL_RRHH_Buzon_Documentacion_D`; la entrada de consulta de `DL_Comun_Intercambio_I` es `InheritOnly` (solo el contenido) | Figuras 05 y 13 |
 | Herencia cortada | Nominas, Comite\_Seguridad e Intercambio, como pide el diseño. También la raíz `F:\Empresa` y las 89 carpetas personales | Figura 06 |
 | Denegar de Proyectos (P-38) | `DL_Proyectos_Denegar` con Deny de Control total explícito en Proyectos, heredado en Sanitario y Financiero; su único miembro es `G_Becarios` | Figuras 07 y 10 |
 | AGDLP | Ningún DL\_ tiene usuarios como miembros directos: todos sus miembros son grupos | Figura 10 |
@@ -118,7 +118,7 @@ La columna «Prueba» remite a las 15 pruebas del Anexo I, hechas el 01/12 con l
 1. **Faltan cinco carpetas del diseño.** Direccion\\Actas (P-02), Administracion\\Contabilidad (P-04, P-05), Comercial\\Clientes (P-12, P-14), Marketing\\Diseno (P-16, P-17) y Sistemas\\Privado (P-26) están en el Anexo I pero no en la lista `carpetas` de `ansible/playbooks/files-01-dfs.yml`, así que nunca se crearon. Ninguna necesita un DL\_ propio: con los permisos que heredarían de su carpeta padre ya tendrían exactamente el nivel del diseño (los L no se heredan). La corrección es añadirlas a la lista del playbook y volver a lanzarlo; no se ha hecho porque cambia el servidor.
 2. **Matiz del denegar de Proyectos (P-38).** Windows evalúa primero los permisos explícitos y después los heredados. En Sanitario y Financiero el permiso de cada proyecto es explícito y el denegar es heredado, así que un becario que estuviera a la vez en G\_Proyecto\_\* entraría en ese proyecto. Además, por el derecho «omitir comprobación de recorrido», que Windows da a todos los usuarios, podría abrir la ruta de la subcarpeta directamente aunque no pueda entrar en Proyectos. Comprobamos que hoy no hay ningún usuario de DL\_Proyectos\_Denegar en los grupos de los proyectos: la consulta no devolvió nada (figura 09). Falta confirmar que esa consulta tenía usuarios con los que comparar (`$den.Count` mayor que 0) y hacer la prueba real con un becario en PC01. Si se quiere que el denegar funcione también ante ese error, la mejora es poner el denegar de forma explícita en Sanitario y Financiero.
 3. **Grupos globales puestos directamente en ACL.** `G_Empleados` tiene listar (solo esta carpeta) en `Personales`, y `G_Adm_Sistemas` tiene Control total en la raíz, Nominas, Comite\_Seguridad e Intercambio. El control total de G\_Adm\_Sistemas en toda la estructura está previsto en el Anexo I (apartado 4). El permiso de G\_Empleados en Personales lo pone el playbook `files-01-dfs.yml`, pero no figura en la lista de DL\_ del Anexo I. Estrictamente, los dos se saltan AGDLP (el permiso debería ir a un DL\_).
-4. **G\_Svc\_Backup no aparece en la raíz.** El Anexo I lo prevé con consulta en toda la estructura, pero esa decisión sigue marcada como pendiente en el apartado 6. Es coherente con lo que hay en el servidor.
+4. **G\_Svc\_Backup no aparece en la estructura.** Es lo decidido el 04/12 (memoria, DT50): la copia de Windows Server trabaja por volumen (VSS), así que no hace falta lectura carpeta a carpeta, y la cuenta solo tiene Modificar en el destino, `F:\copias` de BACKUP. El [Anexo I, apartado 6](anexo-i-usuarios-grupos-permisos.md#6-otras-decisiones) ya recoge esta decisión.
 
 ## Pendiente
 
@@ -175,3 +175,11 @@ Capturas en [`docs/img/fase1/04-12/12-matriz-permisos/`](../../img/fase1/04-12/1
 ![Pertenencia de los DL_ (parcial)](../../img/fase1/04-12/12-matriz-permisos/11-agdlp-miembros-parcial.png)
 
 *Figura 11.* Primera parte de la pertenencia de los DL\_ (la captura está cortada).
+
+![Exportación de los permisos de F:\Empresa en FILES01](../../img/fase1/04-12/12-matriz-permisos/12-acl-explicitos-exportada.png)
+
+*Figura 12.* Segunda exportación de los permisos de `F:\Empresa` en FILES01 (`C:\Temp\acl-empresa.csv`), con las primeras 15 filas: Comun, Departamentos, Personales y Proyectos.
+
+![Alcance de las entradas L, D e I](../../img/fase1/04-12/12-matriz-permisos/13-alcance-niveles-l-d-i.png)
+
+*Figura 13.* Alcance de las entradas `_L`, `_D` e `_I`: `None;None` en las de listar y depositar (solo esa carpeta) y `ContainerInherit, ObjectInherit; InheritOnly` en la de consulta de `DL_Comun_Intercambio_I` (solo el contenido).

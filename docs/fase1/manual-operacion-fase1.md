@@ -69,7 +69,7 @@ Los comandos de este apartado se lanzan en proxmoxAB. Siempre con apagado ordena
 
 ## 6. Restaurar desde copia de seguridad
 
-**Copias que existen hoy.** Desde el 30/11 hay una copia de los datos de FILES01 (volumen F:) hecha con Copias de seguridad de Windows Server en \\BACKUP\\copias, y se probó recuperando un fichero borrado ([apartado 11.6 de la memoria](memoria-fase1.md#116-copias-de-seguridad-de-files01-en-backup-3011)). Todavía no está programada y solo guarda la última versión. Para las VMs enteras no hay política de copias: lo que viene a continuación es el procedimiento previsto con las copias de Proxmox, **todavía sin probar**.
+**Copias que existen hoy.** Desde el 30/11 hay una copia de los datos de FILES01 (volumen F:) hecha con Copias de seguridad de Windows Server en \\BACKUP\\copias, y se probó recuperando un fichero borrado ([apartado 11.6 de la memoria](memoria-fase1.md#116-copias-de-seguridad-de-files01-en-backup-3011)). Todavía no está programada y solo guarda la última versión. El 04/12 se cronometró una restauración de F:\\Empresa en otra carpeta: 37,8 s, y el recurso \\\\BACKUP\\copias cifra el tráfico con SMB (RTO y RPO de cada servicio en [operacion/rto-rpo.md](operacion/rto-rpo.md)). La base de datos tiene además una copia diaria desde DB02 (02:30, 7 días, playbook `db-02-copia-mariadb.yml`) en `/var/backups/mariadb`; se restaura en una base de pruebas con `gunzip -c /var/backups/mariadb/cibernova-AAAA-MM-DD.sql.gz | mariadb cibernova_restauracion`. Para las VMs enteras no hay política de copias: lo que viene a continuación es el procedimiento previsto con las copias de Proxmox, **todavía sin probar**.
 
 1. En proxmoxAB, localizar la copia: `ls -lh /var/lib/vz/dump/`, o el almacenamiento que se acabe decidiendo.
 2. Si se va a sobrescribir una VM que existe, pararla antes con `qm shutdown <vmid>`.
@@ -101,7 +101,7 @@ Ninguna contraseña está escrita en el repositorio, en la memoria ni en las cap
 | DHCP con failover | — | Secreto compartido entre DHCP01 y DHCP02 | Vault: `vault_dhcp_failover_secreto` |
 | Checkmk | `cmkadmin` (web) y `automation` (API) | Web y API | Vault: `vault_cmk_admin_password` y `vault_cmk_api_secret` |
 | Copias de seguridad | `svc_backup` | Cuenta de servicio, sin inicio de sesión interactivo | Vault: `vault_svc_backup_password` |
-| Puestos PC01 y PC02 | Administrador local | Consola | Vault: `vault_pc_local_admin_password` |
+| Puesto PC01 | Administrador local | Consola | Vault: `vault_pc_local_admin_password` |
 | Usuarios del dominio | Su propia cuenta | Contraseña inicial aleatoria de 16 caracteres, con cambio obligatorio en el primer inicio de sesión | No se guarda: el fichero de entrega se elimina |
 
 Los firewalls OPNsense (`root` y el secreto de CARP) tienen sus contraseñas en el mismo vault (`vault_fw_root_password` y `vault_carp_password`).
@@ -110,13 +110,14 @@ Los firewalls OPNsense (`root` y el secreto de CARP) tienen sus contraseñas en 
 
 **Acceso de emergencia.** Si cae la red o el dominio, la consola noVNC de Proxmox permite entrar en cada VM Linux con `cnadmin` y su contraseña, sin depender del directorio. En Windows se usa el `Administrador` local y, en un controlador de dominio, el modo de restauración con la contraseña DSRM.
 
-**Cómo se cambia una contraseña.** 1) Se cambia en el sistema. 2) Se actualiza el vault con `ansible-vault edit inventory/group_vars/all/vault.yml`, sin escribir nunca el valor en la línea de comandos. 3) Se comprueba con un playbook de consulta o con `--check`. Una variable no se duplica: Ansible usa la última si aparece dos veces (P50 de la memoria).
+**Cómo se cambia una contraseña.** 1) Se cambia en el sistema. 2) Se actualiza el vault con `ansible-vault edit inventory/group_vars/all/vault.yml`, sin escribir nunca el valor en la línea de comandos. 3) Se comprueba con un playbook de consulta o con `--check`. Una variable no se duplica: Ansible usa la última si aparece dos veces (P65 de la memoria).
 
 **Rotación.** El repositorio es público, y por tanto también lo es el vault cifrado. Todas las credenciales se rotan al terminar la entrega, y la contraseña del propio vault, la primera.
 
 ## 8. Lo que falta para cerrar este manual
 
-- Programar la copia de FILES01, guardar otra fuera del host Proxmox y decidir la política de copias de las VMs.
+- Programar la copia de FILES01, guardar otra fuera del host Proxmox, decidir su retención y la política de copias de las VMs.
 - Probar la restauración de una VM entera desde Proxmox y anotar aquí cuánto tardó y qué hizo falta (la de ficheros ya se probó el 30/11).
 - Apagar y arrancar la infraestructura entera siguiendo las secciones 2 y 4, y corregir lo que no cuadre.
+- Añadir cómo se promueve DB02 a mano si cae DB01.
 - Rotar todas las credenciales tras la entrega y retirar las cuentas temporales.
