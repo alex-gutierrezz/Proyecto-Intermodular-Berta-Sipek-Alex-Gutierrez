@@ -6,7 +6,7 @@ Fuentes consultadas durante la Fase 1 de CiberNova Solutions. Cada entrada indic
 
 - Enunciado del Proyecto Intermodular (documento del aula).
 - Anexo I: usuarios, grupos y permisos, con el fichero `usuarios_cibernova.csv`.
-- Repositorio del grupo 7: [Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez)
+- Repositorio del grupo 7: [Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez](https://github.com/alex-gutierrezz/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez)
 
 ## 2. Virtualización
 
