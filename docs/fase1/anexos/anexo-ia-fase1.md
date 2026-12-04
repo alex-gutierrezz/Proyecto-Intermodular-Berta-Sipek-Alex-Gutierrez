@@ -42,5 +42,5 @@ Son ideas para elegir: en la Fase 2 decidiremos cuáles hacemos y cómo medimos 
 - La IA solo avisa: nunca apaga ni bloquea nada por su cuenta. Siempre decide una persona del grupo de administradores de sistemas.
 - Todavía hay poco historial: Checkmk lleva poco tiempo y los servidores solo se encienden en horas de clase, así que casi todos los datos son de martes y jueves.
 - Es un laboratorio sin usuarios reales, así que lo «normal» todavía no es lo de una empresa de verdad.
-- Un arranque o la copia del fin de semana pueden parecer raros sin serlo: por eso el modelo tiene en cuenta la hora y el día.
+- Un arranque, una copia de seguridad o una ejecución de Ansible pueden parecer raros sin serlo: por eso el modelo tiene en cuenta la hora, el día y las tareas programadas o lanzadas a mano.
 - Las métricas son datos técnicos, sin datos personales. Si se usan registros de inicio de sesión aparecerán nombres de usuario y habrá que protegerlos.
