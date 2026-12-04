@@ -1,13 +1,13 @@
 # Manual de operación y plan de recuperación
 
-Cómo arrancar y parar la infraestructura en orden y qué hacer cuando algo falla. Es el procedimiento para manejar la infraestructura ya montada, de aquí en adelante; no es el relato de cómo la montamos, que está en la bitácora de la memoria. Estado a 02/12/2026.&#32;
+Cómo arrancar y parar la infraestructura en orden y qué hacer cuando algo falla. Es el procedimiento para manejar la infraestructura ya montada, de aquí en adelante; no es el relato de cómo la montamos, que está en la bitácora de la memoria. Estado a 04/12/2026.&#32;
 
 ## 1. Antes de tocar nada
 
 - Todo se gobierna desde **proxmoxAB** (192.168.202.7). Desde el PC del aula se entra por SSH con Proxmox de salto y, para la web y el RDP («Remote Desktop Protocol»: el escritorio remoto de Windows, que deja ver y manejar el escritorio de un servidor desde otro equipo), con túneles SSH.
 - El inventario real lo da `qm list` en proxmoxAB: identifica cada VM por su nombre y su VMID («Virtual Machine ID»: el número con el que Proxmox identifica cada máquina virtual) antes de arrancarla o pararla.
 - Antes de un cambio que pueda romper algo, snapshot de la VM: `qm snapshot <vmid> antes-de-<cambio>`.
-- La consola noVNC de Proxmox cambia las mayúsculas y algunos símbolos. Para escribir comandos, usar el Shell del nodo (xterm.js) y entrar por SSH en la VM, por ejemplo `ssh alex@192.168.40.5` para la VM Ansible (P52 de la memoria).
+- La consola noVNC de Proxmox cambia las mayúsculas y algunos símbolos. Para escribir comandos, usar el Shell del nodo (xterm.js) y entrar por SSH en la VM, por ejemplo `ssh cnadmin@192.168.40.5` para la VM Ansible (P52 de la memoria).
 
 ## 2. Arranque ordenado
 
@@ -85,8 +85,38 @@ Los comandos de este apartado se lanzan en proxmoxAB. Siempre con apagado ordena
 
 Hoy las copias viven en el mismo servidor que protegen, así que no sirven si se pierde el host. Hace falta una copia fuera, con la regla 3-2-1.
 
-## 7. Lo que falta para cerrar este manual
+## 7. Acceso y credenciales
+
+Ninguna contraseña está escrita en el repositorio, en la memoria ni en las capturas. Las que necesita la automatización están en un **Ansible Vault** (cifrado AES-256), en `ansible/inventory/group_vars/all/vault.yml`. En el repositorio solo aparecen los nombres de las variables. La contraseña del vault la conocen únicamente los dos integrantes del grupo y no se guarda en ningún fichero del repositorio.
+
+| Sistema | Cuenta | Acceso | Dónde se guarda |
+| --- | --- | --- | --- |
+| Hipervisor proxmoxAB | `root` | Web (puerto 8006) y SSH | Vault: `vault_proxmox_root_password` |
+| Servidores Windows (DC, DHCP, FILES, BACKUP) | `CIBERNOVA\Administrador` | WinRM (Ansible) y RDP | Vault: `vault_win_admin_password` |
+| Controladores de dominio, modo de restauración (DSRM) | Administrador de DSRM | Solo al arrancar en modo de restauración | Vault: `vault_dsrm_password` (la misma en DC01 y DC02) |
+| Servidores Linux (WEB, DB, CMK y VM Ansible) | `cnadmin` (local) | Clave SSH; en la consola de Proxmox, contraseña | Vault: `vault_linux_admin_password` |
+| DB01, DB02 y CMK: administración interactiva | Cuentas `adm.<usuario>` del dominio | Dominio; `sudo` solo para `G_Adm_Sistemas` | La conserva cada persona; no se guarda |
+| Publicación de la web | `deploy` | SFTP enjaulado en `/var/www`, sin shell | Vault: `vault_sftp_deploy_password` |
+| MariaDB | Réplica y aplicación web | Red de la VLAN 40 y DMZ | Vault: `vault_mariadb_repl_password` y `vault_mariadb_web_password`; `root` entra por socket local, sin contraseña de red |
+| DHCP con failover | — | Secreto compartido entre DHCP01 y DHCP02 | Vault: `vault_dhcp_failover_secreto` |
+| Checkmk | `cmkadmin` (web) y `automation` (API) | Web y API | Vault: `vault_cmk_admin_password` y `vault_cmk_api_secret` |
+| Copias de seguridad | `svc_backup` | Cuenta de servicio, sin inicio de sesión interactivo | Vault: `vault_svc_backup_password` |
+| Puestos PC01 y PC02 | Administrador local | Consola | Vault: `vault_pc_local_admin_password` |
+| Usuarios del dominio | Su propia cuenta | Contraseña inicial aleatoria de 16 caracteres, con cambio obligatorio en el primer inicio de sesión | No se guarda: el fichero de entrega se elimina |
+
+Los firewalls OPNsense (`root` y el secreto de CARP) tienen sus contraseñas en el mismo vault (`vault_fw_root_password` y `vault_carp_password`).
+
+**Quién entra con qué.** Las personas administran con su cuenta personal de dominio (`adm.<usuario>`, que el Anexo I separa de la cuenta de uso diario y limita a los servidores). La automatización usa la cuenta local `cnadmin` en Linux y `Administrador` en Windows. Las cuentas `adm.` no pueden iniciar sesión en los puestos de usuario (GPO `CN-C-Puestos-Sin-Admin`), pero sí en los servidores.
+
+**Acceso de emergencia.** Si cae la red o el dominio, la consola noVNC de Proxmox permite entrar en cada VM Linux con `cnadmin` y su contraseña, sin depender del directorio. En Windows se usa el `Administrador` local y, en un controlador de dominio, el modo de restauración con la contraseña DSRM.
+
+**Cómo se cambia una contraseña.** 1) Se cambia en el sistema. 2) Se actualiza el vault con `ansible-vault edit inventory/group_vars/all/vault.yml`, sin escribir nunca el valor en la línea de comandos. 3) Se comprueba con un playbook de consulta o con `--check`. Una variable no se duplica: Ansible usa la última si aparece dos veces (P50 de la memoria).
+
+**Rotación.** El repositorio es público, y por tanto también lo es el vault cifrado. Todas las credenciales se rotan al terminar la entrega, y la contraseña del propio vault, la primera.
+
+## 8. Lo que falta para cerrar este manual
 
 - Programar la copia de FILES01, guardar otra fuera del host Proxmox y decidir la política de copias de las VMs.
 - Probar la restauración de una VM entera desde Proxmox y anotar aquí cuánto tardó y qué hizo falta (la de ficheros ya se probó el 30/11).
 - Apagar y arrancar la infraestructura entera siguiendo las secciones 2 y 4, y corregir lo que no cuadre.
+- Rotar todas las credenciales tras la entrega y retirar las cuentas temporales.

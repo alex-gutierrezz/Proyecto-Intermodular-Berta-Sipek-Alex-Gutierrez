@@ -6,12 +6,12 @@
 #   2. Cuenta de equipo en OU Servidores, creada en DC01 con una contraseña de un solo
 #      uso: en el Linux no se escribe ninguna contraseña de administrador del dominio
 #   3. Inicio de sesión solo para G_Adm_Sistemas (las cuentas adm.), con sudo
-#   4. SSH: las cuentas del dominio entran con contraseña o con Kerberos; alex, solo con clave
+#   4. SSH: las cuentas del dominio entran con contraseña o con Kerberos; cnadmin, solo con clave
 #
 # WEB01 y WEB02 se quedan fuera: están en la DMZ (VLAN 100) y unirlas obligaría a abrir
 # Kerberos y LDAP desde la DMZ hacia los DC. Se administran con la cuenta local.
 #
-# El usuario local alex no se toca: Ansible entra igual aunque el dominio no responda.
+# El usuario local cnadmin no se toca: Ansible entra igual aunque el dominio no responda.
 #
 # Uso (la primera vez, de uno en uno):
 #   ansible-playbook playbooks/linux-01-dominio.yml --ask-vault-pass --limit cn-cmk

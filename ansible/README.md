@@ -26,7 +26,7 @@ Ansible no instala ningún programa en los servidores que gestiona: se conecta a
 
 ```mermaid
 flowchart LR
-    A["VM Ansible<br/>192.168.40.5"] -- SSH (alex) --> L["Servidores Linux<br/>web · db · mon"]
+    A["VM Ansible<br/>192.168.40.5"] -- SSH (cnadmin) --> L["Servidores Linux<br/>web · db · mon"]
     A -- SSH (root) --> P["Proxmox<br/>proxmoxAB"]
     A -- API REST --> C["Checkmk<br/>192.168.40.20"]
     A -- WinRM (Administrador) --> W["Servidores Windows<br/>dc · dhcp · files · backup"]
@@ -54,7 +54,7 @@ Conceptos que se usan en este documento:
 | `inventory/group_vars/dhcp.yml` | Ámbito DHCP de la VLAN 50 (propuesta) y nombre del failover. |
 | `vars/ad_estructura.yml` | Árbol de OUs y directiva de contraseñas del Anexo I; lo carga `ad-03-estructura.yml`. |
 | `inventory/group_vars/all/vars.yml` | Variables comunes a todas las máquinas: versión de Checkmk, nombre del sitio e IP del servidor. Si cambia la versión, solo se modifica aquí. |
-| `inventory/group_vars/all/vault.yml` | Variables secretas, cifradas con Ansible Vault: secreto del usuario `automation` de Checkmk, contraseña del Administrador de Windows, DSRM y secreto del failover DHCP. **Todavía no está subido.** |
+| `inventory/group_vars/all/vault.yml` | Variables secretas, cifradas con Ansible Vault (AES-256). Solo se ven los nombres de las variables; la lista y quién usa cada una está en el [manual de operación, apartado 7](../docs/fase1/manual-operacion-fase1.md#7-acceso-y-credenciales). |
 | `inventory/host_vars/` | Variables de una sola máquina, para cuando necesite un valor distinto al de su grupo. Ahora está vacía. |
 
 > `inventory/group_vars/all/` significa "variables del grupo `all`". En Ansible, `all` incluye todas las máquinas, así que estas variables se cargan en cualquier playbook.
@@ -64,10 +64,10 @@ Conceptos que se usan en este documento:
 | Grupo | Máquinas | Usuario | Uso |
 | --- | --- | --- | --- |
 | `control` | La propia VM Ansible (`localhost`) | — | Tareas que se ejecutan en la VM Ansible, como las llamadas a la API de Checkmk. |
-| `web` | WEB01, WEB02 (VLAN 100, DMZ) | `alex` | Servidores web. |
-| `db` | DB01, DB02 (VLAN 40) | `alex` | Bases de datos. |
-| `mon` | CMK (VLAN 40) | `alex` | Servidor Checkmk. |
-| `linux` | `web` + `db` + `mon` | `alex` | Todas las Linux gestionadas. Sobre este grupo se instala el agente de Checkmk. |
+| `web` | WEB01, WEB02 (VLAN 100, DMZ) | `cnadmin` | Servidores web. |
+| `db` | DB01, DB02 (VLAN 40) | `cnadmin` | Bases de datos. |
+| `mon` | CMK (VLAN 40) | `cnadmin` | Servidor Checkmk. |
+| `linux` | `web` + `db` + `mon` | `cnadmin` | Todas las Linux gestionadas. Sobre este grupo se instala el agente de Checkmk. |
 | `dc` | DC01 (.10), DC02 (.11) | `Administrador` (WinRM) | Controladores de dominio con DNS. |
 | `dhcp` | DHCP01 (.12), DHCP02 (.13) | `Administrador` (WinRM) | DHCP con failover. |
 | `files` | FILES01 (.30), FILES02 (.31) | `Administrador` (WinRM) | Servidores de ficheros. |
