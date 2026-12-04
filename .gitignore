@@ -17,3 +17,10 @@ Thumbs.db
 
 # Contraseñas iniciales generadas por el alta de usuarios
 credenciales*.csv
+
+# Copias de configuración y ficheros con secretos que no deben subirse
+*.pass
+*.bak
+*.vm
+.env
+config-*.xml
