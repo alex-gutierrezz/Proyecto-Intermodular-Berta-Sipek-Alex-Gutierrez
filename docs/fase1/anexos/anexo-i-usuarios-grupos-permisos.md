@@ -148,6 +148,8 @@ Cada celda es el nivel efectivo de ese grupo en esa carpeta, ya sumada la herenc
 
 **Herencia cortada** en RRHH\Nominas (el resto de RRHH no debe verla), Legal\Comite_Seguridad (el resto de Legal tampoco) y Comun\Intercambio (recepcion.bcn no tiene acceso). **Auditoría de acceso** (SACL) en RRHH\Nominas, RRHH\Expedientes y Proyectos\Sanitario (P-11, P-39), también para Sistemas.
 
+**Comprobación en el servidor (04/12):** los permisos reales de FILES01 comparados con esta matriz permiso a permiso están en [matriz-permisos-p01-p44.md](matriz-permisos-p01-p44.md). Allí se recogen también cinco carpetas de esta tabla que no existen en el servidor (Actas, Contabilidad, Clientes, Diseno y Privado).
+
 **Comprobación con las pruebas del Anexo:** 1 nerea.ruiz no borra en Codigo y sí crea en Becarios · 2 adrian.campos entra en Administracion y solo ve Presupuestos · 3 eva.marquez no ve Proyectos\Sanitario · 5 irene.moreno no ve Nominas · 6 rosa.martinez abre Nominas pero no guarda · 13 hugo.pascual no puede modificar Comercial.
 
 ## 5. Grupos de dominio local (DL_)
@@ -235,3 +237,4 @@ Dirección no tiene acceso a Desarrollo, Sistemas ni Soporte porque el Anexo no 
 - Diagrama de OU y de anidamiento de grupos (entregable del ap. 12).
 - Script de alta idempotente que lea el CSV y cree OU, grupos, usuarios y carpetas personales.
 - Evidencias de las 15 pruebas de verificación.
+- Crear las carpetas Direccion\Actas, Administracion\Contabilidad, Comercial\Clientes, Marketing\Diseno y Sistemas\Privado, que faltan en `files-01-dfs.yml` (ver [matriz de verificación](matriz-permisos-p01-p44.md#hallazgos)).
