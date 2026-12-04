@@ -28,12 +28,14 @@ fase1/
 │   └── 11-copias/              Disco y carpeta de copias en BACKUP, copia de FILES01 y restauración de un fichero
 ├── 01-12/
 │   └── pruebas-anexo-i/        Las 15 pruebas del Anexo I: acceso efectivo, perfiles, horario, cuota y auditoría
-└── 02-12/
-    ├── 09-repositorio/         Subida de los commits del día a GitHub
-    ├── 10-checkmk/             Agentes con TLS, reglas de hora, .NET de DC01 y revisión desde la web
-    ├── 11-revision-servicios/  Web, réplica de MariaDB, hora y SSSD de las Linux y segunda pasada del alta
-    ├── 11-prueba-10/           Prueba 10 repetida con recepcion.bcn limitada a CN-PC01
-    └── 11-verificacion-final/  Verificación completa de solo lectura de todos los servidores
+├── 02-12/
+│   ├── 09-repositorio/         Subida de los commits del día a GitHub
+│   ├── 10-checkmk/             Agentes con TLS, reglas de hora, .NET de DC01 y revisión desde la web
+│   ├── 11-revision-servicios/  Web, réplica de MariaDB, hora y SSSD de las Linux y segunda pasada del alta
+│   ├── 11-prueba-10/           Prueba 10 repetida con recepcion.bcn limitada a CN-PC01
+│   └── 11-verificacion-final/  Verificación completa de solo lectura de todos los servidores
+└── 04-12/
+    └── 12-matriz-permisos/     Recursos, DFS, ACL NTFS, herencia, denegar de Proyectos y AGDLP para la matriz P-01 a P-44
 ```
 
 ## 12/11/2026 — Preparación de las VMs Windows
@@ -421,3 +423,23 @@ Carpeta [`02-12/`](02-12/). El número del nombre es el orden en que se hicieron
 | `09-repositorio/12-github-push-commits-0212.png` | Subida a GitHub de los tres commits del día (`263cd7c..ca1c9f0`) |
 | `09-repositorio/13-readme-ruta-vault-y-alertas-pendientes.png` | Commit `d88ce2e` con la ruta del vault en el README y los dos avisos que quedaban en ese momento (.NET de DC01 y temperatura de proxmoxAB) |
 | `09-repositorio/17-github-push-readme.png` | Subida del commit `d88ce2e` |
+
+## 04/12/2026 — Matriz de permisos P-01 a P-44
+
+Evidencias de la [matriz de verificación de permisos](../../fase1/anexos/matriz-permisos-p01-p44.md). Todo son consultas de solo lectura en FILES01.
+
+### `12-matriz-permisos/` — Permisos reales de FILES01
+
+| Fichero | Figura | Qué se ve |
+| --- | --- | --- |
+| `12-matriz-permisos/01-recursos-compartidos-files01.png` | 01 | Recursos compartidos: `empresa` es la raíz DFS y `Empresa$` (`F:\Empresa`) el destino con los datos. |
+| `12-matriz-permisos/02-vinculos-dfs-reparsepoint.png` | 02 | La raíz DFS solo contiene vínculos (`ReparsePoint`). |
+| `12-matriz-permisos/03-destinos-dfs-files01-files02.png` | 03 | Cada vínculo DFS tiene destino en FILES01 y FILES02, los dos Online. |
+| `12-matriz-permisos/04-permisos-recurso-empresa.png` | 04 | Permisos del recurso `Empresa$`. |
+| `12-matriz-permisos/05-acl-ntfs-explicitas.png` | 05 | Permisos NTFS explícitos de la estructura, con tipo y flags de herencia. |
+| `12-matriz-permisos/06-herencia-cortada.png` | 06 | Carpetas con la herencia cortada. |
+| `12-matriz-permisos/07-deny-proyectos.png` | 07 | Denegar de `DL_Proyectos_Denegar` en Proyectos, Sanitario y Financiero. |
+| `12-matriz-permisos/08-personales-propietario.png` | 08 | Ninguna carpeta personal sin permiso para su propietario. |
+| `12-matriz-permisos/09-conflicto-deny-sin-resultados.png` | 09 | Ningún usuario del denegar está en los grupos de los proyectos. |
+| `12-matriz-permisos/10-denegar-g-becarios-y-agdlp.png` | 10 | `DL_Proyectos_Denegar` contiene `G_Becarios`; ningún DL\_ tiene usuarios directos. |
+| `12-matriz-permisos/11-agdlp-miembros-parcial.png` | 11 | Primera parte de la pertenencia de los DL\_ (captura cortada). |

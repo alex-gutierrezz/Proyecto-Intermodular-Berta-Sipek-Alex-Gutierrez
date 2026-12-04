@@ -17,6 +17,7 @@ Documentación del Proyecto Intermodular de CiberNova Solutions (Grupo 7: Berta 
 | Fichero | Contenido |
 | --- | --- |
 | [`fase1/anexos/anexo-i-usuarios-grupos-permisos.md`](fase1/anexos/anexo-i-usuarios-grupos-permisos.md) | Anexo I: OUs, grupos AGDLP y matriz de permisos |
+| [`fase1/anexos/matriz-permisos-p01-p44.md`](fase1/anexos/matriz-permisos-p01-p44.md) | Anexo I: verificación en el servidor de los permisos P-01 a P-44 |
 | [`fase1/anexos/movimientos-personal.md`](fase1/anexos/movimientos-personal.md) | Anexo I, apartado 11: movimientos de personal |
 | [`fase1/anexos/anexo-ia-fase1.md`](fase1/anexos/anexo-ia-fase1.md) | Anexo de necesidades de IA |
 

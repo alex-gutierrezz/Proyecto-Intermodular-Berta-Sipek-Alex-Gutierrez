@@ -2570,7 +2570,9 @@ Esta sección junta lo que se nos queda para después: una treintena de aprendiz
 - [ ] Documentar en su apartado la unión offline (djoin) de PC01 al dominio.
 - [ ] Programar la copia de FILES01 y guardar otra fuera del host Proxmox (apartado 11.6).
 - [ ] Después de la demostración, borrar de FILES01 los ficheros de prueba y el perfil javier.lozano.V6 (la lista está en el apartado 11.7).
-- [ ] Completar la documentación que falta: matriz de permisos, diagrama de OU y de anidamiento AGDLP, script de movimientos de personal, manual de operación y plan de recuperación, y referencias.
+- [ ] Matriz de permisos P-01 a P-44: hecha el 04/12 con los permisos reales de FILES01 ([docs/fase1/anexos/matriz-permisos-p01-p44.md](https://github.com/bertasipekmenendez-asix/Proyecto-Intermodular-Berta-Sipek-Alex-Gutierrez/blob/main/docs/fase1/anexos/matriz-permisos-p01-p44.md)). Quedan: revisar la pertenencia completa de los DL\_, la prueba real de P-38 con un becario en PC01 y comparar las ACL de FILES02.
+- [ ] Decidir si se crean las cinco carpetas del Anexo I que no existen en el servidor (Direccion\\Actas, Administracion\\Contabilidad, Comercial\\Clientes, Marketing\\Diseno y Sistemas\\Privado). Bastaría con añadirlas a `files-01-dfs.yml`: heredan el nivel correcto sin grupos nuevos.
+- [ ] Completar la documentación que falta: diagrama de OU y de anidamiento AGDLP, script de movimientos de personal, manual de operación y plan de recuperación, y referencias.
 - [ ] Decidir qué hacemos con el aviso de hora de DC01: subir el umbral del servicio Windows time service en Checkmk o acortar el intervalo con el que DC01 se sincroniza con es.pool.ntp.org (sección 10).
 - [ ] Después de la entrega, aplicar las actualizaciones pendientes de DB01, DB02 y CMK (entre 15 y 39 paquetes cada una), con un snapshot antes.
 - [ ] Antes de mediados de mayo de 2027, ampliar o sustituir la licencia de evaluación de los 7 Windows Server (sección 16.3).
