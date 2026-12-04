@@ -1,0 +1,45 @@
+---
+# db-02-copia-mariadb.yml
+# Copia diaria de la base de datos desde la réplica (DB02), para no cargar el primario.
+#   - Volcado de la base "cibernova" con mariadb-dump (--single-transaction, rutinas y eventos),
+#     comprimido en /var/backups/mariadb/cibernova-AAAA-MM-DD.sql.gz
+#   - Se ejecuta todos los días a las 02:30 como root (entra por el socket local, sin contraseña)
+#   - Retención: se borran los volcados de más de 7 días
+#
+# Uso:
+#   ansible-playbook playbooks/db-02-copia-mariadb.yml
+#
+# Restauración (ejemplo, en una base de pruebas):
+#   gunzip -c /var/backups/mariadb/cibernova-AAAA-MM-DD.sql.gz | mariadb cibernova_restauracion
+#
+# No lleva secretos: no hace falta el vault.
+
+- name: Copia diaria de MariaDB en la réplica
+  hosts: cn-db02
+  become: true
+  vars:
+    copia_dir: /var/backups/mariadb
+    copia_base: cibernova
+    copia_dias: 7
+
+  tasks:
+    - name: Carpeta de copias (solo root)
+      ansible.builtin.file:
+        path: "{{ copia_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    # En cron.d el signo % hay que escribirlo como \% (si no, cron lo toma como salto de línea)
+    - name: Tarea programada de la copia (02:30) con retención
+      ansible.builtin.copy:
+        dest: /etc/cron.d/copia-mariadb
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          # Copia diaria de MariaDB (gestionada con Ansible: db-02-copia-mariadb.yml)
+          SHELL=/bin/bash
+          PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          30 2 * * * root set -o pipefail; mariadb-dump --single-transaction --routines --events {{ copia_base }} | gzip > {{ copia_dir }}/{{ copia_base }}-$(date +\%F).sql.gz && find {{ copia_dir }} -name '{{ copia_base }}-*.sql.gz' -mtime +{{ copia_dias }} -delete
