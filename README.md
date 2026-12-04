@@ -13,7 +13,9 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | [`docs/fase1/memoria-fase1.md`](docs/fase1/memoria-fase1.md) | Memoria de la Fase 1: calendario, bitácora, desfases, decisiones técnicas, inventario, problemas y soluciones |
 | [`docs/fase1/guia-ad-dns-dhcp.md`](docs/fase1/guia-ad-dns-dhcp.md) | Guía de Active Directory, DNS y DHCP con Ansible: orden de ejecución, seguridad y problemas típicos |
 | [`docs/fase1/anexos/anexo-i-usuarios-grupos-permisos.md`](docs/fase1/anexos/anexo-i-usuarios-grupos-permisos.md) | Diseño del Anexo I: OUs, grupos AGDLP y matriz de permisos |
-| [`docs/fase1/manual-operacion-fase1.md`](docs/fase1/manual-operacion-fase1.md) | Manual de operación de la Fase 1 |
+| [`docs/fase1/anexos/matriz-permisos-p01-p44.md`](docs/fase1/anexos/matriz-permisos-p01-p44.md) | Comprobación de los 44 permisos del Anexo I contra las ACL reales de FILES01 (04/12) |
+| [`docs/fase1/manual-operacion-fase1.md`](docs/fase1/manual-operacion-fase1.md) | Manual de operación de la Fase 1: arranque y parada, recuperación, acceso y credenciales |
+| [`docs/fase1/operacion/rto-rpo.md`](docs/fase1/operacion/rto-rpo.md) | RTO y RPO por servicio, restauración medida y cifrado de las copias (04/12) |
 | [`docs/fase1/anexos/anexo-ia-fase1.md`](docs/fase1/anexos/anexo-ia-fase1.md) | Anexo de necesidades de IA: datos que genera la infraestructura, tareas repetitivas e ideas para la Fase 2 |
 | [`docs/fase1/verificacion-final-fase1.md`](docs/fase1/verificacion-final-fase1.md) | Verificación final de todos los servidores frente a los requisitos de la Fase 1 (02/12) |
 | [`docs/fase1/referencias-fase1.md`](docs/fase1/referencias-fase1.md) | Referencias consultadas |
@@ -53,7 +55,7 @@ Infraestructura virtualizada, redundante y documentada para CiberNova Solutions 
 | Pruebas del Anexo I | Hechas (01/12): 15 de 15 superadas; la prueba 10 se repitió el 02/12 y las pruebas 7 y 12 se repitieron con nueva evidencia el 03/12 |
 | Pruebas de redundancia | Hechas (03/12): con WEB01, DB01 y FILES01 apagadas de una en una, WEB02, DB02 (solo lectura) y FILES02 siguen dando servicio |
 | Movimientos de personal (Anexo I, apartado 11) | Script preparado y simulado (16 cambios, 0 errores); sin aplicar hasta que lo indique el profesorado |
-| Copias de seguridad | Copia manual de FILES01 en BACKUP, restaurada con éxito (30/11), y copia diaria de MariaDB (03/12); falta programar la copia de ficheros y guardar otra fuera del host |
+| Copias de seguridad | Copia manual de FILES01 en BACKUP, restaurada con éxito (30/11) y con restauración cronometrada en 37,8 s (04/12); recurso de copias cifrado con SMB (04/12); copia diaria de MariaDB desde DB02, gestionada con Ansible. RTO y RPO por servicio en [`rto-rpo.md`](docs/fase1/operacion/rto-rpo.md). Falta programar la copia de ficheros, decidir su retención y guardar otra fuera del host |
 | Verificación final | Hecha (02/12): todo correcto, ver [`docs/fase1/verificacion-final-fase1.md`](docs/fase1/verificacion-final-fase1.md) |
 
 ## Cómo se trabaja en este repositorio

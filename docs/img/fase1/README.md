@@ -36,6 +36,9 @@ fase1/
 │   ├── 11-prueba-10/           Prueba 10 repetida con recepcion.bcn limitada a CN-PC01
 │   └── 11-verificacion-final/  Verificación completa de solo lectura de todos los servidores
 ├── 03-12/
+│   ├── a1-redundancia/         PENDIENTE DE SUBIR: prueba de redundancia (figuras 11.9.1 a 11.9.11)
+│   ├── a4-relay-dhcp/          PENDIENTE DE SUBIR: conmutación del DHCP por el relay (figuras 11.9.12 a 11.9.16)
+│   ├── a5-capturas/            PENDIENTE DE SUBIR: pveversion, configuración SFTP y permisos del fichero restaurado (figuras 11.9.36 a 11.9.38)
 │   ├── anexo-i/                Cambio obligatorio de contraseña de los becarios y pruebas 7 y 12
 │   ├── bbdd/                   Copia diaria de MariaDB desde DB02 y comprobación de la restauración
 │   ├── gpo/                    GPO de inicio de sesión de las cuentas adm. y de servicio
@@ -43,6 +46,10 @@ fase1/
 └── 04-12/
     ├── web/                    Publicación de la web por SFTP en WEB01 y comprobación en WEB02
     ├── cierre/                 Credenciales iniciales, DSRM, vault y estado de Proxmox
+    ├── cnadmin/                Cuenta local cnadmin en los Linux y cuenta alex bloqueada
+    ├── verificacion/           Ansible llega a todos los Linux al cierre
+    ├── dfs-backup/             Consola DFS, cifrado SMB de las copias y restauración cronometrada
+    ├── repo/                   Cierre del repositorio: main, etiqueta y pull requests
     └── 12-matriz-permisos/     Recursos, DFS, ACL NTFS, herencia, denegar de Proyectos y AGDLP para la matriz P-01 a P-44
 ```
 
@@ -507,6 +514,43 @@ Carpeta [`02-12/`](02-12/). El número del nombre es el orden en que se hicieron
 | `cierre/cierre-02c-vault-commit.png` | Último commit del vault: una sola contraseña DSRM |
 | `cierre/cierre-03-proxmox-vms.png` | Las VMs de servidores en marcha en proxmoxAB |
 
+### `cnadmin/` — Cuenta de administración de los Linux (memoria, DT49)
+
+| Fichero | Qué se ve |
+| --- | --- |
+| `cnadmin/01-cnadmin-entra-y-sudo-en-5-servidores.jpg` | `cnadmin` entra y tiene sudo en WEB01, WEB02, DB01, DB02 y CMK |
+| `cnadmin/02-cnadmin-vm-ansible.jpg` | `cnadmin` en la VM Ansible, con su fichero de sudoers correcto |
+| `cnadmin/03-alex-bloqueado-en-los-servidores.jpg` | La cuenta `alex` bloqueada y caducada en los cinco servidores |
+
+### `verificacion/` — Ansible al cierre
+
+| Fichero | Qué se ve |
+| --- | --- |
+| `verificacion/ansible-ping-servidores-linux.jpg` | `ansible -m ping` con SUCCESS en los cinco Linux y en la VM Ansible |
+
+### `dfs-backup/` — DFS y copias
+
+| Fichero | Qué se ve |
+| --- | --- |
+| `dfs-backup/dfs-00-espacios-de-nombres.png` | Consola de DFS con el espacio de nombres y el grupo de replicación CN-Empresa |
+| `dfs-backup/dfs-00b-namespace-carpetas.png` | Las cuatro carpetas del espacio de nombres: Comun, Departamentos, Personales y Proyectos |
+| `dfs-backup/dfs-01-namespace-servidores.png` | Servidores del espacio de nombres: FILES01 y FILES02 habilitados |
+| `dfs-backup/dfs-02-replicacion-miembros.png` | Miembros de CN-Empresa: `F:\Empresa` en FILES01 y FILES02 |
+| `dfs-backup/dfs-03-replicacion-conexiones.png` | Conexiones de replicación en los dos sentidos |
+| `dfs-backup/backup-01-smb-cifrado.png` | Recurso `copias` de BACKUP con `EncryptData = True` |
+| `dfs-backup/backup-02-restauracion-rto.png` | Restauración de `F:\Empresa` con `wbadmin`: 135 elementos, 0 errores, 37,8 s |
+| `dfs-backup/backup-03-recuento-restaurado.png` | Versión de la copia, tiempo y ficheros restaurados |
+
+### `repo/` — Cierre del repositorio
+
+| Fichero | Qué se ve |
+| --- | --- |
+| `repo/repo-01-raiz-main-tras-el-cierre.jpg` | Raíz de `main` tras la PR #33 (commit `dc61ade`) |
+| `repo/repo-02-etiqueta-fase1-entrega-2026-12-04.jpg` | Etiqueta `fase1-entrega-2026-12-04` sobre `dc61ade` |
+| `repo/repo-03-pull-requests-combinadas.jpg` | Pull requests combinadas, de la #24 a la #33 |
+| `repo/repo-04-pr31-manual-acceso-credenciales.jpg` | PR #31: acceso y credenciales en el manual y cuenta `cnadmin` |
+| `repo/repo-05-pr33-cierre-del-repositorio.jpg` | PR #33: cierre del repositorio |
+
 ## 04/12/2026 — Matriz de permisos P-01 a P-44
 
 Evidencias de la [matriz de verificación de permisos](../../fase1/anexos/matriz-permisos-p01-p44.md). Todo son consultas de solo lectura en FILES01.
@@ -526,3 +570,5 @@ Evidencias de la [matriz de verificación de permisos](../../fase1/anexos/matriz
 | `12-matriz-permisos/09-conflicto-deny-sin-resultados.png` | 09 | Ningún usuario del denegar está en los grupos de los proyectos. |
 | `12-matriz-permisos/10-denegar-g-becarios-y-agdlp.png` | 10 | `DL_Proyectos_Denegar` contiene `G_Becarios`; ningún DL\_ tiene usuarios directos. |
 | `12-matriz-permisos/11-agdlp-miembros-parcial.png` | 11 | Primera parte de la pertenencia de los DL\_ (captura cortada). |
+| `12-matriz-permisos/12-acl-explicitos-exportada.png` | 12 | Segunda exportación de los permisos de `F:\Empresa`, primeras 15 filas. |
+| `12-matriz-permisos/13-alcance-niveles-l-d-i.png` | 13 | Alcance de las entradas `_L`, `_D` e `_I`: solo la carpeta, o solo el contenido en Intercambio. |
