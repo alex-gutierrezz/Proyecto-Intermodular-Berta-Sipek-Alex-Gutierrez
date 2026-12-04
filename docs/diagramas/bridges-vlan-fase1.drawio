@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="bridges-vlan" name="Bridges y VLAN">
+    <mxGraphModel dx="1400" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1340" pageHeight="1020" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="titulo" value="&lt;b&gt;Topología/infraestructura de la red&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="600" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="aula" value="&lt;b&gt;Red del aula&lt;/b&gt;&lt;br&gt;192.168.200.0/22" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C8C8C0;fontSize=18;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="440" y="85" width="460" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="host" value="&lt;b&gt;proxmoxAB (el servidor)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDEDEB;strokeColor=#D6D6D0;fontSize=18;align=left;verticalAlign=top;spacingLeft=24;spacingTop=16;arcSize=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="210" width="1260" height="770" as="geometry" />
+        </mxCell>
+        <mxCell id="vmbr0" value="&lt;b&gt;vmbr0 · tarjeta física nic1&lt;/b&gt;&lt;br&gt;IP de Proxmox: 192.168.202.7" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDEDEB;strokeColor=#C8C8C0;fontSize=18;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="440" y="280" width="460" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="fw01" value="&lt;b&gt;FW01 · activo&lt;/b&gt;&lt;br&gt;net0 en vmbr0 (WAN)&lt;br&gt;net1 a net4 en vmbr1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDEDEB;strokeColor=#C8C8C0;fontSize=18;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="237" y="465" width="336" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="fw02" value="&lt;b&gt;FW02 · relevo&lt;/b&gt;&lt;br&gt;net0 en vmbr0 (WAN)&lt;br&gt;net1 a net4 en vmbr1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDEDEB;strokeColor=#C8C8C0;fontSize=18;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="767" y="465" width="336" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="vmbr1" value="&lt;b&gt;vmbr1 · sin tarjeta física · VLAN-aware&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDEDEB;strokeColor=#C8C8C0;fontSize=18;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="645" width="1200" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="pve" value="&lt;b&gt;Proxmox&lt;/b&gt;&lt;br&gt;vmbr1.40&lt;br&gt;192.168.40.4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5DEE8;strokeColor=#2B7BE4;strokeWidth=2;fontSize=18;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="777" width="270" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="v40" value="&lt;b&gt;VLAN 40&lt;/b&gt;&lt;br&gt;Servidores&lt;br&gt;puerta .40.1 (VIP)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDEDEB;strokeColor=#C8C8C0;fontSize=18;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="381" y="777" width="270" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="v50" value="&lt;b&gt;VLAN 50&lt;/b&gt;&lt;br&gt;Clientes&lt;br&gt;puerta .50.1 (VIP)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDEDEB;strokeColor=#C8C8C0;fontSize=18;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="692" y="777" width="270" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="v100" value="&lt;b&gt;VLAN 100&lt;/b&gt;&lt;br&gt;DMZ&lt;br&gt;puerta .100.1 (VIP)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDEDEB;strokeColor=#C8C8C0;fontSize=18;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1003" y="777" width="270" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="nota" value="Proxmox llega a las VLAN 50 y 100 por rutas estáticas vía 192.168.40.1" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#555555;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="70" y="925" width="800" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="endArrow=none;html=1;strokeColor=#C8C8C0;strokeWidth=2;" edge="1" parent="1" source="aula" target="vmbr0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#C8C8C0;strokeWidth=2;" edge="1" parent="1" source="vmbr0" target="fw01">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#C8C8C0;strokeWidth=2;" edge="1" parent="1" source="vmbr0" target="fw02">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sync" value="VLAN 99 (sync)" style="endArrow=none;dashed=1;html=1;strokeColor=#C8C8C0;strokeWidth=2;fontSize=18;fontColor=#555555;labelBackgroundColor=#EDEDEB;" edge="1" parent="1" source="fw01" target="fw02">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="endArrow=none;html=1;strokeColor=#C8C8C0;strokeWidth=2;" edge="1" parent="1" source="fw01" target="vmbr1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="endArrow=none;html=1;strokeColor=#C8C8C0;strokeWidth=2;" edge="1" parent="1" source="fw02" target="vmbr1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" style="endArrow=none;html=1;strokeColor=#C8C8C0;strokeWidth=2;" edge="1" parent="1" source="vmbr1" target="pve">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" style="endArrow=none;html=1;strokeColor=#C8C8C0;strokeWidth=2;" edge="1" parent="1" source="vmbr1" target="v40">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" style="endArrow=none;html=1;strokeColor=#C8C8C0;strokeWidth=2;" edge="1" parent="1" source="vmbr1" target="v50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" style="endArrow=none;html=1;strokeColor=#C8C8C0;strokeWidth=2;" edge="1" parent="1" source="vmbr1" target="v100">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
